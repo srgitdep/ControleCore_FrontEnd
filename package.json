@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev:infisical": "node scripts/libertar-porto.mjs",
     "dev:infisical": "infisical run --env=dev -- vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
