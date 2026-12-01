@@ -2592,6 +2592,21 @@ esse merge trouxe.
 
   > **Verificação.** `tsc` limpo; 533 testes. Deploy na Vercel a 2026-12-01. **Não verificado no browser.**
 
+### Fase 97 — Fusão de duplicados por grupos indicados à mão (1 Dez 2026)
+
+- **2026-12-01 · [BE] · Claude Code** — `feat/fusao-grupos-manuais` (PR #18)
+  - feat(scripts): `fundir-produtos-duplicados.ts --grupos="*idA+idB;idC+idD"` funde só os grupos indicados, por id (para os ~8 grupos com nomes diferentes); `*` escolhe o principal, senão a regra de sempre. Valida antes de ler o resto (produto activo da empresa, nenhum id em dois grupos, ≥ 2 por grupo, um `*` no máximo); `--grupos` com `--excluir` é recusado. O relatório do ensaio mostra o id do principal e as cópias de cada grupo.
+
+  > **Verificação.** `tsc -p tsconfig.build.json` limpo; validações de argumentos testadas. **O script não foi corrido** — falta confirmar os grupos (Secção 3) e uma máquina com o `.env` de produção.
+
+### Fase 98 — Redefinir os mínimos de uma loja de uma vez (1 Dez 2026)
+
+- **2026-12-01 · [BE+FE] · Claude Code** — `feat/redefinir-minimos-por-loja` (BE PR #19, FE PR #7)
+  - feat(stock): `POST /stock/minimos/redefinir` `{ lojaId, minimo, criterio, simular? }` (`GERIR_STOCK`). `EM_ALERTA` muda só as posições abaixo do mínimo, por `whereStockBaixo` (a regra do painel); `TODAS`, todas. Só produtos activos; salta as que já têm o mínimo pedido; `simular` só conta; loja de outra empresa → 404. Sem movimento de stock. `domain/redefinir-minimos.ts` com spec.
+  - feat (FE): botão «Redefinir mínimos» na lista de stock (quem pode gerir stock) e `RedefinirMinimosModal` — loja, que produtos, novo mínimo (2 por omissão); «Ver quantos mudam» simula, e só depois «Mudar N posições» grava. pt/en/zh.
+
+  > **Verificação.** Backend: `tsc` limpo, 328 suites, 4428 testes; deploy no Fly a 2026-12-01 (a rota responde 401 sem sessão). Frontend: `tsc -b` e oxlint limpos, 533 testes; deploy na Vercel. **Não verificado contra a base nem no browser.**
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -2604,7 +2619,7 @@ esse merge trouxe.
 > consulta só de leitura aos produtos activos com `codigoBarras`, `categoriaId` e as
 > posições de stock.
 
-- [ ] **Fundir os ~8 grupos de duplicados com nomes diferentes** — a fusão da Fase 91 agrupou só nomes iguais. Mesmo padrão (um registo por loja), quase todos com o código igual até ao último dígito. **Alguém tem de confirmar que é o mesmo artigo**; depois, acrescentar ao script uma opção de grupos indicados à mão (por id) e correr em ensaio antes de `--executar`.
+- [ ] **Fundir os ~8 grupos de duplicados com nomes diferentes** — *(a opção `--grupos` do script está feita: Fase 97, 2026-12-01; falta confirmar os grupos e correr.)* a fusão da Fase 91 agrupou só nomes iguais. Mesmo padrão (um registo por loja), quase todos com o código igual até ao último dígito. **Alguém tem de confirmar que é o mesmo artigo**; depois, acrescentar ao script uma opção de grupos indicados à mão (por id) e correr em ensaio antes de `--executar`.
   - Carregador 14 Pro Max: «Carregador 14 pro maz 35W» `194252157022` (Choupal 5) · «Carregador  14 pro Max 35W» `194252157028` (Shoprite 10) · «Carregador 14 Pro Max» `194252157020` (Zimpeto 2 3)
   - Cabo Iphone USB-C: «Cabo Iphone USB IPHONE» `190198496263` (Choupal 6) · «Cabo USB-C Iphone» `190198496262` (Shoprite 10) · «Cabo Iphone  USB-C» `190198496267` (Zimpeto 1 4, Zimpeto 2 10)
   - Cabo TPC-Iphone PD-11 (sem código): «Cabo TPC-Iphone PD11» (Choupal 20) · «Cabo TPC-IPHONE PD-11» (Shoprite 8, Zimpeto 1 5) · «Cabo -TPC IPHONE PD-11» (Zimpeto 2 7)
@@ -2614,7 +2629,7 @@ esse merge trouxe.
   - Carregador 67W PD: «Carregador Xiaomi 67W PD» `6934177744815` (Choupal 4) · «Carregador 67W PD» `6934177744811` (Shoprite 1)
   - Airpods TWS X15 (sem código): «Airpods TWS X15» (Shoprite 4, Zimpeto 2 1) · «Airpods TWS-X15» (Zimpeto 1 1)
 - [ ] **Os 2 grupos excluídos da fusão** — decisão do utilizador: **Airpods Pro 5s** tem dois códigos válidos e diferentes (`6945688824453` Choupal, `6945688824477` Shoprite — ver as caixas); **Bateria Itel BL-25BI** tem custo 70 MT (Zimpeto 2) e 15 MT (Zimpeto 1) — outro modelo ou custo mal registado.
-- [ ] **Corrigir os mínimos de stock** — *(a explicação no formulário está feita: Fase 96, 2026-12-01; falta a equipa corrigir os mínimos existentes e decidir a acção em massa.)* **127 das 176 posições com saldo têm o mínimo igual ao saldo**: o formulário de criação exige o mínimo e a equipa escreveu lá a quantidade de entrada. Resultado: 129 alertas «abaixo do mínimo» (Shoprite: 50 de 61), que ninguém consegue usar. A equipa tem de definir mínimos reais (1–2 un. para a maioria dos acessórios). Do lado do código: explicar no formulário o que é o mínimo; considerar uma acção em massa para o redefinir por loja.
+- [ ] **Corrigir os mínimos de stock** — *(a explicação no formulário está feita (Fase 96) e a acção em massa por loja também (Fase 98, 2026-12-01); falta a equipa usá-la para corrigir os mínimos existentes.)* **127 das 176 posições com saldo têm o mínimo igual ao saldo**: o formulário de criação exige o mínimo e a equipa escreveu lá a quantidade de entrada. Resultado: 129 alertas «abaixo do mínimo» (Shoprite: 50 de 61), que ninguém consegue usar. A equipa tem de definir mínimos reais (1–2 un. para a maioria dos acessórios). Do lado do código: explicar no formulário o que é o mínimo; considerar uma acção em massa para o redefinir por loja.
 - [ ] **Códigos de barras** — **82 produtos sem código** (o leitor do PDV não os encontra) e **15 com código inválido**: os 8 grupos acima, `SUBSKC198`/`SUBSKC199` (Galaxy Buds2 Pro / GalaxyBuds2 Pro — possível duplicado), `698976421561` (Samsung Pro Max), `6520266155069` (Samsung Buds Pro60), `4894947025548` (Carregador Oraimo 20w), `697501128790` (Cabo USB-Normal Gerlax), `6040801011363176786N` (bateria itel). Ler da caixa, loja a loja.
 - [ ] **Categorias** — **30 produtos sem categoria**, entre eles JBL Pro Max e Samsung Pro Max (deixados sem categoria na fusão: a das cópias era «Airpods»). Há também «mouse» em minúsculas ao lado das restantes.
 - [x] **Regra de duplicado: ignorar espaços e hífenes dentro das palavras** — feito em 2026-12-01 (Fase 94). «PD11» e «PD-11» escapam ao aviso da Fase 92 (`normalizarTexto` separa no hífen). Comparar também a forma compacta (só letras e números).
