@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import i18n from '@/i18n';
+import { usePermissions } from '@/features/auth';
 import { necessidadesApi } from '../api/necessidades.api';
 import type { FiltrosHistorico, FiltrosNecessidade } from '../types/necessidade.types';
 
@@ -168,11 +169,17 @@ export function useHistoricoNecessidades(filtros?: FiltrosHistorico) {
  * `refetchInterval` de 2 minutos: é a badge do sino de notificações no cabeçalho, e
  * precisa de reflectir OCs que se tornam atrasadas com o tempo — não só por acção do
  * utilizador, como o resto do painel.
+ *
+ * Só pede a quem tem `read:necessidades` (`VER_NECESSIDADES` no backend). O sino está
+ * em todas as páginas, também no PDV: sem esta condição, o perfil de caixa recebia um
+ * 403 a cada carregamento e a cada 2 minutos.
  */
 export function useAlertas(lojaId?: string) {
+  const { hasPermission } = usePermissions();
   return useQuery({
     queryKey: ['necessidades', 'alertas', lojaId],
     queryFn: () => necessidadesApi.getAlertas(lojaId),
+    enabled: hasPermission('read', 'necessidades'),
     staleTime: UM_MINUTO,
     refetchInterval: 2 * UM_MINUTO,
   });
