@@ -82,8 +82,9 @@
     "sem_armazens": "Não há armazéns activos. Crie um em Armazéns antes de dar entrada de stock.",
     "quantidade": "Quantidade",
     "minimo": "Stock mínimo",
-    "minimo_exemplo": "Ex: 10",
-    "minimo_ajuda": "Abaixo dele o produto entra nos alertas e nas sugestões de compra.",
+    "minimo_exemplo": "Ex: 2",
+    "minimo_ajuda": "Não é a quantidade que entra agora: é o saldo a partir do qual quer ser avisado para repor. Quando o saldo chegar a este valor, o produto entra nos alertas e nas sugestões de compra.",
+    "minimo_igual_entrada": "O mínimo ({{minimo}}) não é menor que a quantidade de entrada ({{quantidade}}): o produto entra já nos alertas. Indique o saldo a partir do qual quer repor.",
     "valor_entrada": "Valor da entrada"
   },
   "minimos": {

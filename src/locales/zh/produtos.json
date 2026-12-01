@@ -82,8 +82,9 @@
     "sem_armazens": "没有启用的仓库。入库之前，请先在“仓库”中创建一个。",
     "quantidade": "数量",
     "minimo": "最低库存",
-    "minimo_exemplo": "例如：10",
-    "minimo_ajuda": "低于它，商品就会进入预警和采购建议。",
+    "minimo_exemplo": "例如：2",
+    "minimo_ajuda": "这不是本次入库的数量，而是需要提醒补货时的余额。余额降到这个数值时，商品就会进入预警和采购建议。",
+    "minimo_igual_entrada": "最低库存（{{minimo}}）不低于入库数量（{{quantidade}}）：商品会立即进入预警。请填写需要补货时的余额。",
     "valor_entrada": "入库金额"
   },
   "minimos": {

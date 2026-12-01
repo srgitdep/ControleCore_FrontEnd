@@ -82,8 +82,9 @@
     "sem_armazens": "There are no active warehouses. Create one under Warehouses before receiving stock.",
     "quantidade": "Quantity",
     "minimo": "Minimum stock",
-    "minimo_exemplo": "E.g. 10",
-    "minimo_ajuda": "Below it the product triggers alerts and purchase suggestions.",
+    "minimo_exemplo": "E.g. 2",
+    "minimo_ajuda": "This is not the quantity being received now: it is the balance at which you want to be told to restock. When the balance reaches this value, the product triggers alerts and purchase suggestions.",
+    "minimo_igual_entrada": "The minimum ({{minimo}}) is not lower than the quantity received ({{quantidade}}): the product will trigger alerts straight away. Enter the balance at which you want to restock.",
     "valor_entrada": "Receipt value"
   },
   "minimos": {
