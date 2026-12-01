@@ -220,10 +220,18 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
   const temValidade = useWatch({ control, name: 'temValidade' });
   const unidadeMedida = useWatch({ control, name: 'unidadeMedida' });
   const quantidadeInicial = useWatch({ control, name: 'quantidadeInicial' });
+  const stockMinimo = useWatch({ control, name: 'stockMinimo' });
 
   const { armazens, isLoading: isLoadingArmazens } = useArmazens();
 
   const valorEntrada = (Number(quantidadeInicial) || 0) * (Number(precoCusto) || 0);
+
+  // A 28/11/2026, 127 das 176 posições com saldo tinham o mínimo igual ao saldo: a
+  // equipa escrevia no mínimo a quantidade que dava entrada. O produto nascia já em
+  // alerta, e os alertas deixaram de servir. Avisa-se, sem bloquear — um mínimo acima
+  // da entrada pode ser intencional (a mercadoria que chegou não chega para o mínimo).
+  const minimoNaoMenorQueEntrada =
+    Number(quantidadeInicial) > 0 && Number(stockMinimo) >= Number(quantidadeInicial);
 
   const [projectedMargin, setProjectedMargin] = useState(0);
 
@@ -738,6 +746,14 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
                     />
                     {errors.stockMinimo && (
                       <p className="mt-1 text-xs text-rose-600">{errors.stockMinimo.message}</p>
+                    )}
+                    {!errors.stockMinimo && minimoNaoMenorQueEntrada && (
+                      <p className="mt-1 text-xs text-amber-600">
+                        {t('stock_inicial.minimo_igual_entrada', {
+                          minimo: Number(stockMinimo),
+                          quantidade: Number(quantidadeInicial),
+                        })}
+                      </p>
                     )}
                     <p className="mt-1 text-xs text-slate-400">
                       {t('stock_inicial.minimo_ajuda')}
