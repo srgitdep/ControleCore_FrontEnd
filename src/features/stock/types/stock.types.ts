@@ -186,6 +186,16 @@ export interface RetificarQuantidadePayload {
   motivo: string;
 }
 
+/** `EM_ALERTA`: só as posições abaixo do mínimo agora (a regra do painel). `TODAS`: todas. */
+export type CriterioRedefinirMinimos = 'EM_ALERTA' | 'TODAS';
+
+export interface RedefinirMinimosPayload {
+  lojaId: string;
+  minimo: number;
+  criterio: CriterioRedefinirMinimos;
+  simular?: boolean;
+}
+
 export interface CreateAdjustmentPayload {
   stockId: string;
   quantity: number;

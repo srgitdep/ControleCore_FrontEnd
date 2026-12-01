@@ -46,6 +46,8 @@ import { ReservasTab } from '../components/ReservasTab';
 import { RetencaoModal, type TipoRetencao } from '../components/RetencaoModal';
 import { FefoModal } from '../components/FefoModal';
 import { LocalizacaoStockModal } from '../components/LocalizacaoStockModal';
+import { RedefinirMinimosModal } from '../components/RedefinirMinimosModal';
+import { usePodeGerirStock } from '../hooks/usePodeGerirStock';
 import { ProductsTab } from '@/features/produtos/components/ProductsTab';
 import { CategoriasTab } from '@/features/produtos/components/CategoriasTab';
 import { PedidosClienteTab } from '@/features/pedidos-cliente';
@@ -204,6 +206,10 @@ function StockCurrentTab() {
 
   /** A posicao para a qual se esta a ver ou editar as prateleiras. */
   const [localizacao, setLocalizacao] = useState<Stock | null>(null);
+
+  /** O diálogo de redefinir os mínimos de uma loja (só para quem pode gerir stock). */
+  const podeGerirStock = usePodeGerirStock();
+  const [redefinirMinimosAberto, setRedefinirMinimosAberto] = useState(false);
 
   const columns = useMemo<ColumnDef<Stock, any>[]>(
     () => [
@@ -554,11 +560,22 @@ function StockCurrentTab() {
           {t('lista.mostrar_sem_stock')}
         </label>
 
-        {!incluirSemSaldo && (
-          <p className="text-xs text-slate-400">
-            {t('lista.zero_escondidas')}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {!incluirSemSaldo && (
+            <p className="text-xs text-slate-400">
+              {t('lista.zero_escondidas')}
+            </p>
+          )}
+          {podeGerirStock && (
+            <button
+              type="button"
+              onClick={() => setRedefinirMinimosAberto(true)}
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              {t('lista.redefinir_minimos')}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
@@ -641,6 +658,10 @@ function StockCurrentTab() {
         unidade={fefo?.product?.unidadeMedida ?? 'UN'}
         onClose={() => setFefo(null)}
       />
+
+      {redefinirMinimosAberto && (
+        <RedefinirMinimosModal onClose={() => setRedefinirMinimosAberto(false)} />
+      )}
     </>
   );
 }

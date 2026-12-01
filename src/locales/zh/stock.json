@@ -93,7 +93,8 @@
     "motivo": "原因",
     "historico_movimentos": "变动历史",
     "nenhum_movimento": "没有登记任何变动。",
-    "transferencia": "调拨"
+    "transferencia": "调拨",
+    "redefinir_minimos": "重设最低库存"
   },
   "movimento_tipo": {
     "IN": "入库",
@@ -707,5 +708,22 @@
     "seguinte": "下一页",
     "nota_sazonal": "滞销的商品可能是季节性的——需求集中在一年中的某段时间。决定清仓之前，请查看往年同期的历史。这项分析量化了问题，但不会推荐行动。",
     "titulo_barra_classe": "{{classe}}：{{valor}}（{{pct}}%）"
+  },
+  "minimos_em_massa": {
+    "titulo": "重设门店的最低库存",
+    "subtitulo": "一次更改多个商品的最低库存，不改动数量。",
+    "loja": "门店",
+    "escolher_loja": "选择门店……",
+    "quais": "哪些商品",
+    "criterio_EM_ALERTA": "仅当前处于预警的商品（余额等于或低于最低库存）",
+    "criterio_TODAS": "门店的全部商品",
+    "novo_minimo": "新的最低库存",
+    "ajuda_minimo": "需要提醒补货时的余额。填零则商品不再进入预警。",
+    "contar": "查看会更改多少",
+    "vao_mudar_other": "{{count}} 个库存位置的最低库存将改为 {{minimo}}。",
+    "nenhuma": "按这些选择，没有库存位置会更改。",
+    "erro_contar": "无法统计库存位置，请重试。",
+    "confirmar_other": "更改 {{count}} 个位置",
+    "gravado_other": "已更改 {{count}} 个位置的最低库存。"
   }
 }

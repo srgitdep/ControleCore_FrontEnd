@@ -1,5 +1,5 @@
 import { api } from '@/shared/config';
-import type { Stock, StockMovement, CreateMovementPayload, CreateTransferPayload, CreateAdjustmentPayload, RetificarQuantidadePayload } from '@/features/stock';
+import type { Stock, StockMovement, CreateMovementPayload, CreateTransferPayload, CreateAdjustmentPayload, RetificarQuantidadePayload, RedefinirMinimosPayload } from '@/features/stock';
 
 export interface PaginatedResponse<T> {
   data: T[];
@@ -75,6 +75,18 @@ export const stockApi = {
    */
   definirMinimo: async (stockId: string, minimo: number) => {
     const { data } = await api.patch<Stock>(`/stock/${stockId}/minimo`, { minimo });
+    return data;
+  },
+
+  /**
+   * Muda o mínimo de muitas posições de uma loja de uma vez. `EM_ALERTA` só mexe nas que
+   * estão agora abaixo do mínimo; `TODAS`, em todas. Com `simular`, só conta.
+   */
+  redefinirMinimos: async (payload: RedefinirMinimosPayload) => {
+    const { data } = await api.post<{ posicoes: number; simulado: boolean }>(
+      '/stock/minimos/redefinir',
+      payload,
+    );
     return data;
   },
 

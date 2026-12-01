@@ -98,7 +98,8 @@
     "motivo": "Motivo",
     "historico_movimentos": "Histórico de Movimentos",
     "nenhum_movimento": "Nenhum movimento registado.",
-    "transferencia": "Transferência"
+    "transferencia": "Transferência",
+    "redefinir_minimos": "Redefinir mínimos"
   },
   "movimento_tipo": {
     "IN": "Entrada",
@@ -721,5 +722,25 @@
     "seguinte": "Seguinte",
     "nota_sazonal": "Um produto parado pode ser sazonal — procura concentrada num período do ano. Antes de decidir liquidar, verifique o histórico do mesmo período em anos anteriores. Esta análise quantifica o problema; não recomenda a acção.",
     "titulo_barra_classe": "{{classe}}: {{valor}} ({{pct}}%)"
+  },
+  "minimos_em_massa": {
+    "titulo": "Redefinir mínimos de uma loja",
+    "subtitulo": "Muda o stock mínimo de muitos produtos de uma vez. Não mexe nas quantidades.",
+    "loja": "Loja",
+    "escolher_loja": "Escolher loja...",
+    "quais": "Que produtos",
+    "criterio_EM_ALERTA": "Só os que estão agora em alerta (saldo igual ou abaixo do mínimo)",
+    "criterio_TODAS": "Todos os produtos da loja",
+    "novo_minimo": "Novo stock mínimo",
+    "ajuda_minimo": "O saldo a partir do qual quer ser avisado para repor. Zero tira os produtos dos alertas.",
+    "contar": "Ver quantos mudam",
+    "vao_mudar_one": "{{count}} posição de stock passa a ter mínimo {{minimo}}.",
+    "vao_mudar_other": "{{count}} posições de stock passam a ter mínimo {{minimo}}.",
+    "nenhuma": "Nenhuma posição muda com estas escolhas.",
+    "erro_contar": "Não foi possível contar as posições. Tente de novo.",
+    "confirmar_one": "Mudar {{count}} posição",
+    "confirmar_other": "Mudar {{count}} posições",
+    "gravado_one": "Mínimo alterado em {{count}} posição.",
+    "gravado_other": "Mínimo alterado em {{count}} posições."
   }
 }
