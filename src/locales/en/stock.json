@@ -98,7 +98,8 @@
     "motivo": "Reason",
     "historico_movimentos": "Movement History",
     "nenhum_movimento": "No movements recorded.",
-    "transferencia": "Transfer"
+    "transferencia": "Transfer",
+    "redefinir_minimos": "Reset minimums"
   },
   "movimento_tipo": {
     "IN": "In",
@@ -721,5 +722,25 @@
     "seguinte": "Next",
     "nota_sazonal": "A stagnant product may be seasonal — demand concentrated in one period of the year. Before deciding to clear it, check the history for the same period in previous years. This analysis quantifies the problem; it does not recommend the action.",
     "titulo_barra_classe": "{{classe}}: {{valor}} ({{pct}}%)"
+  },
+  "minimos_em_massa": {
+    "titulo": "Reset minimums for a store",
+    "subtitulo": "Changes the minimum stock of many products at once. Quantities are not touched.",
+    "loja": "Store",
+    "escolher_loja": "Choose store...",
+    "quais": "Which products",
+    "criterio_EM_ALERTA": "Only those on alert now (balance at or below the minimum)",
+    "criterio_TODAS": "All products in the store",
+    "novo_minimo": "New minimum stock",
+    "ajuda_minimo": "The balance at which you want to be told to restock. Zero removes the products from alerts.",
+    "contar": "See how many change",
+    "vao_mudar_one": "{{count}} stock position will have minimum {{minimo}}.",
+    "vao_mudar_other": "{{count}} stock positions will have minimum {{minimo}}.",
+    "nenhuma": "No position changes with these choices.",
+    "erro_contar": "Could not count the positions. Please try again.",
+    "confirmar_one": "Change {{count}} position",
+    "confirmar_other": "Change {{count}} positions",
+    "gravado_one": "Minimum changed on {{count}} position.",
+    "gravado_other": "Minimum changed on {{count}} positions."
   }
 }

@@ -107,10 +107,25 @@ export function useStockMutations() {
     },
   });
 
+  // Só a gravação passa por aqui; a simulação (a contagem) é uma leitura e chama a API
+  // directamente, sem toast nem invalidações.
+  const redefinirMinimos = useMutation({
+    mutationFn: stockApi.redefinirMinimos,
+    onSuccess: (r) => {
+      handleSuccess(i18n.t('stock:minimos_em_massa.gravado', { count: r.posicoes }));
+      queryClient.invalidateQueries({ queryKey: ['stock-posicoes'] });
+      queryClient.invalidateQueries({ queryKey: ['necessidades'] });
+      // O cartão «Produtos com stock baixo» do painel conta pela mesma regra.
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+    onError: handleError,
+  });
+
   return {
     createMovement,
     createTransfer,
     retificarQuantidade,
+    redefinirMinimos,
     createPositiveAdjustment,
     createNegativeAdjustment,
   };
