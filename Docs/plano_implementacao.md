@@ -2566,6 +2566,32 @@ esse merge trouxe.
 
   > **Verificação.** Reproduzido localmente contra a base de produção (venda real, em transacção desfeita): P2002 antes; com a migration aplicada na mesma transacção, a venda passa. `tsc` limpo; 4424 testes. Sem alterações no frontend.
 
+### Fase 94 — Aviso de duplicado: espaços e hífenes dentro das palavras (1 Dez 2026)
+
+- **2026-12-01 · [BE] · Claude Code** — `fix/duplicado-ignora-hifenes` (PR #16)
+  - **Pedido do utilizador:** os itens de código do bloco «Logo a seguir» da Secção 3.
+  - **Causa:** `normalizarTexto` troca o hífen por espaço: «PD-11» ficava «pd 11» e não coincidia com «PD11». «Cabo TPC-Iphone PD11» / «PD-11», «Airpods TWS X15» / «TWS-X15» e «Galaxy Buds2» / «GalaxyBuds2» escapavam ao aviso da Fase 92.
+  - fix(produto): `domain/produto-duplicado.ts` — `nomeCompacto` (o nome normalizado sem separadores) passa a ser a comparação de nomes. Entre dois números o espaço fica («Pack 1 10» ≠ «Pack 11 0»); «Airpods Pro 2» e «Pro 3» continuam diferentes. Vale para o 409 da criação e para `GET /produtos/duplicados`.
+
+  > **Verificação.** `tsc` limpo; 327 suites, 4426 testes. Deploy no Fly a 2026-12-01 (Actions verde; `/api/v1/health` 200). Sem alterações no frontend nem migrations.
+
+### Fase 95 — O sino só pede os alertas a quem os pode ver (1 Dez 2026)
+
+- **2026-12-01 · [FE] · Claude Code** — `fix/alertas-so-com-permissao` (PR #4)
+  - **Causa:** o sino do cabeçalho está em todas as páginas, também no PDV, e chamava `GET /necessidades/alertas` para qualquer utilizador. O caixa não tem `VER_NECESSIDADES`: 403 a cada carregamento e a cada 2 minutos.
+  - fix (FE): `useAlertas` só liga a consulta com `read:necessidades` (a permissão do menu de Necessidades). Sem ela, o sino mostra 0 alertas de reposição; as notificações de pedidos e entregas não mudam.
+
+  > **Verificação.** `tsc` limpo; 533 testes. Deploy na Vercel a 2026-12-01. **Não verificado no browser.**
+
+### Fase 96 — Stock mínimo explicado no formulário de criação (1 Dez 2026)
+
+- **2026-12-01 · [FE] · Claude Code** — `feat/minimo-stock-explicado` (PR #5)
+  - **Causa:** 127 das 176 posições com saldo tinham o mínimo igual ao saldo — a equipa escrevia no mínimo a quantidade de entrada, e o produto nascia em alerta.
+  - feat (FE): `ProductFormModal` — a ajuda diz que o mínimo é o saldo a partir do qual se quer repor, não a quantidade que entra; exemplo «Ex: 10» → «Ex: 2»; aviso amarelo, **sem bloquear**, quando o mínimo não é menor que a quantidade de entrada. pt/en/zh.
+  - **Fica de fora:** corrigir os mínimos que já existem (da equipa, na tabela «Mínimos por armazém») e a acção em massa por loja (Secção 3).
+
+  > **Verificação.** `tsc` limpo; 533 testes. Deploy na Vercel a 2026-12-01. **Não verificado no browser.**
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -2588,10 +2614,10 @@ esse merge trouxe.
   - Carregador 67W PD: «Carregador Xiaomi 67W PD» `6934177744815` (Choupal 4) · «Carregador 67W PD» `6934177744811` (Shoprite 1)
   - Airpods TWS X15 (sem código): «Airpods TWS X15» (Shoprite 4, Zimpeto 2 1) · «Airpods TWS-X15» (Zimpeto 1 1)
 - [ ] **Os 2 grupos excluídos da fusão** — decisão do utilizador: **Airpods Pro 5s** tem dois códigos válidos e diferentes (`6945688824453` Choupal, `6945688824477` Shoprite — ver as caixas); **Bateria Itel BL-25BI** tem custo 70 MT (Zimpeto 2) e 15 MT (Zimpeto 1) — outro modelo ou custo mal registado.
-- [ ] **Corrigir os mínimos de stock** — **127 das 176 posições com saldo têm o mínimo igual ao saldo**: o formulário de criação exige o mínimo e a equipa escreveu lá a quantidade de entrada. Resultado: 129 alertas «abaixo do mínimo» (Shoprite: 50 de 61), que ninguém consegue usar. A equipa tem de definir mínimos reais (1–2 un. para a maioria dos acessórios). Do lado do código: explicar no formulário o que é o mínimo; considerar uma acção em massa para o redefinir por loja.
+- [ ] **Corrigir os mínimos de stock** — *(a explicação no formulário está feita: Fase 96, 2026-12-01; falta a equipa corrigir os mínimos existentes e decidir a acção em massa.)* **127 das 176 posições com saldo têm o mínimo igual ao saldo**: o formulário de criação exige o mínimo e a equipa escreveu lá a quantidade de entrada. Resultado: 129 alertas «abaixo do mínimo» (Shoprite: 50 de 61), que ninguém consegue usar. A equipa tem de definir mínimos reais (1–2 un. para a maioria dos acessórios). Do lado do código: explicar no formulário o que é o mínimo; considerar uma acção em massa para o redefinir por loja.
 - [ ] **Códigos de barras** — **82 produtos sem código** (o leitor do PDV não os encontra) e **15 com código inválido**: os 8 grupos acima, `SUBSKC198`/`SUBSKC199` (Galaxy Buds2 Pro / GalaxyBuds2 Pro — possível duplicado), `698976421561` (Samsung Pro Max), `6520266155069` (Samsung Buds Pro60), `4894947025548` (Carregador Oraimo 20w), `697501128790` (Cabo USB-Normal Gerlax), `6040801011363176786N` (bateria itel). Ler da caixa, loja a loja.
 - [ ] **Categorias** — **30 produtos sem categoria**, entre eles JBL Pro Max e Samsung Pro Max (deixados sem categoria na fusão: a das cópias era «Airpods»). Há também «mouse» em minúsculas ao lado das restantes.
-- [ ] **Regra de duplicado: ignorar espaços e hífenes dentro das palavras** — «PD11» e «PD-11» escapam ao aviso da Fase 92 (`normalizarTexto` separa no hífen). Comparar também a forma compacta (só letras e números).
+- [x] **Regra de duplicado: ignorar espaços e hífenes dentro das palavras** — feito em 2026-12-01 (Fase 94). «PD11» e «PD-11» escapam ao aviso da Fase 92 (`normalizarTexto` separa no hífen). Comparar também a forma compacta (só letras e números).
 - [ ] **Conta de utilizador duplicada** — há duas «yolanda jamisse» MANAGER activas; a `69b26758…` («yolanda  jamisse », com espaços a mais) nunca foi usada (0 produtos, 0 movimentos). Desactivar.
 - [ ] **Processo da equipa** — do utilizador: o produto cria-se **uma vez**; em cada loja dá-se **entrada** (compra/recepção ou ajuste «+» com «Incluir sem saldo»); entre lojas, **transferência**. Limitar a criação de produtos a 1–2 responsáveis.
 - [ ] **Teste no browser** (Fases 87–92) — PDV em cada loja (stock e preço da loja, sem cópias), aviso de duplicado ao criar produto, criar armazém (posições novas na lista de stock).
@@ -2601,7 +2627,7 @@ esse merge trouxe.
 
 > A tratar depois do bloco «Logo a seguir». Encontrados ao investigar o 500 na venda.
 
-- [ ] **403 em `/necessidades/alertas` no PDV** — o perfil de caixa não tem `VER_NECESSIDADES` e o frontend pede os alertas na mesma (aparece na consola a cada carregamento; não impede a venda). O frontend só deve pedir os alertas a quem tem a permissão (ver `usePermissions`).
+- [x] **403 em `/necessidades/alertas` no PDV** — feito em 2026-12-01 (Fase 95). o perfil de caixa não tem `VER_NECESSIDADES` e o frontend pede os alertas na mesma (aparece na consola a cada carregamento; não impede a venda). O frontend só deve pedir os alertas a quem tem a permissão (ver `usePermissions`).
 - [ ] **Loja «shoprite» da SRG sem armazém activo** — além da «Loja da Shoprite», a SRG tem uma loja «shoprite» (minúsculas) sem nenhum armazém activo. Um caixa ligado a ela recusa todas as vendas («A loja "shoprite" não tem nenhum armazém activo…»). Decisão do utilizador: parece criada a mais — desactivar, ou dar-lhe um armazém de venda.
 - [ ] **Três empresas chamadas «SHOPRITE»** — a tabela `sequencias_documento` tem três empresas distintas com esse nome, e há um caixa aberto em «SHOPRITE Central». Verificar se é intencional (teste/demonstração) ou duplicação.
 - [ ] **Sem acesso aos logs de produção nesta máquina** — o `fly` CLI está instalado mas sem sessão (`flyctl auth login`). Sem ele, um 500 só se diagnostica reproduzindo contra a base.
