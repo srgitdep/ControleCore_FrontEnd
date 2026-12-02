@@ -138,6 +138,11 @@ export const estafetaApi = {
     await estafetaApiInstancia.post(`${BASE}/sair`);
   },
 
+  /** Mudar a própria senha — com a senha gerada pelo sistema, conclui o primeiro acesso. */
+  alterarSenha: async (dados: { senhaActual: string; novaSenha: string }) => {
+    await estafetaApiInstancia.post(`${BASE}/alterar-senha`, dados);
+  },
+
   entregas: async (historico = false) =>
     (
       await estafetaApiInstancia.get<EntregaEstafeta[]>(`${BASE}/entregas`, {

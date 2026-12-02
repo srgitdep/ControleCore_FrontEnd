@@ -103,6 +103,8 @@ export interface UtilizadorPortal {
   organizacaoId: string;
   /** NULL = nunca escolheu: o portal fica com a língua do browser. */
   idioma?: string | null;
+  /** Primeiro acesso por concluir: a senha inicial gerada no registo ainda não foi mudada. */
+  mudarSenha?: boolean;
   /** O nome comercial (ou a razão social) da fornecedora — para o cabeçalho do portal. */
   organizacaoNome?: string;
   /** A logomarca, quando existe — também para o cabeçalho. */
@@ -304,6 +306,11 @@ export const portal = {
     await portalApi.post(`${BASE}/sair`);
   },
 
+  /** Mudar a própria senha — com a senha inicial gerada no registo, conclui o primeiro acesso. */
+  alterarSenha: async (dados: { senhaActual: string; novaSenha: string }) => {
+    await portalApi.post(`${BASE}/alterar-senha`, dados);
+  },
+
   eu: async () => {
     const { data } = await portalApi.get<{
       identidade: {
@@ -316,6 +323,7 @@ export const portal = {
         email: string;
         codigo: string;
         principal: boolean;
+        mudarSenha?: boolean;
       };
       conformidade: Conformidade;
     }>(`${BASE}/eu`);

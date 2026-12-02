@@ -32,6 +32,8 @@ interface EstadoEstafeta {
   /** Confirma a sessão no servidor. Limpa se já não vale (cookie expirado, conta desactivada). */
   carregar: () => Promise<void>;
   sair: () => Promise<void>;
+  /** A senha foi mudada: o primeiro acesso está concluído. */
+  concluirMudancaDeSenha: () => void;
   /** Limpa o estado local sem chamar o servidor. Usado pelo interceptor de 401. */
   limpar: () => void;
 }
@@ -73,6 +75,7 @@ export const useEstafetaStore = create<EstadoEstafeta>((set) => ({
         nome: perfil.nome,
         codigo: perfil.codigo,
         idioma: perfil.idioma,
+        mudarSenha: perfil.mudarSenha ?? false,
       };
       aplicarIdiomaGuardado(perfil.idioma);
       guardar(utilizador);
@@ -90,6 +93,13 @@ export const useEstafetaStore = create<EstadoEstafeta>((set) => ({
       set({ utilizador: null, autenticado: false, aCarregar: false });
     }
   },
+
+  concluirMudancaDeSenha: () =>
+    set((estado) => {
+      const utilizador = estado.utilizador ? { ...estado.utilizador, mudarSenha: false } : null;
+      guardar(utilizador);
+      return { utilizador };
+    }),
 
   sair: async () => {
     try {

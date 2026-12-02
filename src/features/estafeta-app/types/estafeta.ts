@@ -48,6 +48,8 @@ export interface EntregaEstafeta {
 }
 
 export interface PerfilEstafeta {
+  /** Primeiro acesso por concluir (o servidor recusa o resto com 403 até a senha ser mudada). */
+  mudarSenha?: boolean;
   nome: string;
   codigo: string;
   estado: 'DISPONIVEL' | 'EM_ENTREGA' | 'INDISPONIVEL';
@@ -69,6 +71,8 @@ export interface UtilizadorEstafeta {
   nome: string;
   codigo: string;
   idioma: string | null;
+  /** Primeiro acesso por concluir: a senha gerada pelo sistema ainda não foi mudada. */
+  mudarSenha?: boolean;
 }
 
 export interface DadosDeEntrega {

@@ -91,7 +91,10 @@ export type RespostaEntrar =
   | { tipo: 'COMPRADOR'; user: AuthUser }
   | { tipo: 'COMPRADOR'; mfa: DesafioMfa }
   // O código `E####` de um estafeta (plano da entrega §4.5): a aplicação dele vive em `/estafeta`.
-  | { tipo: 'ESTAFETA'; utilizador: { estafetaId: string; nome: string; codigo: string; idioma: string | null } }
+  | {
+      tipo: 'ESTAFETA';
+      utilizador: { estafetaId: string; nome: string; codigo: string; idioma: string | null; mudarSenha?: boolean };
+    }
   | {
       tipo: 'FORNECEDOR';
       utilizador: {
@@ -102,6 +105,7 @@ export type RespostaEntrar =
         cargo?: string | null;
         principal: boolean;
         organizacaoId: string;
+        mudarSenha?: boolean;
       };
     };
 
