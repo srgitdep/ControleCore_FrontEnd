@@ -10,11 +10,11 @@ import { alterarSenhaApi } from '../api/auth.api';
 import { useAuthStore } from '../store/useAuthStore';
 import { cn } from '@/shared/utils';
 import { mensagemDeErro } from '@/shared/utils/mensagemDeErro';
+import { campoSenhaNova } from '@/shared/utils/regraSenha';
 import { SelectorIdioma } from '@/shared/ui';
 
 type ChavesDoSchema =
   | 'primeiro_acesso.validacao.actual_obrigatoria'
-  | 'primeiro_acesso.validacao.minimo_6'
   | 'primeiro_acesso.validacao.confirmar'
   | 'primeiro_acesso.validacao.nao_coincidem'
   | 'primeiro_acesso.validacao.igual_a_actual';
@@ -23,7 +23,8 @@ const criarSchema = (t: (chave: ChavesDoSchema) => string) =>
   z
     .object({
       senhaActual: z.string().min(1, t('primeiro_acesso.validacao.actual_obrigatoria')),
-      novaSenha: z.string().min(6, t('primeiro_acesso.validacao.minimo_6')),
+      // A regra das senhas novas (8 caracteres, letra e número), a mesma do servidor.
+      novaSenha: campoSenhaNova(),
       confirmarSenha: z.string().min(1, t('primeiro_acesso.validacao.confirmar')),
     })
     .refine((d) => d.novaSenha === d.confirmarSenha, {

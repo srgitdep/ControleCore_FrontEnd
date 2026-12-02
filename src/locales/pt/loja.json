@@ -150,7 +150,7 @@
     "campo_email": "E-mail",
     "campo_telefone": "Telefone (opcional)",
     "campo_senha": "Senha",
-    "senha_minimo": "Mínimo de 8 caracteres.",
+    "senha_minimo": "Pelo menos 8 caracteres, com letras e números.",
     "sem_conta": "Ainda não tem conta?",
     "ja_tem_conta": "Já tem conta?",
     "criada": "Conta criada.",

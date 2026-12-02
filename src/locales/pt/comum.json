@@ -20,5 +20,13 @@
     "pdf": "Exportar PDF",
     "a_gerar": "A gerar...",
     "sem_dados": "Não há dados para exportar."
+  },
+  "senha": {
+    "curta": "A senha deve ter pelo menos 8 caracteres.",
+    "longa": "A senha não pode ter mais de 72 caracteres.",
+    "sem_letra": "A senha deve ter pelo menos uma letra.",
+    "sem_numero": "A senha deve ter pelo menos um número.",
+    "comum": "Essa senha é muito comum. Escolha outra.",
+    "regra": "Pelo menos 8 caracteres, com letras e números."
   }
 }
