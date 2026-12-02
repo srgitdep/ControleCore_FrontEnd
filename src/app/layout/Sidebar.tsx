@@ -137,7 +137,7 @@ const navGroups: NavGroup[] = [
       // A loja online (Compra Fácil) num só item: pedidos, entregas, estafetas, acertos, zonas e
       // procura são separadores. Visível a quem vê pelo menos um (o POS vê a fila de pedidos,
       // porque o levantamento fecha exactamente como uma venda de balcão).
-      { chave: 'ecommerce', icon: PackageCheck, path: '/e-commerce', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CASHIER', 'STOCK_KEEPER'], permissao: 'read:pedidos_commerce' },
+      { chave: 'ecommerce', icon: PackageCheck, path: '/e-commerce', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CASHIER'], permissao: 'read:pedidos_commerce' },
       // Necessidades **antes** de Requisições: é o painel que detecta o que precisa de
       // decisão e encaminha para lá — a requisição nasce de uma necessidade, não o
       // contrário (DT01 1).
