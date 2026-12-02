@@ -12,6 +12,8 @@ import { SinoDeNotificacoes } from '@/shared/ui';
 import { useFonteDoEstafeta } from '../hooks/useFonteDoEstafeta';
 import { ligarPwaDoEstafeta } from '../pwa';
 import { useEstafetaStore } from '../store/useEstafetaStore';
+import { estafetaApi } from '../api/estafeta.api';
+import { MudarSenhaObrigatoria } from '@/features/auth/components/MudarSenhaObrigatoria';
 
 /** A rota do assistente de documentos: é a única que alguém em onboarding alcança. */
 const ROTA_DO_ONBOARDING = '/estafeta/onboarding';
@@ -40,7 +42,7 @@ export function EstafetaLayout() {
   const { t } = useTranslation('estafeta');
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { utilizador, autenticado, aCarregar, carregar, sair } = useEstafetaStore();
+  const { utilizador, autenticado, aCarregar, carregar, sair, concluirMudancaDeSenha } = useEstafetaStore();
   const rede = useOnline();
   const perfil = useMeuPerfil();
   // A mesma consulta da lista (mesma chave): não gera pedido novo. É ela que diz se há uma entrega em rota.
@@ -75,6 +77,22 @@ export function EstafetaLayout() {
   }
 
   if (!autenticado) return <Navigate to="/login" replace />;
+
+  // Primeiro acesso: com a senha gerada pelo sistema (criado pelo gestor, ou depois de «repor senha»), só há o ecrã
+  // de a mudar. O servidor recusa o resto com 403 até lá.
+  if (utilizador?.mudarSenha) {
+    return (
+      <MudarSenhaObrigatoria
+        nome={utilizador.nome}
+        alterar={estafetaApi.alterarSenha}
+        onConcluido={() => {
+          concluirMudancaDeSenha();
+          void perfil.refetch();
+        }}
+        onSair={() => void sair().then(() => navigate('/login', { replace: true }))}
+      />
+    );
+  }
 
   // Em onboarding só há o assistente. Espera-se pelo perfil: redireccionar com ele por carregar mandava quem já
   // completou o registo para o assistente por um instante.

@@ -45,6 +45,8 @@ interface EstadoPortal {
   sair: () => Promise<void>;
   /** Relê a sessão e a conformidade do servidor. */
   carregar: () => Promise<void>;
+  /** A senha foi mudada: o primeiro acesso está concluído. */
+  concluirMudancaDeSenha: () => void;
   /** Limpa o estado local sem chamar o servidor. Usado pelo interceptor de 401. */
   limpar: () => void;
 }
@@ -85,6 +87,18 @@ export const usePortalStore = create<EstadoPortal>((set, get) => ({
     }
   },
 
+  concluirMudancaDeSenha: () => {
+    const fornecedor = get().fornecedor;
+    if (!fornecedor) return;
+    const actualizado = { ...fornecedor, mudarSenha: false };
+    try {
+      sessionStorage.setItem(CHAVE, JSON.stringify(actualizado));
+    } catch {
+      /* ver a nota em `entrar` */
+    }
+    set({ fornecedor: actualizado });
+  },
+
   carregar: async () => {
     try {
       const { identidade, fornecedor, conformidade } = await portal.eu();
@@ -98,6 +112,7 @@ export const usePortalStore = create<EstadoPortal>((set, get) => ({
         organizacaoId: fornecedor.organizacaoId,
         organizacaoNome: identidade.organizacao.nome,
         organizacaoLogoUrl: identidade.organizacao.logoUrl,
+        mudarSenha: fornecedor.mudarSenha ?? false,
       };
 
       try {

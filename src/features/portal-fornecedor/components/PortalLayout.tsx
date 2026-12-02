@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { usePortalStore } from '../store/usePortalStore';
 import { portal } from '../api/portal.api';
+import { MudarSenhaObrigatoria } from '@/features/auth/components/MudarSenhaObrigatoria';
 import { SelectorIdioma } from '@/shared/ui';
 import { cn } from '@/shared/utils';
 
@@ -45,7 +46,7 @@ import { cn } from '@/shared/utils';
  */
 export function PortalLayout() {
   const { t } = useTranslation('portal');
-  const { fornecedor, autenticado, aCarregar, carregar, sair, conformidade } = usePortalStore();
+  const { fornecedor, autenticado, aCarregar, carregar, sair, conformidade, concluirMudancaDeSenha } = usePortalStore();
   const localizacao = useLocation();
 
   // Confirma a sessão contra o servidor a cada montagem do layout.
@@ -71,6 +72,22 @@ export function PortalLayout() {
     // `state` leva o destino, para o login poder devolver o utilizador ao sítio onde ia em
     // vez de o largar sempre na vitrine.
     return <Navigate to="/fornecedor/entrar" state={{ de: localizacao.pathname }} replace />;
+  }
+
+  // Primeiro acesso: a senha inicial é gerada no registo e chega por e-mail; até ser mudada só há este ecrã. O
+  // servidor recusa o resto com 403.
+  if (fornecedor.mudarSenha) {
+    return (
+      <MudarSenhaObrigatoria
+        nome={fornecedor.nome}
+        alterar={portal.alterarSenha}
+        onConcluido={() => {
+          concluirMudancaDeSenha();
+          void carregar();
+        }}
+        onSair={() => void sair()}
+      />
+    );
   }
 
   const ABAS = [
