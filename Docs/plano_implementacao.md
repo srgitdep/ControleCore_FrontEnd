@@ -2607,6 +2607,34 @@ esse merge trouxe.
 
   > **Verificação.** Backend: `tsc` limpo, 328 suites, 4428 testes; deploy no Fly a 2026-12-01 (a rota responde 401 sem sessão). Frontend: `tsc -b` e oxlint limpos, 533 testes; deploy na Vercel. **Não verificado contra a base nem no browser.**
 
+### Fase 99 — Português europeu no texto visível do backend (2 Dez 2026)
+
+- **2026-12-02 · [BE] · Claude Code** — `fix/pt-pt-backend` (PR #21)
+  - fix(i18n): mensagens de erro, catálogo pt, descrições das ferramentas e personas da Mayra e Swagger — usuário → utilizador, estoque → stock, cadastro/cadastrado/cadastrou → registo/registado/registou, registro → registo, tela → ecrã, faturamento → faturação (36 ficheiros). Trocado **só dentro de strings** (pela árvore do TypeScript): identificadores como `EM_CADASTRO` ficam. A persona «ESTOQUE» passa a «STOCK» (o ecrã mostra o nome da etiqueta com uma regex genérica).
+  - **Fica de fora:** o tratamento «Você» nos prompts da Mayra (instruções ao modelo, não texto ao utilizador) e vocabulário menos marcado («Retorna…»).
+
+  > **Verificação.** `tsc` limpo; 328 suites, 4428 testes. Deploy no Fly a 2026-12-02.
+
+### Fase 100 — Regra de senha: 8 caracteres, letra e número (2 Dez 2026)
+
+- **2026-12-02 · [BE+FE] · Claude Code** — `feat/regra-senha-forte` (BE PR #22, FE PR #9)
+  - **Decisão do utilizador:** 8 caracteres, com letra e número.
+  - feat(auth): `shared/regra-senha.ts` (`@SenhaForte`) — 8 a 72 caracteres (limite do bcrypt), pelo menos uma letra e um número, fora de ~35 senhas comuns; mensagem por problema (`erros.dto.senha.*`, pt/en/zh). Onde se **escolhe** uma senha: alterar (primeiro acesso), redefinir por e-mail, criar utilizador com senha, registo de cliente do Compra Fácil, registo de estafeta. **O login não a aplica** (as senhas antigas continuam a entrar); as geradas pelo sistema também não.
+  - feat (FE): `shared/utils/regraSenha.ts` (a mesma regra, `campoSenhaNova` para zod) no primeiro acesso, redefinir a senha, registo de estafeta e criar conta no Compra Fácil; mensagens em `comum:senha.*`.
+
+  > **Verificação.** Backend: 329 suites, 4433 testes. Frontend: `tsc -b` limpo, 535 testes. Deploy no Fly e na Vercel a 2026-12-02. **Não verificado no browser.**
+
+### Fase 101 — Primeiro acesso para estafetas e fornecedores do portal (2 Dez 2026)
+
+- **2026-12-02 · [BE+FE] · Claude Code** — `feat/primeiro-acesso-estafeta-fornecedor` (BE PR #23, FE PR #10)
+  - feat(auth): `estafetas.firstLogin` e `utilizadores_fornecedor.firstLogin`; migração `20261202100000_primeiro_acesso_estafeta_fornecedor` — **quem já existe fica com `createdAt`** e não é forçado a nada.
+  - `EstafetaGuard` e `PortalFornecedorGuard`: com `firstLogin` vazio, 403 `auth.guard.mudar_senha` fora das rotas `@PermitidoComSenhaProvisoria` (`eu`, `alterar-senha`, `sair`); o contexto e o login devolvem `mudarSenha`. `POST /estafeta/alterar-senha` e `POST /portal-fornecedor/alterar-senha` (`@SenhaForte`, 10/min), pela regra partilhada `shared/mudar-senha-propria.ts`.
+  - Estafeta criado pelo gestor e «repor senha» → mudar; auto-registo (escolhe a senha) → não. Fornecedor: a senha inicial é gerada no registo → mudar.
+  - feat (FE): `MudarSenhaObrigatoria` (componente partilhado, também usado pela `PrimeiroAcessoPage` dos funcionários); `EstafetaLayout` e `PortalLayout` mostram só esse ecrã com `mudarSenha`.
+  - **Fica de fora:** os clientes do Compra Fácil — escolhem sempre a própria senha (ou entram com Google); não há senha provisória.
+
+  > **Verificação.** Backend: 330 suites, 4440 testes (novos: `mudar-senha-propria.spec.ts`, 403 e rota permitida no guarda do estafeta). Frontend: `tsc -b` limpo, 535 testes. Deploy a 2026-12-02. **Não verificado com uma conta real nem no browser.**
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -2663,9 +2691,9 @@ esse merge trouxe.
 
 ### Compra Fácil
 
-- [ ] **Primeiro acesso para estafetas, fornecedores e clientes da loja** — a Fase 72 cobre só os utilizadores da tabela `users`. Os estafetas (`E####`, senha gerada em `estafetas.use-cases.ts` e reposta em `repor-senha`), os fornecedores do portal e as contas do Compra Fácil têm login e tabela próprios; a regra («mudar a senha recebida por e-mail») ainda não existe para eles.
-- [ ] **Regra de senha mais forte** — o primeiro acesso e a redefinição aceitam 6 caracteres, sem exigir maiúsculas, números ou comparação com listas de senhas comuns.
-- [ ] **Português europeu no backend** — mensagens de erro, e-mails (`email.templates.ts`) e descrições das ferramentas da Mayra ainda têm ≈130 ocorrências de vocabulário brasileiro («usuário», «estoque», «cadastro»). O frontend fez-se na Fase 61.
+- [x] **Primeiro acesso para estafetas, fornecedores e clientes da loja** — feito em 2026-12-02 (Fase 101) para estafetas e fornecedores; os clientes escolhem sempre a própria senha e ficam de fora. a Fase 72 cobre só os utilizadores da tabela `users`. Os estafetas (`E####`, senha gerada em `estafetas.use-cases.ts` e reposta em `repor-senha`), os fornecedores do portal e as contas do Compra Fácil têm login e tabela próprios; a regra («mudar a senha recebida por e-mail») ainda não existe para eles.
+- [x] **Regra de senha mais forte** — feito em 2026-12-02 (Fase 100): 8 caracteres, letra e número. o primeiro acesso e a redefinição aceitam 6 caracteres, sem exigir maiúsculas, números ou comparação com listas de senhas comuns.
+- [x] **Português europeu no backend** — feito em 2026-12-02 (Fase 99). mensagens de erro, e-mails (`email.templates.ts`) e descrições das ferramentas da Mayra ainda têm ≈130 ocorrências de vocabulário brasileiro («usuário», «estoque», «cadastro»). O frontend fez-se na Fase 61.
 - [ ] **Voz nativa sem ferramenta: sem feedback de «a pensar»** — activar `inputAudioTranscription` no Gemini Live para detectar o fim da fala do utilizador e mostrar o primeiro passo (Fase 60, desvio 2).
 
 - [ ] **CRM, recomendação por regras** (Compra Fácil) — a MAYRA sugerir, por
