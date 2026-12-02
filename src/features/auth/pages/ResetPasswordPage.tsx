@@ -8,14 +8,16 @@ import { useTranslation } from 'react-i18next';
 import { Lock, Eye, EyeOff, ArrowLeft, CheckCircle } from 'lucide-react';
 import { resetPasswordApi } from '../api/auth.api';
 import { cn } from '@/shared/utils';
+import { campoSenhaNova } from '@/shared/utils/regraSenha';
 import { SelectorIdioma } from '@/shared/ui';
 
-type ChavesDoSchema = 'validacao.password_minimo_6' | 'validacao.confirme_password' | 'validacao.passwords_nao_coincidem';
+type ChavesDoSchema = 'validacao.confirme_password' | 'validacao.passwords_nao_coincidem';
 
 const criarSchema = (t: (chave: ChavesDoSchema) => string) =>
   z
     .object({
-      newPassword: z.string().min(6, t('validacao.password_minimo_6')),
+      // A regra das senhas novas (8 caracteres, letra e número), a mesma do servidor.
+      newPassword: campoSenhaNova(),
       confirmPassword: z.string().min(1, t('validacao.confirme_password')),
     })
     .refine((d) => d.newPassword === d.confirmPassword, {

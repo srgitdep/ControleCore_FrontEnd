@@ -4,6 +4,7 @@ import { Loader2, Store } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { mensagemDeErro } from '@/shared/utils';
+import { mensagemDaSenha, problemaDaSenha } from '@/shared/utils/regraSenha';
 import { useContaClienteStore } from '../store/useContaClienteStore';
 import { GoogleLoginBotao } from '../components/GoogleLoginBotao';
 import { VoltarLink } from '../components/VoltarLink';
@@ -24,6 +25,12 @@ export function CriarContaPage() {
 
   const submeter = async (e: React.FormEvent) => {
     e.preventDefault();
+    // A regra das senhas novas, a mesma do servidor: o problema aparece antes de enviar.
+    const problema = problemaDaSenha(password);
+    if (problema) {
+      toast.error(mensagemDaSenha(problema));
+      return;
+    }
     setARegistar(true);
 
     try {

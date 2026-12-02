@@ -146,7 +146,7 @@
     "campo_email": "邮箱",
     "campo_telefone": "电话（选填）",
     "campo_senha": "密码",
-    "senha_minimo": "至少 8 个字符。",
+    "senha_minimo": "至少 8 个字符，须包含字母和数字。",
     "sem_conta": "还没有账户？",
     "ja_tem_conta": "已有账户？",
     "criada": "账户已创建。",

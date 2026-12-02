@@ -150,7 +150,7 @@
     "campo_email": "Email",
     "campo_telefone": "Phone (optional)",
     "campo_senha": "Password",
-    "senha_minimo": "At least 8 characters.",
+    "senha_minimo": "At least 8 characters, with letters and numbers.",
     "sem_conta": "Don't have an account?",
     "ja_tem_conta": "Already have an account?",
     "criada": "Account created.",

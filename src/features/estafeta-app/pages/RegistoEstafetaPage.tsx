@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { AlertTriangle, Bike, CheckCircle2, Loader2, MailWarning } from 'lucide-react';
 import { cn, mensagemDeErro } from '@/shared/utils';
+import { campoSenhaNova } from '@/shared/utils/regraSenha';
 import { idiomaActivo } from '@/i18n';
 import { normalizarTelemovelMz } from '../domain/onboarding';
 import { useRegistar, useVerificarConvite } from '../hooks/useOnboarding';
@@ -24,15 +25,14 @@ import type { RespostaDoRegisto } from '../types/onboarding';
  * - O consentimento é explícito e diz o que se guarda e para quê — é um dado pessoal sensível (BI, carta, rosto).
  */
 
-const SENHA_MINIMA = 8;
-
 function criarEsquema(t: TFunction<'estafeta'>) {
   return z
     .object({
       nome: z.string().trim().min(2, t('registo.erros.nome')),
       telefone: z.string().refine((v) => normalizarTelemovelMz(v) !== null, t('registo.erros.telefone')),
       email: z.string().trim().email(t('registo.erros.email')),
-      senha: z.string().min(SENHA_MINIMA, t('registo.erros.senha_curta')).max(72, t('registo.erros.senha_longa')),
+      // A regra das senhas novas (8 a 72 caracteres, letra e número), a mesma do servidor.
+      senha: campoSenhaNova(),
       confirmarSenha: z.string(),
       emergenciaNome: z.string().trim().min(2, t('registo.erros.emergencia_nome')),
       emergenciaTelefone: z
