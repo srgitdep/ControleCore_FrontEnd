@@ -2,6 +2,8 @@ import { Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, CheckCircle2, Clock, Loader2, PackageCheck, XCircle } from 'lucide-react';
 import { cn, formatDataHora, formatMoeda } from '@/shared/utils';
+import { AvisosPush } from '@/shared/ui';
+import { useFonteDoCliente } from '../hooks/useFonteDoCliente';
 import { useContaClienteStore } from '../store/useContaClienteStore';
 import { useCancelarPedido, usePedido } from '../hooks/usePedidosCommerce';
 import { LojaTopo } from '../components/LojaTopo';
@@ -39,6 +41,7 @@ export function PedidoDetalhePage() {
   const { lojaId, pedidoId } = useParams<{ lojaId: string; pedidoId: string }>();
   const { autenticado, aCarregar } = useContaClienteStore();
   const { data: pedido, isLoading } = usePedido(pedidoId);
+  const fonte = useFonteDoCliente();
   const cancelar = useCancelarPedido();
   const { t } = useTranslation('loja');
 
@@ -63,6 +66,10 @@ export function PedidoDetalhePage() {
 
         {pedido && (
           <>
+            {/* Depois de fazer um pedido é quando o aviso faz sentido (plano §4.8, D8). */}
+            {pedido.estado !== 'CONCLUIDO' && pedido.estado !== 'CANCELADO' && (
+              <AvisosPush fonte={fonte} variante="cartao" className="mb-4" />
+            )}
             <div className="rounded-xl border border-slate-200 bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>

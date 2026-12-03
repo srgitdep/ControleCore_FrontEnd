@@ -8,7 +8,7 @@ import { useOfertas } from '../hooks/useOfertas';
 import { InterruptorOnline } from './InterruptorOnline';
 import { OfertaDeEntrega } from './OfertaDeEntrega';
 import { PartilhaDePosicao } from './PartilhaDePosicao';
-import { SinoDeNotificacoes } from '@/shared/ui';
+import { AvisosPush, SinoDeNotificacoes } from '@/shared/ui';
 import { useFonteDoEstafeta } from '../hooks/useFonteDoEstafeta';
 import { ligarPwaDoEstafeta } from '../pwa';
 import { useEstafetaStore } from '../store/useEstafetaStore';
@@ -114,7 +114,7 @@ export function EstafetaLayout() {
             </span>
           </Link>
 
-          {/* O sino das notificações: entrega nova, ou «já não é sua». Com a aplicação aberta; fechada, não há aviso. */}
+          {/* O sino das notificações: entrega nova, ou «já não é sua». Fechada a aplicação, avisa o push (se activado). */}
           <SinoDeNotificacoes fonte={fonteDeNotificacoes} className="ml-auto" />
 
           <button
@@ -140,6 +140,8 @@ export function EstafetaLayout() {
       )}
 
       <PartilhaDePosicao estado={partilha.estado} consentir={partilha.consentir} modo={partilha.modo} />
+
+      {dados?.onboardingCompleto && <AvisosPush fonte={fonteDeNotificacoes} variante="cartao" className="mx-4 mt-4" />}
 
       <main className="flex-1 p-4">
         <Outlet />

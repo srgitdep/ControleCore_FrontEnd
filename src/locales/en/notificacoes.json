@@ -1,4 +1,15 @@
 {
+  "push": {
+    "titulo": "Alerts when the app is closed",
+    "por_pedir": "Get the important alerts on this device, even with the screen locked. The browser will ask for your permission.",
+    "activo": "On for this device. They turn off when you sign out.",
+    "recusado": "Alerts are blocked. Allow notifications for this site in the browser settings, then reopen this page.",
+    "instalar": "On iPhone: open in Safari, tap “Share”, then “Add to Home Screen”. Then open the app from the new icon and turn on alerts.",
+    "activar": "Turn on alerts",
+    "desactivar": "Turn off on this device",
+    "agora_nao": "Not now",
+    "erro": "Could not change the alerts. Please try again."
+  },
   "ui": {
     "titulo": "Notifications",
     "abrir": "Open notifications",
