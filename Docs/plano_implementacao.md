@@ -2635,6 +2635,22 @@ esse merge trouxe.
 
   > **Verificação.** Backend: 330 suites, 4440 testes (novos: `mudar-senha-propria.spec.ts`, 403 e rota permitida no guarda do estafeta). Frontend: `tsc -b` limpo, 535 testes. Deploy a 2026-12-02. **Não verificado com uma conta real nem no browser.**
 
+### Fase 102 — Voz da Mayra: «a pensar» quando o utilizador acaba de falar (2 Dez 2026)
+
+- **2026-12-02 · [BE] · Claude Code** — `feat/mayra-voz-a-pensar` (PR #25)
+  - feat(mayra): o Gemini Live passa a transcrever a fala (`inputAudioTranscription`), só para se saber quando ela acaba. `domain/fim-da-fala.ts` dá o sinal (`progresso: entender`, que o ecrã já conhecia) quando a transcrição pára 700 ms ou vem com `finished`, ignora a que chega com a resposta a decorrer, e retira-o ao fim de 8 s sem resposta. O texto transcrito não é guardado, registado nem enviado ao ecrã.
+  - `MAYRA_VOZ_A_PENSAR=false` desliga (vazio = ligado). Sem alterações no frontend.
+
+  > **Verificação.** `tsc` limpo; 331 suites, 4446 testes (6 novos). **Não testado com o Gemini real:** se o modelo recusar o campo, a sessão cai para o modo de recurso — desligar com a variável.
+
+### Fase 103 — O menu «E-Commerce» sai ao Armazenista (2 Dez 2026)
+
+- **2026-12-02 · [FE] · Claude Code** — `fix/menu-ecommerce-armazenista`
+  - **Decisão do utilizador:** tirar o item do menu em vez de dar a permissão.
+  - fix (FE): `STOCK_KEEPER` sai dos cargos da entrada «E-Commerce» (`Sidebar`) e da rota `/e-commerce`. O perfil de sistema «Armazenista» não tem `pedidos_commerce` nem `entregas`: os dois separadores davam-lhe 403. Uma empresa que lhe dê `read:pedidos_commerce` continua a ver a entrada (`permissaoAlternativa`), e por isso os separadores ficam como estavam.
+
+  > **Verificação.** `tsc -b` limpo; 535 testes. **Não verificado no browser.**
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -2694,7 +2710,7 @@ esse merge trouxe.
 - [x] **Primeiro acesso para estafetas, fornecedores e clientes da loja** — feito em 2026-12-02 (Fase 101) para estafetas e fornecedores; os clientes escolhem sempre a própria senha e ficam de fora. a Fase 72 cobre só os utilizadores da tabela `users`. Os estafetas (`E####`, senha gerada em `estafetas.use-cases.ts` e reposta em `repor-senha`), os fornecedores do portal e as contas do Compra Fácil têm login e tabela próprios; a regra («mudar a senha recebida por e-mail») ainda não existe para eles.
 - [x] **Regra de senha mais forte** — feito em 2026-12-02 (Fase 100): 8 caracteres, letra e número. o primeiro acesso e a redefinição aceitam 6 caracteres, sem exigir maiúsculas, números ou comparação com listas de senhas comuns.
 - [x] **Português europeu no backend** — feito em 2026-12-02 (Fase 99). mensagens de erro, e-mails (`email.templates.ts`) e descrições das ferramentas da Mayra ainda têm ≈130 ocorrências de vocabulário brasileiro («usuário», «estoque», «cadastro»). O frontend fez-se na Fase 61.
-- [ ] **Voz nativa sem ferramenta: sem feedback de «a pensar»** — activar `inputAudioTranscription` no Gemini Live para detectar o fim da fala do utilizador e mostrar o primeiro passo (Fase 60, desvio 2).
+- [x] **Voz nativa sem ferramenta: sem feedback de «a pensar»** — feito em 2026-12-02 (Fase 102); falta o teste com voz real. Texto original: activar `inputAudioTranscription` no Gemini Live para detectar o fim da fala do utilizador e mostrar o primeiro passo (Fase 60, desvio 2).
 
 - [ ] **CRM, recomendação por regras** (Compra Fácil) — a MAYRA sugerir, por
       iniciativa própria, que produtos promover. Distinto do item de promoções
@@ -2747,7 +2763,7 @@ esse merge trouxe.
       um perfil; os perfis de sistema, que o cargo usa, são comuns a todas as
       empresas e só a SRG os altera. Uma empresa que queira permissões diferentes
       das do perfil do seu cargo não tem como. Encontrado em 2026-09-29.
-- [ ] O menu mostra «Pedidos Compra Fácil» a Armazenistas, que recebem 403 — o
+- [x] *(Feito em 2026-12-02, Fase 103: o item saiu do menu.)* O menu mostra «Pedidos Compra Fácil» a Armazenistas, que recebem 403 — o
       perfil «Armazenista» não tem `pedidos_commerce` (assunção 10 da §4.1). Ou se
       tira o item do menu a esse cargo, ou se dá a permissão se o picking for dele.
 - [ ] **Cobrança no checkout com carteira móvel (M-Pesa/e-Mola), reembolsos e liquidação.** Hoje o método de pagamento do pedido é só uma intenção (`schema.prisma`, modelo `Pedido`) e o valor é cobrado fisicamente no levantamento ou à porta. Passar a cobrar no checkout torna o pedido um facto financeiro imediato (reembolsos, conciliação, pagamento falhado, prestação de contas às empresas) — **projecto próprio**, planeado em **§4.10** (rascunho). **ADIADO pelo utilizador em 2026-10-12: ainda não há chave de API de um operador de pagamentos.** **É o pré-requisito do §4.9** (a taxa só se retém e liberta ao estafeta se o cliente a pagou no checkout).

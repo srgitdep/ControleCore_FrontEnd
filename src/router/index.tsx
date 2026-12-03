@@ -280,7 +280,7 @@ export const router = createBrowserRouter([
           // rota aceita quem vê pelo menos um.
           {
             path: '/e-commerce',
-            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CASHIER', 'STOCK_KEEPER']} permissaoAlternativa="read:pedidos_commerce" />,
+            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CASHIER']} permissaoAlternativa="read:pedidos_commerce" />,
             children: [{ index: true, element: <ECommercePage /> }]
           },
           // As rotas antigas redireccionam: há notificações (`destinoDaNotificacao`), o painel e
