@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ResponsiveTable } from '@/shared/ui';
 import { BadgeEstadoTransferencia } from './BadgeEstadoTransferencia';
 import type { LinhaTransferencia } from '../types/transferencia.types';
+import { quantidadeQueSegue, temCorte } from '../domain/aprovacao';
 
 const helper = createColumnHelper<LinhaTransferencia>();
 
@@ -95,11 +96,22 @@ export function TabelaTransferencias({
         header: t('tabela.quantidade'),
         cell: (info) => {
           const linha = info.row.original;
+          // A pedida e, quando difere, a que de facto segue — a que a recepção vai mostrar.
+          const { segue, reduzida } = quantidadeQueSegue(linha);
+          const previsao = linha.estado === 'SOLICITADA' ? linha.previsaoAprovacao : null;
           return (
             <div className="text-sm tabular-nums">
-              <span className="font-medium text-slate-800">{linha.quantidadeSolicitada}</span>
+              <span className={reduzida ? 'text-slate-400 line-through' : 'font-medium text-slate-800'}>
+                {linha.quantidadeSolicitada}
+              </span>
+              {reduzida && (
+                <span className="ml-1 font-medium text-amber-700">{t('tabela.segue', { n: segue })}</span>
+              )}
               {linha.quantidadeRecebida !== null && linha.quantidadeRecebida !== linha.quantidadeExpedida && (
                 <span className="ml-1 text-xs text-amber-600">{t('tabela.recebido', { n: linha.quantidadeRecebida })}</span>
+              )}
+              {temCorte(previsao) && (
+                <p className="text-xs text-amber-600">{t('tabela.so_sem_baixar', { n: previsao.cedivel })}</p>
               )}
             </div>
           );

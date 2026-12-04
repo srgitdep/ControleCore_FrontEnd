@@ -6,6 +6,7 @@ import { BadgeEstadoTransferencia } from './BadgeEstadoTransferencia';
 import { MotivoAccaoModal } from './MotivoAccaoModal';
 import { useAccaoDoGrupo, useDetalheDoGrupo } from '../hooks/useTransferencias';
 import type { EstadoTransferencia, ResultadoDaAccaoDoGrupo } from '../types/transferencia.types';
+import { temCorte } from '../domain/aprovacao';
 
 /**
  * Um pedido em massa (plano §4.12): o cabeçalho (referência, de onde para onde, quem pediu) e as suas linhas, com o
@@ -24,6 +25,11 @@ export function DetalheDoPedidoEmMassa({ grupoId, aoFechar }: { grupoId: string;
   const porDecidir = contagem('SOLICITADA');
   const aprovadas = contagem('APROVADA');
   const expedidas = contagem('EXPEDIDA');
+
+  // As linhas por decidir em que aprovar respeitando o mínimo da origem dá menos do que o pedido.
+  const comCorte = (grupo?.linhas ?? []).filter(
+    (l) => l.estado === 'SOLICITADA' && temCorte(l.previsaoAprovacao),
+  );
 
   const correr = (a: Parameters<typeof accao.mutate>[0]) => accao.mutate(a, { onSuccess: setResultado });
   const nomeDoProduto = (produtoId: string) => grupo?.linhas.find((l) => l.produto.id === produtoId)?.produto.nome ?? produtoId;
@@ -70,9 +76,12 @@ export function DetalheDoPedidoEmMassa({ grupoId, aoFechar }: { grupoId: string;
               <div className="flex flex-wrap gap-2">
                 {porDecidir > 0 && (
                   <>
-                    <button type="button" disabled={accao.isPending} onClick={() => correr({ tipo: 'decidir', decisao: 'APROVAR' })} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50">
-                      {t('grupo.aprovar_todas', { count: porDecidir })}
-                    </button>
+                    {/* Com corte, a escolha (respeitar o mínimo ou levar tudo) faz-se no aviso abaixo. */}
+                    {comCorte.length === 0 && (
+                      <button type="button" disabled={accao.isPending} onClick={() => correr({ tipo: 'decidir', decisao: 'APROVAR' })} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50">
+                        {t('grupo.aprovar_todas', { count: porDecidir })}
+                      </button>
+                    )}
                     <button type="button" disabled={accao.isPending} onClick={() => setARecusar(true)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">
                       {t('grupo.recusar_todas')}
                     </button>
@@ -97,6 +106,33 @@ export function DetalheDoPedidoEmMassa({ grupoId, aoFechar }: { grupoId: string;
               </div>
               {expedidas > 0 && <p className="text-xs text-slate-500">{t('grupo.receber_ajuda')}</p>}
 
+              {comCorte.length > 0 && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm" role="note">
+                  <p className="font-medium text-amber-900">{t('grupo.corte_titulo')}</p>
+                  <p className="mt-1 text-xs text-amber-900">{t('grupo.corte_texto', { n: comCorte.length })}</p>
+                  <ul className="mt-1 space-y-0.5 text-xs tabular-nums text-amber-900">
+                    {comCorte.map((l) => (
+                      <li key={l.id}>
+                        {t('grupo.corte_linha', {
+                          produto: l.produto.nome,
+                          pedida: l.quantidadeSolicitada,
+                          cedivel: l.previsaoAprovacao!.cedivel,
+                          maximo: l.previsaoAprovacao!.maximo,
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" disabled={accao.isPending} onClick={() => correr({ tipo: 'decidir', decisao: 'APROVAR' })} className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">
+                      {t('grupo.aprovar_respeitando')}
+                    </button>
+                    <button type="button" disabled={accao.isPending} onClick={() => correr({ tipo: 'decidir', decisao: 'APROVAR', ignorarMinimo: true })} className="rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-200 disabled:opacity-50">
+                      {t('grupo.aprovar_tudo')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {resultado && (
                 <div className={resultado.falhadas > 0 ? 'rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm' : 'rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm'} role="status">
                   <p className="font-medium text-slate-800">
@@ -120,6 +156,11 @@ export function DetalheDoPedidoEmMassa({ grupoId, aoFechar }: { grupoId: string;
                         <p className="text-xs tabular-nums text-slate-400">
                           {t('grupo.quantidades', { pedida: l.quantidadeSolicitada, expedida: l.quantidadeExpedida ?? '—', recebida: l.quantidadeRecebida ?? '—' })}
                         </p>
+                        {l.estado === 'SOLICITADA' && temCorte(l.previsaoAprovacao) && (
+                          <p className="text-xs tabular-nums text-amber-600">
+                            {t('grupo.previsao', { cedivel: l.previsaoAprovacao.cedivel, maximo: l.previsaoAprovacao.maximo })}
+                          </p>
+                        )}
                         {l.motivoCancelamento && <p className="text-xs text-rose-600">{l.motivoCancelamento}</p>}
                       </div>
                     </div>
