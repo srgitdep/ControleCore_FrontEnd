@@ -3,6 +3,7 @@ export * from './api/hr.api';
 export * from './api/salarios.api';
 export * from './api/contratos.api';
 export * from './api/turnos.api';
+export * from './hooks/useFuncionarios';
 export * from './types';
 // A página com os separadores. As páginas de cada separador continuam exportadas
 // porque são o conteúdo de cada um.

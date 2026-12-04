@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Users, Search, Shield, UserCheck, UserX, Eye } from 'lucide-react';
-import { getEmployees } from '../api/hr.api';
+import { Users, Search, Shield, UserCheck, UserX, Eye, UserPlus, KeyRound } from 'lucide-react';
+import { useFuncionarios } from '../hooks/useFuncionarios';
 import type { Employee, EmployeeRole } from '../types';
 import { EmployeeProfileDrawer } from '../components/EmployeeProfileDrawer';
+import { DarAcessoModal, NovoFuncionarioModal } from '../components/FuncionarioModais';
 import { TableScroll } from '@/shared/ui';
 
 const ROLE_COLOR: Record<EmployeeRole, string> = {
@@ -27,25 +28,32 @@ function SkeletonRow() {
   );
 }
 
+/** O e-mail, ou — num funcionário que não usa o sistema — um selo a dizê-lo. */
+function ContactoOuSemAcesso({ emp }: { emp: Employee }) {
+  const { t } = useTranslation('rh');
+  if (emp.acessoSistema && emp.email) return <>{emp.email}</>;
+  return (
+    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+      {t('funcionario.sem_acesso')}
+      {emp.telefone ? ` · ${emp.telefone}` : ''}
+    </span>
+  );
+}
+
 export function EmployeeListPage() {
   const { t } = useTranslation('rh');
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: employees = [], isLoading, isError } = useFuncionarios();
   const [search, setSearch] = useState('');
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
+  const [aCriar, setACriar] = useState(false);
+  const [aDarAcesso, setADarAcesso] = useState<Employee | null>(null);
 
-  useEffect(() => {
-    getEmployees()
-      .then(setEmployees)
-      .catch(() => setError(t('lista.erro_carregar')))
-      .finally(() => setIsLoading(false));
-  }, [t]);
-
+  const termo = search.toLowerCase();
   const filtered = employees.filter(
     (e) =>
-      e.nome.toLowerCase().includes(search.toLowerCase()) ||
-      e.email.toLowerCase().includes(search.toLowerCase()),
+      e.nome.toLowerCase().includes(termo) ||
+      (e.email ?? '').toLowerCase().includes(termo) ||
+      (e.telefone ?? '').includes(search),
   );
 
   return (
@@ -67,10 +75,20 @@ export function EmployeeListPage() {
           </div>
         </div>
 
-        {/* Aviso de dados sensíveis ocultos */}
-        <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-          <Shield className="w-3.5 h-3.5 text-slate-400" />
-          {t('lista.dados_sensiveis')}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Aviso de dados sensíveis ocultos */}
+          <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500 md:flex">
+            <Shield className="w-3.5 h-3.5 text-slate-400" />
+            {t('lista.dados_sensiveis')}
+          </div>
+          <button
+            id="btn-adicionar-funcionario"
+            onClick={() => setACriar(true)}
+            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+          >
+            <UserPlus className="h-4 w-4" />
+            {t('funcionario.adicionar')}
+          </button>
         </div>
       </div>
 
@@ -87,9 +105,9 @@ export function EmployeeListPage() {
       </div>
 
       {/* Error state */}
-      {error && (
+      {isError && (
         <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3">
-          {error}
+          {t('lista.erro_carregar')}
         </div>
       )}
 
@@ -108,8 +126,8 @@ export function EmployeeListPage() {
           </p>
         ) : (
           filtered.map((emp) => (
+            <div key={emp.id} className="space-y-1">
             <button
-              key={emp.id}
               type="button"
               onClick={() => setSelectedEmployeeId(emp.id)}
               className="flex w-full items-start gap-3 rounded-xl border border-l-[3px] border-slate-200 border-l-indigo-500 bg-white p-4 text-left transition-colors active:bg-slate-50"
@@ -122,7 +140,9 @@ export function EmployeeListPage() {
                 <p className="truncate font-semibold text-slate-800">{emp.nome}</p>
                 {/* `break-all` porque um email longo sem espaços não envolve e alarga
                     o cartão para fora do ecrã. */}
-                <p className="break-all text-xs text-slate-500">{emp.email}</p>
+                <p className="break-all text-xs text-slate-500">
+                  <ContactoOuSemAcesso emp={emp} />
+                </p>
 
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span
@@ -143,6 +163,18 @@ export function EmployeeListPage() {
 
               <Eye className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
             </button>
+            {/* Fora do cartão: um botão dentro de outro não é HTML válido. */}
+            {!emp.acessoSistema && (
+              <button
+                type="button"
+                onClick={() => setADarAcesso(emp)}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700"
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+                {t('funcionario.dar_acesso')}
+              </button>
+            )}
+            </div>
           ))
         )}
       </div>
@@ -197,7 +229,9 @@ export function EmployeeListPage() {
                       <span className="font-medium text-slate-800">{emp.nome}</span>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-slate-500">{emp.email}</td>
+                  <td className="px-6 py-4 text-slate-500">
+                    <ContactoOuSemAcesso emp={emp} />
+                  </td>
                   <td className="px-6 py-4">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${ROLE_COLOR[emp.cargo]}`}
@@ -220,6 +254,16 @@ export function EmployeeListPage() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
+                    {!emp.acessoSistema && (
+                      <button
+                        onClick={() => setADarAcesso(emp)}
+                        className="mr-1 p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        title={t('funcionario.dar_acesso')}
+                        aria-label={t('funcionario.dar_acesso')}
+                      >
+                        <KeyRound className="w-4 h-4" />
+                      </button>
+                    )}
                     <button
                       onClick={() => setSelectedEmployeeId(emp.id)}
                       className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
@@ -235,6 +279,11 @@ export function EmployeeListPage() {
         </table>
         </TableScroll>
       </div>
+
+      {aCriar && <NovoFuncionarioModal onClose={() => setACriar(false)} />}
+      {aDarAcesso && (
+        <DarAcessoModal funcionario={aDarAcesso} onClose={() => setADarAcesso(null)} />
+      )}
 
       <EmployeeProfileDrawer
         employeeId={selectedEmployeeId || ''}
