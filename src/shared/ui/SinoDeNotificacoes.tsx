@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Bell, BellRing, CheckCheck, Loader2, Radio } from 'lucide-react';
 import { cn, formatDataRelativa } from '@/shared/utils';
 import { destinoDaNotificacao, textoDaNotificacao } from '@/shared/notificacoes/texto';
+import { AvisosPush } from './AvisosPush';
 import type { FonteDeNotificacoes, Notificacao } from '@/shared/notificacoes/tipos';
 import { useNotificacoes } from '@/shared/notificacoes/useNotificacoes';
 
@@ -83,6 +84,9 @@ export function SinoDeNotificacoes({ fonte, destinoDe, verTodasHref, className, 
         </span>
       </button>
 
+      {/* Com o painel fechado, renova a subscrição de quem já activou. */}
+      <AvisosPush fonte={fonte} variante="linha" oculto />
+
       {aberto && (
         <div
           role="dialog"
@@ -154,6 +158,8 @@ export function SinoDeNotificacoes({ fonte, destinoDe, verTodasHref, className, 
               </ul>
             )}
           </div>
+
+          <AvisosPush fonte={fonte} variante="linha" />
 
           {secaoExtra && <div className="border-t border-slate-100">{secaoExtra.render(() => setAberto(false))}</div>}
 

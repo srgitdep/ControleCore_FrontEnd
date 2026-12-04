@@ -1,3 +1,5 @@
+import type { PushDoAparelho } from './push';
+
 /** O contrato das notificações dentro da aplicação (plano §4.7). Espelha o backend (`notificacao-tipos.ts`). */
 
 export type DestinatarioNotificacao = 'FUNCIONARIO' | 'ESTAFETA' | 'CLIENTE';
@@ -58,4 +60,8 @@ export interface FonteDeNotificacoes {
   /** Falso = sem sessão (não se consulta nem se liga ao canal). */
   activo: boolean;
   obterToken: () => Promise<string>;
+  /** Quem está com sessão: separa o estado do push de uma pessoa do da seguinte. */
+  titular: string;
+  /** Os avisos com a aplicação fechada (plano §4.8). */
+  push: PushDoAparelho;
 }

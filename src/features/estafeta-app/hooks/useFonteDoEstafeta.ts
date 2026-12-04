@@ -1,9 +1,11 @@
 import type { FonteDeNotificacoes } from '@/shared/notificacoes/tipos';
-import { estafetaApi } from '../api/estafeta.api';
+import { estafetaApi, pushDoEstafeta } from '../api/estafeta.api';
 import { useEstafetaStore } from '../store/useEstafetaStore';
 
 export function useFonteDoEstafeta(): FonteDeNotificacoes {
   const autenticado = useEstafetaStore((s) => s.autenticado);
+
+  const titular = useEstafetaStore((s) => s.utilizador?.codigo ?? '');
 
   return {
     chave: 'notificacoes-estafeta',
@@ -14,6 +16,8 @@ export function useFonteDoEstafeta(): FonteDeNotificacoes {
       marcarTodasLidas: () => estafetaApi.marcarNotificacoesLidas(),
     },
     activo: autenticado,
+    titular,
+    push: pushDoEstafeta,
     obterToken: () => estafetaApi.tokenDeSocket(),
   };
 }
