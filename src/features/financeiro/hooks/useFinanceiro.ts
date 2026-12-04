@@ -48,6 +48,7 @@ export function useProcessarPagamento() {
     mutationFn: processarPagamento,
     onSuccess: () => {
       toast.success(t('mensagens.pagamento_ok'));
+      queryClient.invalidateQueries({ queryKey: ['despesas-loja'] });
       queryClient.invalidateQueries({ queryKey: ['contas-receber'] });
       queryClient.invalidateQueries({ queryKey: ['contas-pagar'] });
       queryClient.invalidateQueries({ queryKey: ['dre-summary'] });
