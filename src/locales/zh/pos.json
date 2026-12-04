@@ -214,7 +214,8 @@
     "total_recebido": "已收合计",
     "finalizar": "完成购买",
     "artigos_zero": "{{count}} 件商品",
-    "artigos_other": "{{count}} 件商品"
+    "artigos_other": "{{count}} 件商品",
+    "atacado_aplicado": "批发价：{{preco}}/件"
   },
   "metodos": {
     "NUMERARIO": "现金",
@@ -270,6 +271,7 @@
     "restam": "仅剩 {{n}}",
     "sem_imagem": "无图片",
     "ref": "参考：{{codigo}}",
-    "adicionar_carrinho": "加入购物车"
+    "adicionar_carrinho": "加入购物车",
+    "atacado_a_partir": "≥ {{n}}：{{preco}} MT"
   }
 }

@@ -216,7 +216,8 @@
     "finalizar": "Complete Purchase",
     "artigos_zero": "{{count}} items",
     "artigos_one": "{{count}} item",
-    "artigos_other": "{{count}} items"
+    "artigos_other": "{{count}} items",
+    "atacado_aplicado": "Wholesale: {{preco}}/unit"
   },
   "metodos": {
     "NUMERARIO": "Cash",
@@ -272,6 +273,7 @@
     "restam": "{{n}} left",
     "sem_imagem": "No Image",
     "ref": "Ref: {{codigo}}",
-    "adicionar_carrinho": "Add to cart"
+    "adicionar_carrinho": "Add to cart",
+    "atacado_a_partir": "≥ {{n}}: {{preco}} MT"
   }
 }

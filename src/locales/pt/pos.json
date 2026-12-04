@@ -216,7 +216,8 @@
     "finalizar": "Finalizar Compra",
     "artigos_zero": "{{count}} artigos",
     "artigos_one": "{{count}} artigo",
-    "artigos_other": "{{count}} artigos"
+    "artigos_other": "{{count}} artigos",
+    "atacado_aplicado": "Atacado: {{preco}}/un"
   },
   "metodos": {
     "NUMERARIO": "Dinheiro",
@@ -272,6 +273,7 @@
     "restam": "Restam {{n}}",
     "sem_imagem": "Sem Imagem",
     "ref": "Ref: {{codigo}}",
-    "adicionar_carrinho": "Adicionar ao carrinho"
+    "adicionar_carrinho": "Adicionar ao carrinho",
+    "atacado_a_partir": "≥ {{n}}: {{preco}} MT"
   }
 }
