@@ -221,6 +221,8 @@
     "por_unidade": "por unidade",
     "sem_preco_vigor": "Sem preço em vigor",
     "sem_preco": "sem preço",
-    "x_unidades": "×{{n}} unidades"
+    "x_unidades": "×{{n}} unidades",
+    "sem_modulo": "A vitrine dos fornecedores faz parte do módulo B2B, que a assinatura da empresa ainda não inclui. Peça ao administrador da plataforma para o activar.",
+    "erro_carregar": "Não foi possível abrir a vitrine deste fornecedor."
   }
 }
