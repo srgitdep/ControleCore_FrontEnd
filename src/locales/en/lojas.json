@@ -121,5 +121,28 @@
     "localizacao_sem_ponto": "No point marked yet.",
     "a_afinar": "Refining the position…",
     "ver_no_mapa": "View on Google Maps"
+  },
+  "relatorio": {
+    "titulo": "Daily sales report",
+    "ajuda": "Every day at 07:00, the store manager receives the previous day's sales by email: totals and comparison with the previous week, payments, operators, best-selling products, stock to replenish and expenses falling due.",
+    "ligado": "On",
+    "desligado": "Off",
+    "destinatario": "Sent to {{nome}} ({{email}}).",
+    "sem_gestor": "The store has no manager: choose one above and save so the report can be sent.",
+    "enviar_ontem": "Send yesterday's report now",
+    "ultimos_envios": "Recent sends",
+    "nenhum_envio": "No report has been sent yet.",
+    "manual": "Manual",
+    "automatico": "Automatic",
+    "estado": {
+      "ENVIADO": "Sent",
+      "FALHOU": "Failed",
+      "SEM_GESTOR": "No manager"
+    },
+    "toast_enviado": "Report sent to {{email}}.",
+    "erro_enviar": "The report could not be sent.",
+    "toast_ligado": "Daily report turned on.",
+    "toast_desligado": "Daily report turned off.",
+    "erro_guardar": "The change could not be saved."
   }
 }
