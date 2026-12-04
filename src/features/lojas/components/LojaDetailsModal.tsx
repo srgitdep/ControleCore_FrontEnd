@@ -445,7 +445,7 @@ export function LojaDetailsModal({ loja, users, onClose, onUpdate, abaInicial = 
               <RelatorioDiarioLoja
                 lojaId={loja.id}
                 activo={loja.relatorioDiarioActivo ?? true}
-                gestor={users.find((u) => u.id === loja.gestorId) ?? null}
+                gestor={loja.gestor ?? null}
                 onUpdate={onUpdate}
               />
             </div>
