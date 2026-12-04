@@ -188,6 +188,26 @@ describe('carrinho do POS', () => {
     });
   });
 
+  describe('preço de atacado', () => {
+    const comAtacado = () => produto({ precoAtacado: 80, quantidadeMinimaAtacado: 12 });
+
+    it('a partir da quantidade mínima, o subtotal usa o atacado — como o servidor', () => {
+      usePosStore.getState().addItem(comAtacado(), 12);
+
+      // 12 × 80 = 960; + 16% = 1113,60
+      expect(usePosStore.getState().getSubtotal()).toBe(960);
+      expect(usePosStore.getState().getTotal()).toBeCloseTo(1113.6);
+    });
+
+    it('volta ao retalho quando a quantidade desce abaixo do mínimo', () => {
+      const p = comAtacado();
+      usePosStore.getState().addItem(p, 12);
+      usePosStore.getState().updateQuantity(p.id, 11);
+
+      expect(usePosStore.getState().getSubtotal()).toBe(1100);
+    });
+  });
+
   describe('cálculo do total', () => {
     it('aplica IVA sobre o valor da linha', () => {
       usePosStore.getState().addItem(produto(), 2);

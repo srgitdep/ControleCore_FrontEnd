@@ -40,6 +40,14 @@ export interface ProdutoLoja {
   /** O preço sem desconto, com IVA — para o riscado ao lado do preço promocional. */
   precoOriginalComIva: number | null;
   percentualDesconto: number | null;
+  /**
+   * Atacado: a partir de `quantidadeMinimaAtacado` na mesma linha, cada unidade sai a
+   * `precoAtacadoComIva` — ou ao preço normal, se for mais baixo (promoção). Nulos sem atacado.
+   * Opcionais por compatibilidade com respostas antigas.
+   */
+  precoAtacado?: number | null;
+  precoAtacadoComIva?: number | null;
+  quantidadeMinimaAtacado?: number | null;
   taxaIva: number;
   unidadeMedida: string;
   isWeighable: boolean;

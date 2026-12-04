@@ -42,6 +42,9 @@ const criarSchemaBase = (t: TFunction<'produtos'>) => z.object({
   descricao: z.string().optional(),
   precoCusto: z.coerce.number().min(0, t('validacao.custo_negativo')),
   precoVenda: z.coerce.number().min(0, t('validacao.venda_negativa')),
+  // Vazio coage para 0, que aqui significa «sem atacado» — ver `validarAtacado` abaixo.
+  precoAtacado: z.coerce.number().min(0, t('validacao.venda_negativa')).optional(),
+  quantidadeMinimaAtacado: z.coerce.number().min(0).optional(),
   taxaIva: z.coerce.number().min(0).max(100),
   unidadeMedida: z.string().min(1, t('validacao.unidade_obrigatoria')),
   peso: z.coerce.number().optional(),
@@ -89,6 +92,39 @@ const criarSchemaBase = (t: TFunction<'produtos'>) => z.object({
  */
 const construirSchema = (aCriar: boolean, t: TFunction<'produtos'>) =>
   criarSchemaBase(t).superRefine((dados, ctx) => {
+    // As mesmas regras do backend (`validarAtacado`), aqui para o erro aparecer no campo
+    // em vez de num aviso genérico depois de gravar. Valem ao criar e ao editar.
+    const precoAtacado = dados.precoAtacado || 0;
+    const minimoAtacado = dados.quantidadeMinimaAtacado || 0;
+    if (precoAtacado > 0 || minimoAtacado > 0) {
+      if (!(minimoAtacado > 1)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['quantidadeMinimaAtacado'],
+          message: t('validacao.atacado_minimo'),
+        });
+      }
+      if (!(precoAtacado > 0)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['precoAtacado'],
+          message: t('validacao.atacado_preco_obrigatorio'),
+        });
+      } else if (precoAtacado >= dados.precoVenda) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['precoAtacado'],
+          message: t('validacao.atacado_acima_retalho'),
+        });
+      } else if (dados.precoCusto > 0 && precoAtacado < dados.precoCusto) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['precoAtacado'],
+          message: t('validacao.atacado_abaixo_custo'),
+        });
+      }
+    }
+
     if (!aCriar) return;
 
     if (!dados.armazemId) {
@@ -173,6 +209,8 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
           descricao: productToEdit.descricao || '',
           precoCusto: productToEdit.precoCusto,
           precoVenda: productToEdit.precoVenda,
+          precoAtacado: productToEdit.precoAtacado ?? undefined,
+          quantidadeMinimaAtacado: productToEdit.quantidadeMinimaAtacado ?? undefined,
           taxaIva: productToEdit.taxaIva,
           unidadeMedida: productToEdit.unidadeMedida,
           peso: productToEdit.peso || 0,
@@ -331,6 +369,10 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
         sku: produto.sku?.trim() || undefined,
         imagemUrl: produto.imagemUrl?.trim() || undefined,
         categoriaId: produto.categoriaId || undefined,
+        // Zero ou vazio é «sem atacado»: `null` nos dois, que na edição o remove.
+        precoAtacado: produto.precoAtacado && produto.precoAtacado > 0 ? produto.precoAtacado : null,
+        quantidadeMinimaAtacado:
+          produto.precoAtacado && produto.precoAtacado > 0 ? (produto.quantidadeMinimaAtacado ?? null) : null,
         // Na edição, `''` e não `undefined`: sem o campo no pedido, apagar a descrição
         // não teria efeito e a antiga continuaria lá.
         descricao: productToEdit
@@ -545,6 +587,36 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
                 />
                 {errors.precoVenda && <p className="text-xs text-rose-500 mt-1">{errors.precoVenda.message}</p>}
               </div>
+
+              {/* ── Atacado: preço a partir de uma quantidade na mesma linha ───── */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('form.preco_atacado')}</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  {...register('precoAtacado')}
+                  placeholder={t('form.preco_atacado_exemplo')}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                {errors.precoAtacado && <p className="text-xs text-rose-500 mt-1">{errors.precoAtacado.message}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('form.quantidade_minima_atacado')}</label>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  {...register('quantidadeMinimaAtacado')}
+                  placeholder={t('form.quantidade_minima_atacado_exemplo')}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                {errors.quantidadeMinimaAtacado && (
+                  <p className="text-xs text-rose-500 mt-1">{errors.quantidadeMinimaAtacado.message}</p>
+                )}
+              </div>
+              <p className="md:col-span-2 -mt-2 text-xs text-slate-500">{t('form.atacado_ajuda')}</p>
 
               <div className="md:col-span-2">
                 <div className={`p-3 rounded-lg flex items-center justify-between border ${projectedMargin < 15 ? 'bg-rose-50 border-rose-100' : projectedMargin > 30 ? 'bg-emerald-50 border-emerald-100' : 'bg-slate-50 border-slate-100'}`}>

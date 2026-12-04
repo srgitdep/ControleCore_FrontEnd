@@ -44,7 +44,8 @@
     "sem_stock_curto": "该门店无库存",
     "favoritar": "加入收藏",
     "desfavoritar": "取消收藏",
-    "desconto": "-{{percentual}}%"
+    "desconto": "-{{percentual}}%",
+    "atacado_a_partir": "{{n}} {{unidade}} 起：每件 {{preco}}"
   },
   "favoritos": {
     "titulo": "我的收藏",
@@ -68,7 +69,9 @@
     "continuar_checkout": "继续结算",
     "entrar_para_continuar": "登录后继续",
     "apenas_disponiveis_other": "仅有 {{count}} 件可买。",
-    "apenas_disponiveis_de_other": "{{nome}}：仅有 {{count}} 件可买。"
+    "apenas_disponiveis_de_other": "{{nome}}：仅有 {{count}} 件可买。",
+    "atacado": "批发价",
+    "faltam_para_atacado": "再买 {{n}} 件，每件只需 {{preco}}（批发价）。"
   },
   "estadoPedido": {
     "CRIADO": "已收到",

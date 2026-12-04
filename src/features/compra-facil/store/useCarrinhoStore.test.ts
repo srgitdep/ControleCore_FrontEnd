@@ -51,3 +51,36 @@ describe('carrinho do Compra Fácil — o que se soma é o que o cliente paga', 
     expect(useCarrinhoStore.getState().getSubtotal()).toBe(0);
   });
 });
+
+describe('carrinho do Compra Fácil — preço de atacado', () => {
+  // Atacado 80 (92,80 com IVA) a partir de 12 — a mesma conta que `CriarPedidoUseCase` faz.
+  const comAtacado = (extra: Partial<ProdutoLoja> = {}) =>
+    produto({ precoAtacado: 80, precoAtacadoComIva: 92.8, quantidadeMinimaAtacado: 12, ...extra });
+
+  it('a partir da quantidade mínima, soma o atacado com IVA', () => {
+    useCarrinhoStore.getState().adicionar('loja-1', comAtacado(), 12);
+
+    expect(useCarrinhoStore.getState().getSubtotal()).toBeCloseTo(12 * 92.8);
+  });
+
+  it('abaixo do mínimo, soma o preço normal', () => {
+    useCarrinhoStore.getState().adicionar('loja-1', comAtacado(), 11);
+
+    expect(useCarrinhoStore.getState().getSubtotal()).toBeCloseTo(11 * 116);
+  });
+
+  it('passa a atacado quando a quantidade sobe até ao mínimo', () => {
+    useCarrinhoStore.getState().adicionar('loja-1', comAtacado(), 1);
+    useCarrinhoStore.getState().actualizarQuantidade('p1', 12);
+
+    expect(useCarrinhoStore.getState().getSubtotal()).toBeCloseTo(12 * 92.8);
+  });
+
+  it('com uma promoção mais barata do que o atacado, vale a promoção', () => {
+    useCarrinhoStore
+      .getState()
+      .adicionar('loja-1', comAtacado({ precoVenda: 70, precoComIva: 81.2 }), 12);
+
+    expect(useCarrinhoStore.getState().getSubtotal()).toBeCloseTo(12 * 81.2);
+  });
+});

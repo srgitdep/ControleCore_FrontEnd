@@ -46,7 +46,8 @@
     "sem_stock_curto": "Out of stock in this shop",
     "favoritar": "Add to favourites",
     "desfavoritar": "Remove from favourites",
-    "desconto": "-{{percentual}}%"
+    "desconto": "-{{percentual}}%",
+    "atacado_a_partir": "From {{n}} {{unidade}}: {{preco}} each"
   },
   "favoritos": {
     "titulo": "My favourites",
@@ -72,7 +73,9 @@
     "apenas_disponiveis_one": "Only {{count}} available.",
     "apenas_disponiveis_other": "Only {{count}} available.",
     "apenas_disponiveis_de_one": "{{nome}}: only {{count}} available.",
-    "apenas_disponiveis_de_other": "{{nome}}: only {{count}} available."
+    "apenas_disponiveis_de_other": "{{nome}}: only {{count}} available.",
+    "atacado": "Wholesale",
+    "faltam_para_atacado": "Add {{n}} more and pay {{preco}} per unit (wholesale)."
   },
   "estadoPedido": {
     "CRIADO": "Received",

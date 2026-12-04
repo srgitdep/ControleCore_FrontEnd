@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Search, ShoppingCart, Plus, Minus, Trash2, RefreshCcw, CheckCircle, X, Lock, Store, History, ScanLine, ArrowLeft, ChevronUp, UserPlus, UserCheck, MessageCircleQuestion } from 'lucide-react';
 import { useProducts, useCategories, catalogApi, urlImagemProduto } from '@/features/produtos';
-import { usePosStore, getStockDisponivel, getStockNoutrosArmazens, mensagemDeRecusa } from '@/features/vendas';
+import { usePosStore, getStockDisponivel, getStockNoutrosArmazens, mensagemDeRecusa, precoUnitarioDoItem } from '@/features/vendas';
 import type { CartResult } from '@/features/vendas';
 import { useSocket, useBreakpoint, useUIStore } from '@/shared/hooks';
 import { useCopilotStore } from '@/features/ai-copilot/store/copilotStore';
@@ -889,6 +889,11 @@ export function POSPage() {
 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-gray-800">{item.nome}</p>
+                    {precoUnitarioDoItem(item) < item.precoVenda && (
+                      <p className="text-[10px] font-semibold text-emerald-600">
+                        {t('pdv.atacado_aplicado', { preco: formatMoeda(precoUnitarioDoItem(item)) })}
+                      </p>
+                    )}
                     <div className="mt-0.5 flex items-center gap-1.5">
                       <button
                         onClick={() => avisarSeRecusado(updateQuantity(item.id, item.cartQuantity - 1))}
@@ -931,7 +936,7 @@ export function POSPage() {
                   </div>
 
                   <span className="shrink-0 text-sm font-bold text-gray-900">
-                    {formatMoeda(item.precoVenda * item.cartQuantity - item.desconto)}
+                    {formatMoeda(precoUnitarioDoItem(item) * item.cartQuantity - item.desconto)}
                   </span>
 
                   <button
@@ -1348,6 +1353,14 @@ function ProductCard({ product, onAdd }: { product: Product, onAdd: () => void }
             </p>
             <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">MT</span>
           </div>
+          {product.precoAtacado != null && product.quantidadeMinimaAtacado != null && (
+            <p className="text-[10px] font-semibold text-emerald-600">
+              {t('produto.atacado_a_partir', {
+                n: product.quantidadeMinimaAtacado,
+                preco: formatNumero2(product.precoAtacado),
+              })}
+            </p>
+          )}
         </div>
         
         {/* Plus Button inside Card */}

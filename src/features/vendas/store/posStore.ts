@@ -4,6 +4,7 @@ import type { Product } from '@/features/produtos';
 // Directo, e não do barrel: uma store não deve puxar páginas e modais do módulo de produtos.
 import { urlImagemProduto } from '@/features/produtos/utils/imagem';
 import type { Cliente } from '@/features/crm';
+import { precoDaLinha } from '@/shared/utils/precoAtacado';
 
 // ──â”€ Types ────────────────────────────────────────────────────────────────â”€
 
@@ -17,6 +18,18 @@ export interface CartItem {
   desconto: number; // Desconto por linha, em MZN
   /** Saldo disponível no ponto de venda quando o item foi adicionado. */
   stockDisponivel?: number;
+  /** O atacado do produto — ver `precoUnitarioDoItem`. */
+  precoAtacado?: number | null;
+  quantidadeMinimaAtacado?: number | null;
+}
+
+/**
+ * O preço unitário que a linha vai cobrar: o do produto na loja, ou o de atacado quando a
+ * quantidade chega ao mínimo (o mais baixo dos dois). É a mesma regra do servidor
+ * (`ProcessarVendaUseCase`), para o total no ecrã ser o que se cobra.
+ */
+export function precoUnitarioDoItem(item: CartItem): number {
+  return precoDaLinha(item.precoVenda, item, item.cartQuantity);
 }
 
 /**
@@ -192,6 +205,8 @@ export const usePosStore = create<POSState>((set, get) => ({
             nome: product.nome,
             imagemUrl: urlImagemProduto(product),
             precoVenda: product.precoVenda,
+            precoAtacado: product.precoAtacado ?? null,
+            quantidadeMinimaAtacado: product.quantidadeMinimaAtacado ?? null,
             taxaIva: product.taxaIva,
             cartQuantity: quantity,
             desconto: 0,
@@ -283,7 +298,7 @@ export const usePosStore = create<POSState>((set, get) => ({
 
   getSubtotal: () =>
     get().cartItems.reduce(
-      (acc, item) => acc + item.precoVenda * item.cartQuantity,
+      (acc, item) => acc + precoUnitarioDoItem(item) * item.cartQuantity,
       0,
     ),
 
@@ -304,7 +319,7 @@ export const usePosStore = create<POSState>((set, get) => ({
     return get().cartItems.reduce(
       (acc, item) =>
         acc +
-        (item.precoVenda * item.cartQuantity - item.desconto) *
+        (precoUnitarioDoItem(item) * item.cartQuantity - item.desconto) *
           ((item.taxaIva ?? 0) / 100),
       0,
     );
