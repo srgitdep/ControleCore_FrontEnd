@@ -46,7 +46,8 @@
     "sem_stock_curto": "Sem stock nesta loja",
     "favoritar": "Adicionar aos favoritos",
     "desfavoritar": "Remover dos favoritos",
-    "desconto": "-{{percentual}}%"
+    "desconto": "-{{percentual}}%",
+    "atacado_a_partir": "A partir de {{n}} {{unidade}}: {{preco}} cada"
   },
   "favoritos": {
     "titulo": "Os meus favoritos",
@@ -72,7 +73,9 @@
     "apenas_disponiveis_one": "Apenas {{count}} disponível.",
     "apenas_disponiveis_other": "Apenas {{count}} disponíveis.",
     "apenas_disponiveis_de_one": "{{nome}}: apenas {{count}} disponível.",
-    "apenas_disponiveis_de_other": "{{nome}}: apenas {{count}} disponíveis."
+    "apenas_disponiveis_de_other": "{{nome}}: apenas {{count}} disponíveis.",
+    "atacado": "Atacado",
+    "faltam_para_atacado": "Leve mais {{n}} e pague {{preco}} por unidade (atacado)."
   },
   "estadoPedido": {
     "CRIADO": "Recebido",

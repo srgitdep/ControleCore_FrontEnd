@@ -131,6 +131,17 @@ export function ProdutoDetalhePage() {
               )}
             </div>
             <p className="text-sm text-slate-400">{t('produto.por_unidade', { unidade: produto.unidadeMedida.toLowerCase() })}</p>
+            {produto.precoAtacadoComIva != null &&
+              produto.quantidadeMinimaAtacado != null &&
+              produto.precoAtacadoComIva < produto.precoComIva && (
+                <p className="mt-2 inline-block rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700">
+                  {t('produto.atacado_a_partir', {
+                    n: produto.quantidadeMinimaAtacado,
+                    unidade: produto.unidadeMedida.toLowerCase(),
+                    preco: formatMoeda(produto.precoAtacadoComIva),
+                  })}
+                </p>
+              )}
 
             {produto.descricao && (
               <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-600">

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ProdutoLoja } from '../api/catalogo.api';
+import { precoDaLinha } from '@/shared/utils/precoAtacado';
 
 /**
  * O carrinho do Compra Fácil.
@@ -38,6 +39,22 @@ export interface ItemCarrinho {
   quantidade: number;
   /** Disponibilidade vista quando o item foi adicionado — um palpite, não a autoridade. */
   quantidadeDisponivel: number;
+  /** O atacado do produto, com IVA. Ausente num carrinho guardado antes de existir. */
+  precoAtacadoComIva?: number | null;
+  quantidadeMinimaAtacado?: number | null;
+}
+
+/**
+ * O que o cliente paga por unidade nesta linha, com IVA: o preço normal (já com promoção) ou,
+ * a partir da quantidade mínima, o de atacado — o mais baixo dos dois. É a regra do pedido
+ * (`CriarPedidoUseCase`); se divergisse, o checkout recusaria com «o preço mudou».
+ */
+export function precoComIvaDoItem(item: ItemCarrinho): number {
+  return precoDaLinha(
+    item.precoComIva,
+    { precoAtacado: item.precoAtacadoComIva, quantidadeMinimaAtacado: item.quantidadeMinimaAtacado },
+    item.quantidade,
+  );
 }
 
 export type ResultadoCarrinho =
@@ -81,7 +98,13 @@ export const useCarrinhoStore = create<EstadoCarrinho>()(
         const proximosItens = existente
           ? itensActuais.map((i) =>
               i.produtoId === produto.id
-                ? { ...i, quantidade: totalPretendido, quantidadeDisponivel: produto.quantidadeDisponivel }
+                ? {
+                    ...i,
+                    quantidade: totalPretendido,
+                    quantidadeDisponivel: produto.quantidadeDisponivel,
+                    precoAtacadoComIva: produto.precoAtacadoComIva ?? null,
+                    quantidadeMinimaAtacado: produto.quantidadeMinimaAtacado ?? null,
+                  }
                 : i,
             )
           : [
@@ -94,6 +117,8 @@ export const useCarrinhoStore = create<EstadoCarrinho>()(
                 unidadeMedida: produto.unidadeMedida,
                 quantidade,
                 quantidadeDisponivel: produto.quantidadeDisponivel,
+                precoAtacadoComIva: produto.precoAtacadoComIva ?? null,
+                quantidadeMinimaAtacado: produto.quantidadeMinimaAtacado ?? null,
               },
             ];
 
@@ -132,7 +157,7 @@ export const useCarrinhoStore = create<EstadoCarrinho>()(
       // refaz esta conta ao criar o pedido (`totaisDoPedido`) e cobra o mesmo valor — antes o
       // carrinho somava o preço sem IVA e a venda, ao levantar, calculava outro total, o que
       // bloqueava o levantamento («pago insuficiente»).
-      getSubtotal: () => get().itens.reduce((acc, i) => acc + i.precoComIva * i.quantidade, 0),
+      getSubtotal: () => get().itens.reduce((acc, i) => acc + precoComIvaDoItem(i) * i.quantidade, 0),
     }),
     {
       name: 'compra-facil-carrinho',

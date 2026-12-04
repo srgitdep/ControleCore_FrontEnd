@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { registarProcura } from '../telemetria';
 import { formatMoeda } from '@/shared/utils';
-import { useCarrinhoStore } from '../store/useCarrinhoStore';
+import { useCarrinhoStore, precoComIvaDoItem } from '../store/useCarrinhoStore';
 import { useContaClienteStore } from '../store/useContaClienteStore';
 import { LojaTopo } from '../components/LojaTopo';
 import { VoltarLink } from '../components/VoltarLink';
@@ -85,10 +85,24 @@ export function CarrinhoPage() {
                       <p className="truncate text-sm font-semibold text-slate-900">{item.nome}</p>
                       <p className="mt-0.5 text-xs text-slate-400">
                         {t('carrinho.preco_por_unidade', {
-                          preco: formatMoeda(item.precoComIva),
+                          preco: formatMoeda(precoComIvaDoItem(item)),
                           unidade: item.unidadeMedida.toLowerCase(),
                         })}
+                        {precoComIvaDoItem(item) < item.precoComIva && (
+                          <span className="ml-1.5 font-semibold text-emerald-600">{t('carrinho.atacado')}</span>
+                        )}
                       </p>
+                      {item.precoAtacadoComIva != null &&
+                        item.quantidadeMinimaAtacado != null &&
+                        item.quantidade < item.quantidadeMinimaAtacado &&
+                        item.precoAtacadoComIva < item.precoComIva && (
+                          <p className="mt-0.5 text-xs text-emerald-700">
+                            {t('carrinho.faltam_para_atacado', {
+                              n: item.quantidadeMinimaAtacado - item.quantidade,
+                              preco: formatMoeda(item.precoAtacadoComIva),
+                            })}
+                          </p>
+                        )}
 
                       <div className="mt-2.5 flex items-center gap-3">
                         <div className="flex items-center rounded-full border border-slate-200">
@@ -126,7 +140,7 @@ export function CarrinhoPage() {
                     </div>
 
                     <p className="shrink-0 text-right text-sm font-bold text-blue-700">
-                      {formatMoeda(item.precoComIva * item.quantidade)}
+                      {formatMoeda(precoComIvaDoItem(item) * item.quantidade)}
                     </p>
                   </div>
                 ))}

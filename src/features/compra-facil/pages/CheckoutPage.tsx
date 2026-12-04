@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Banknote, Check, Loader2, ShieldCheck, Smartphone } from 'lucide-react';
 import { cn, formatMoeda } from '@/shared/utils';
-import { useCarrinhoStore } from '../store/useCarrinhoStore';
+import { useCarrinhoStore, precoComIvaDoItem } from '../store/useCarrinhoStore';
 import { useContaClienteStore } from '../store/useContaClienteStore';
 import { useCriarPedido } from '../hooks/usePedidosCommerce';
 import { useLojasCommerce } from '../hooks/useCatalogoCommerce';
@@ -154,7 +154,7 @@ export function CheckoutPage() {
                       <span className="font-semibold text-slate-900">{item.quantidade}×</span> {item.nome}
                     </span>
                     <span className="shrink-0 font-medium text-slate-900">
-                      {formatMoeda(item.precoComIva * item.quantidade)}
+                      {formatMoeda(precoComIvaDoItem(item) * item.quantidade)}
                     </span>
                   </li>
                 ))}
