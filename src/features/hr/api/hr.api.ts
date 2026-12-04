@@ -1,5 +1,11 @@
 import { api } from '@/shared/config';
-import type { Employee, WeeklySchedule, Employee360Profile } from '../types';
+import type {
+  CriarFuncionarioPayload,
+  DarAcessoPayload,
+  Employee,
+  Employee360Profile,
+  WeeklySchedule,
+} from '../types';
 
 /**
  * Lista todos os funcionários activos da empresa autenticada.
@@ -7,6 +13,27 @@ import type { Employee, WeeklySchedule, Employee360Profile } from '../types';
  */
 export const getEmployees = async (): Promise<Employee[]> => {
   const { data } = await api.get<Employee[]>('/hr/funcionarios');
+  return data;
+};
+
+/**
+ * Adiciona um funcionário. Com acesso ao sistema segue o processo de entrada de um
+ * utilizador (código e senha inicial por e-mail); sem acesso fica só no RH.
+ */
+export const criarFuncionario = async (payload: CriarFuncionarioPayload) => {
+  const { data } = await api.post<{ id: string; code: string; acessoSistema: boolean }>(
+    '/hr/funcionarios',
+    payload,
+  );
+  return data;
+};
+
+/** Dá acesso ao sistema a um funcionário que ainda não o tem. */
+export const darAcessoAoSistema = async (id: string, payload: DarAcessoPayload) => {
+  const { data } = await api.post<{ id: string; email: string; emailEnviado: boolean }>(
+    `/hr/funcionarios/${id}/acesso`,
+    payload,
+  );
   return data;
 };
 

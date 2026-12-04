@@ -12,10 +12,30 @@ export type EmployeeRole =
 export interface Employee {
   id: string;
   nome: string;
-  email: string;
+  /** `null` num funcionário sem acesso ao sistema. */
+  email: string | null;
   cargo: EmployeeRole;
   isActive: boolean;
   dataContratacao: string | null; // YYYY-MM-DD
+  /** Entra no sistema; `false` = só existe no RH (contratos, salários, escalas, ponto). */
+  acessoSistema: boolean;
+  telefone: string | null;
+}
+
+/** Um funcionário novo. Com acesso ao sistema, `email` e `perfilId` são obrigatórios. */
+export interface CriarFuncionarioPayload {
+  nome: string;
+  bi?: string;
+  nuit?: string;
+  telefone?: string;
+  acessoSistema: boolean;
+  email?: string;
+  perfilId?: string;
+}
+
+export interface DarAcessoPayload {
+  email: string;
+  perfilId: string;
 }
 
 export interface Shift {
