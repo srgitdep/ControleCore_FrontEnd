@@ -28,6 +28,14 @@ export const criarFuncionario = async (payload: CriarFuncionarioPayload) => {
   return data;
 };
 
+/** Corrige o cargo de um funcionário. O contrato activo mantém o seu, como histórico. */
+export const actualizarCargoFuncionario = async (id: string, cargo: string) => {
+  const { data } = await api.patch<{ id: string; cargo: string }>(`/hr/funcionarios/${id}`, {
+    cargo,
+  });
+  return data;
+};
+
 /** Dá acesso ao sistema a um funcionário que ainda não o tem. */
 export const darAcessoAoSistema = async (id: string, payload: DarAcessoPayload) => {
   const { data } = await api.post<{ id: string; email: string; emailEnviado: boolean }>(

@@ -263,6 +263,16 @@
     "toast_acesso": "Acesso dado; os dados seguiram para {{email}}.",
     "toast_acesso_sem_email": "Acesso dado, mas o e-mail não saiu. Use «Reenviar senha» em Utilizadores.",
     "erro_criar": "Não foi possível adicionar o funcionário.",
-    "erro_acesso": "Não foi possível dar acesso ao sistema."
+    "erro_acesso": "Não foi possível dar acesso ao sistema.",
+    "cargo": "Cargo",
+    "cargo_exemplo": "Ex.: Segurança, Repositor, Caixa, Gerente de loja",
+    "indique_cargo": "Indique o cargo do funcionário.",
+    "sem_cargo": "Sem cargo definido",
+    "editar_cargo": "Editar cargo",
+    "titulo_cargo": "Cargo de {{nome}}",
+    "guardar": "Guardar",
+    "cargo_ajuda": "O cargo na empresa — tem-no quem usa e quem não usa o sistema. Um contrato novo actualiza-o.",
+    "toast_cargo": "Cargo actualizado.",
+    "erro_cargo": "Não foi possível actualizar o cargo."
   }
 }

@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { KeyRound, Loader2, UserPlus, X } from 'lucide-react';
+import { Briefcase, KeyRound, Loader2, UserPlus, X } from 'lucide-react';
 import { usePerfis } from '@/features/permissoes';
-import { useCriarFuncionario, useDarAcessoAoSistema } from '../hooks/useFuncionarios';
+import {
+  useActualizarCargo,
+  useCriarFuncionario,
+  useDarAcessoAoSistema,
+  useFuncionarios,
+} from '../hooks/useFuncionarios';
 
 const campo =
   'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300';
@@ -69,6 +74,42 @@ function Moldura({
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/**
+ * O cargo é texto livre (cada empresa tem os seus), mas sugere os que a empresa já usa —
+ * para «Caixa» não aparecer também como «caixa» e «Operador de caixa».
+ */
+function CampoCargo({ valor, onChange }: { valor: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation('rh');
+  const lista = useId();
+  const { data: funcionarios = [] } = useFuncionarios();
+  const sugestoes = useMemo(
+    () =>
+      [...new Set(funcionarios.map((f) => f.cargo?.trim()).filter((c): c is string => !!c))].sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [funcionarios],
+  );
+  return (
+    <div>
+      <label className={rotulo}>{t('funcionario.cargo')}</label>
+      <input
+        type="text"
+        value={valor}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={t('funcionario.cargo_exemplo')}
+        list={lista}
+        maxLength={80}
+        className={campo}
+      />
+      <datalist id={lista}>
+        {sugestoes.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
     </div>
   );
 }
@@ -139,6 +180,7 @@ export function NovoFuncionarioModal({ onClose }: { onClose: () => void }) {
   const [bi, setBi] = useState('');
   const [nuit, setNuit] = useState('');
   const [telefone, setTelefone] = useState('');
+  const [cargo, setCargo] = useState('');
   const [acessoSistema, setAcessoSistema] = useState(false);
   const [email, setEmail] = useState('');
   const [perfilId, setPerfilId] = useState('');
@@ -146,6 +188,7 @@ export function NovoFuncionarioModal({ onClose }: { onClose: () => void }) {
   const submeter = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nome.trim()) return toast.error(t('funcionario.indique_nome'));
+    if (!cargo.trim()) return toast.error(t('funcionario.indique_cargo'));
     const erro = acessoSistema ? erroDeAcesso(email, perfilId) : null;
     if (erro) return toast.error(t(erro));
 
@@ -155,6 +198,7 @@ export function NovoFuncionarioModal({ onClose }: { onClose: () => void }) {
         bi: bi.trim() || undefined,
         nuit: nuit.trim() || undefined,
         telefone: telefone.trim() || undefined,
+        cargo: cargo.trim(),
         acessoSistema,
         ...(acessoSistema ? { email: email.trim(), perfilId } : {}),
       },
@@ -180,6 +224,7 @@ export function NovoFuncionarioModal({ onClose }: { onClose: () => void }) {
           className={campo}
         />
       </div>
+      <CampoCargo valor={cargo} onChange={setCargo} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label className={rotulo}>{t('funcionario.bi')}</label>
@@ -273,6 +318,39 @@ export function DarAcessoModal({
       onSubmit={submeter}
     >
       <CamposDeAcesso email={email} perfilId={perfilId} onEmail={setEmail} onPerfil={setPerfilId} />
+    </Moldura>
+  );
+}
+
+/** Corrigir o cargo de um funcionário. Um contrato novo também o actualiza. */
+export function EditarCargoModal({
+  funcionario,
+  onClose,
+}: {
+  funcionario: { id: string; nome: string; cargo: string | null };
+  onClose: () => void;
+}) {
+  const { t } = useTranslation('rh');
+  const actualizar = useActualizarCargo();
+  const [cargo, setCargo] = useState(funcionario.cargo ?? '');
+
+  const submeter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cargo.trim()) return toast.error(t('funcionario.indique_cargo'));
+    actualizar.mutate({ id: funcionario.id, cargo: cargo.trim() }, { onSuccess: onClose });
+  };
+
+  return (
+    <Moldura
+      titulo={t('funcionario.titulo_cargo', { nome: funcionario.nome })}
+      icone={Briefcase}
+      aGuardar={actualizar.isPending}
+      textoGuardar={t('funcionario.guardar')}
+      onClose={onClose}
+      onSubmit={submeter}
+    >
+      <CampoCargo valor={cargo} onChange={setCargo} />
+      <p className="text-xs text-slate-500">{t('funcionario.cargo_ajuda')}</p>
     </Moldura>
   );
 }
