@@ -57,7 +57,9 @@ export function FornecedoresTab() {
   const [aVerContas, setAVerContas] = useState<Supplier | null>(null);
   const [aGuardar, setAGuardar] = useState(false);
 
-  const { data: linhas = [], isLoading } = useQuery({
+  // `isError` distinto do vazio: com o default `[]`, um 403 ou uma falha de rede aparecia
+  // como «ainda não há fornecedores» — que é uma afirmação falsa sobre os dados.
+  const { data: linhas = [], isLoading, isError, error } = useQuery({
     queryKey: ['fornecedores-da-empresa'],
     queryFn: () => suppliersApi.getFornecedoresDaEmpresa(),
   });
@@ -149,6 +151,11 @@ export function FornecedoresTab() {
           <div className="p-12 text-center text-slate-500">
             <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-blue-600" />
             {t('lista.a_carregar')}
+          </div>
+        ) : isError ? (
+          <div className="p-12 text-center text-rose-600">
+            <Truck className="mx-auto mb-3 h-12 w-12 text-rose-300" />
+            {mensagemDeErro(error, t('lista.erro_carregar'))}
           </div>
         ) : filtradas.length === 0 ? (
           <div className="p-12 text-center text-slate-500">

@@ -37,6 +37,7 @@
     "adicionado": "已将 {{nome}} 加入购物车。",
     "adicionar": "加入购物车",
     "por_unidade": "每{{unidade}}",
+    "ficha_tecnica": "技术规格",
     "disponiveis_other": "有货 {{count}} 件",
     "esgotado": "已售罄",
     "sem_stock": "该门店目前没有库存。",

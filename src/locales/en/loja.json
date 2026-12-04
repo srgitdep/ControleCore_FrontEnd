@@ -38,6 +38,7 @@
     "adicionado": "{{nome}} added to cart.",
     "adicionar": "Add to cart",
     "por_unidade": "per {{unidade}}",
+    "ficha_tecnica": "Technical sheet",
     "disponiveis_one": "{{count}} available",
     "disponiveis_other": "{{count}} available",
     "esgotado": "Sold out",

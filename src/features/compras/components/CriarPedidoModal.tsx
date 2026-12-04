@@ -10,6 +10,8 @@ import { useDebounce } from '@/shared/hooks';
 import { cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
 import { TableScroll } from '@/shared/ui';
 import { ComparacaoFornecedores } from './ComparacaoFornecedores';
+import { ProdutosEmFaltaPainel } from './ProdutosEmFaltaPainel';
+import type { LinhaDePedido } from '../domain/reposicao';
 import { podeComprarAoEstado } from '../domain/comparacao';
 
 /**
@@ -21,12 +23,7 @@ import { podeComprarAoEstado } from '../domain/comparacao';
 const LIMITE_CATALOGO = 50;
 
 /** Uma linha em construção. `nome` é só para mostrar. */
-interface Linha {
-  produtoId: string;
-  nome: string;
-  quantidade: number;
-  custoUnitario: number;
-}
+type Linha = LinhaDePedido;
 
 /**
  * Criação de um pedido de compra.
@@ -129,6 +126,18 @@ export function CriarPedidoModal({
     setPesquisa('');
     // A lista fica aberta de propósito: quem acrescenta um produto costuma acrescentar
     // outro a seguir, e fechá-la obrigaria a clicar no campo outra vez a cada linha.
+  };
+
+  /**
+   * Acrescenta as linhas vindas do painel de produtos em falta, saltando as que já estão no
+   * pedido — com «acrescentar todos», recusar o lote inteiro por causa de uma repetida seria
+   * pior do que ignorá-la.
+   */
+  const acrescentarDaReposicao = (novas: Linha[]) => {
+    setLinhas((antes) => {
+      const ids = new Set(antes.map((l) => l.produtoId));
+      return [...antes, ...novas.filter((l) => !ids.has(l.produtoId))];
+    });
   };
 
   const actualizar = (produtoId: string, campo: 'quantidade' | 'custoUnitario', valor: number) => {
@@ -236,6 +245,13 @@ export function CriarPedidoModal({
               )}
             </div>
           </div>
+
+          {/* ── Produtos em falta / stock baixo ─────────────────────────── */}
+          <ProdutosEmFaltaPainel
+            fornecedorId={fornecedorId}
+            idsNoPedido={new Set(linhas.map((l) => l.produtoId))}
+            aoAcrescentar={acrescentarDaReposicao}
+          />
 
           {/* ── Produtos ─────────────────────────────────────────────────── */}
           <div>
