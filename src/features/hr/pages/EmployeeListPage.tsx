@@ -1,20 +1,25 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Users, Search, Shield, UserCheck, UserX, Eye, UserPlus, KeyRound } from 'lucide-react';
+import { Users, Search, Shield, UserCheck, UserX, Eye, UserPlus, KeyRound, Pencil } from 'lucide-react';
 import { useFuncionarios } from '../hooks/useFuncionarios';
-import type { Employee, EmployeeRole } from '../types';
+import type { Employee } from '../types';
 import { EmployeeProfileDrawer } from '../components/EmployeeProfileDrawer';
-import { DarAcessoModal, NovoFuncionarioModal } from '../components/FuncionarioModais';
+import {
+  DarAcessoModal,
+  EditarCargoModal,
+  NovoFuncionarioModal,
+} from '../components/FuncionarioModais';
 import { TableScroll } from '@/shared/ui';
 
-const ROLE_COLOR: Record<EmployeeRole, string> = {
-  SUPER_ADMIN: 'bg-purple-100 text-purple-700',
-  ADMIN: 'bg-red-100 text-red-700',
-  MANAGER: 'bg-blue-100 text-blue-700',
-  CASHIER: 'bg-emerald-100 text-emerald-700',
-  STOCK_KEEPER: 'bg-amber-100 text-amber-700',
-  USER: 'bg-slate-100 text-slate-600',
-};
+/** O cargo na empresa — não o papel técnico de login, que é coisa da página Utilizadores. */
+function Cargo({ emp }: { emp: Employee }) {
+  const { t } = useTranslation('rh');
+  return emp.cargo ? (
+    <span className="text-slate-700">{emp.cargo}</span>
+  ) : (
+    <span className="italic text-slate-400">{t('funcionario.sem_cargo')}</span>
+  );
+}
 
 function SkeletonRow() {
   return (
@@ -47,12 +52,14 @@ export function EmployeeListPage() {
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
   const [aCriar, setACriar] = useState(false);
   const [aDarAcesso, setADarAcesso] = useState<Employee | null>(null);
+  const [aEditarCargo, setAEditarCargo] = useState<Employee | null>(null);
 
   const termo = search.toLowerCase();
   const filtered = employees.filter(
     (e) =>
       e.nome.toLowerCase().includes(termo) ||
       (e.email ?? '').toLowerCase().includes(termo) ||
+      (e.cargo ?? '').toLowerCase().includes(termo) ||
       (e.telefone ?? '').includes(search),
   );
 
@@ -145,10 +152,8 @@ export function EmployeeListPage() {
                 </p>
 
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span
-                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${ROLE_COLOR[emp.cargo]}`}
-                  >
-                    {t(`cargo.${emp.cargo}`)}
+                  <span className="text-xs">
+                    <Cargo emp={emp} />
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 text-xs font-medium ${
@@ -164,6 +169,14 @@ export function EmployeeListPage() {
               <Eye className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
             </button>
             {/* Fora do cartão: um botão dentro de outro não é HTML válido. */}
+            <button
+              type="button"
+              onClick={() => setAEditarCargo(emp)}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              {t('funcionario.editar_cargo')}
+            </button>
             {!emp.acessoSistema && (
               <button
                 type="button"
@@ -233,11 +246,7 @@ export function EmployeeListPage() {
                     <ContactoOuSemAcesso emp={emp} />
                   </td>
                   <td className="px-6 py-4">
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${ROLE_COLOR[emp.cargo]}`}
-                    >
-                      {t(`cargo.${emp.cargo}`)}
-                    </span>
+                    <Cargo emp={emp} />
                   </td>
                   <td className="px-6 py-4">
                     <span
@@ -254,6 +263,14 @@ export function EmployeeListPage() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
+                    <button
+                      onClick={() => setAEditarCargo(emp)}
+                      className="mr-1 p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                      title={t('funcionario.editar_cargo')}
+                      aria-label={t('funcionario.editar_cargo')}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
                     {!emp.acessoSistema && (
                       <button
                         onClick={() => setADarAcesso(emp)}
@@ -283,6 +300,9 @@ export function EmployeeListPage() {
       {aCriar && <NovoFuncionarioModal onClose={() => setACriar(false)} />}
       {aDarAcesso && (
         <DarAcessoModal funcionario={aDarAcesso} onClose={() => setADarAcesso(null)} />
+      )}
+      {aEditarCargo && (
+        <EditarCargoModal funcionario={aEditarCargo} onClose={() => setAEditarCargo(null)} />
       )}
 
       <EmployeeProfileDrawer

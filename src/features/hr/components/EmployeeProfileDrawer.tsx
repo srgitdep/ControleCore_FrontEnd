@@ -77,7 +77,7 @@ export function EmployeeProfileDrawer({ employeeId, isOpen, onClose }: EmployeeP
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-slate-900">{profile.perfil.nome}</h3>
-                  <p className="text-sm text-slate-500">{profile.perfil.cargo} • {profile.perfil.isActive ? t('perfil.ativo') : t('perfil.inativo')}</p>
+                  <p className="text-sm text-slate-500">{profile.perfil.cargo ?? t('funcionario.sem_cargo')} • {profile.perfil.isActive ? t('perfil.ativo') : t('perfil.inativo')}</p>
                 </div>
               </div>
 

@@ -134,7 +134,7 @@ export function SalariosPage() {
   const termo = searchTerm.trim().toLowerCase();
   const filtrados = termo
     ? funcionarios.filter((f) =>
-        [f.nome, f.email, f.cargo].some((c) => String(c).toLowerCase().includes(termo)),
+        [f.nome, f.email, f.cargo].some((c) => (c ?? '').toLowerCase().includes(termo)),
       )
     : funcionarios;
 
@@ -204,7 +204,9 @@ export function SalariosPage() {
                     )}
                   >
                     <p className="font-medium text-slate-900">{f.nome}</p>
-                    <p className="text-xs text-slate-500">{f.cargo} · {f.email}</p>
+                    <p className="text-xs text-slate-500">
+                      {[f.cargo ?? t('funcionario.sem_cargo'), f.email].filter(Boolean).join(' · ')}
+                    </p>
                   </button>
                 </li>
               ))}

@@ -259,6 +259,16 @@
     "toast_acesso": "已开通访问；信息已发送至 {{email}}。",
     "toast_acesso_sem_email": "已开通访问，但邮件未发出。请在“用户”中使用“重新发送密码”。",
     "erro_criar": "无法添加该员工。",
-    "erro_acesso": "无法开通系统访问。"
+    "erro_acesso": "无法开通系统访问。",
+    "cargo": "职位",
+    "cargo_exemplo": "例如：保安、理货员、收银员、门店经理",
+    "indique_cargo": "请填写员工的职位。",
+    "sem_cargo": "未设置职位",
+    "editar_cargo": "编辑职位",
+    "titulo_cargo": "{{nome}} 的职位",
+    "guardar": "保存",
+    "cargo_ajuda": "员工在公司中的职位——无论是否使用系统都有职位。新合同会更新职位。",
+    "toast_cargo": "职位已更新。",
+    "erro_cargo": "无法更新职位。"
   }
 }

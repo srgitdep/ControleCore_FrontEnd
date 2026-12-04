@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FileText, Search, Loader2, X, FileClock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getEmployees } from '../api/hr.api';
+import { useInvalidarFuncionarios } from '../hooks/useFuncionarios';
 import { contratosApi } from '../api/contratos.api';
 import type { Employee } from '../types';
 import type { Contrato } from '../api/contratos.api';
@@ -14,6 +15,7 @@ import { cn, formatData, formatMoeda, mensagemDeErro } from '@/shared/utils';
  */
 export function ContratosPage() {
   const { t } = useTranslation('rh');
+  const invalidarFuncionarios = useInvalidarFuncionarios();
   const [funcionarios, setFuncionarios] = useState<Employee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -76,7 +78,8 @@ export function ContratosPage() {
 
   const abrirNovoContrato = () => {
     setForm({
-      cargo: activo?.cargo ?? '',
+      // O do contrato activo; sem contrato, o cargo com que o funcionário foi registado.
+      cargo: activo?.cargo ?? selecionado?.cargo ?? '',
       salarioBase: activo ? String(activo.salarioBase) : '',
       dataInicio: new Date().toISOString().slice(0, 10),
       dataFim: '',
@@ -111,6 +114,11 @@ export function ContratosPage() {
       );
       setShowNovoContrato(false);
       recarregar(selecionado.id);
+      // O contrato passa a ser o cargo do funcionário: actualizar esta lista e a do RH.
+      const cargo = form.cargo.trim();
+      setFuncionarios((fs) => fs.map((f) => (f.id === selecionado.id ? { ...f, cargo } : f)));
+      setSelecionado({ ...selecionado, cargo });
+      invalidarFuncionarios();
     } catch (error: any) {
       toast.error(mensagemDeErro(error, t('contratos.erro_criar')));
     } finally {
@@ -121,7 +129,7 @@ export function ContratosPage() {
   const termo = searchTerm.trim().toLowerCase();
   const filtrados = termo
     ? funcionarios.filter((f) =>
-        [f.nome, f.email, f.cargo].some((c) => String(c).toLowerCase().includes(termo)),
+        [f.nome, f.email, f.cargo].some((c) => (c ?? '').toLowerCase().includes(termo)),
       )
     : funcionarios;
 
@@ -176,7 +184,9 @@ export function ContratosPage() {
                     )}
                   >
                     <p className="font-medium text-slate-900">{f.nome}</p>
-                    <p className="text-xs text-slate-500">{f.cargo} · {f.email}</p>
+                    <p className="text-xs text-slate-500">
+                      {[f.cargo ?? t('funcionario.sem_cargo'), f.email].filter(Boolean).join(' · ')}
+                    </p>
                   </button>
                 </li>
               ))}

@@ -2,7 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { mensagemDeErro } from '@/shared/utils';
-import { criarFuncionario, darAcessoAoSistema, getEmployees } from '../api/hr.api';
+import {
+  actualizarCargoFuncionario,
+  criarFuncionario,
+  darAcessoAoSistema,
+  getEmployees,
+} from '../api/hr.api';
 import type { CriarFuncionarioPayload, DarAcessoPayload } from '../types';
 
 const CHAVE = ['hr-funcionarios'] as const;
@@ -13,7 +18,7 @@ export function useFuncionarios() {
 }
 
 /** Criar um funcionário ou dar-lhe acesso mexe também na lista de utilizadores. */
-function useInvalidar() {
+export function useInvalidarFuncionarios() {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: CHAVE });
@@ -23,7 +28,7 @@ function useInvalidar() {
 
 export function useCriarFuncionario() {
   const { t } = useTranslation('rh');
-  const invalidar = useInvalidar();
+  const invalidar = useInvalidarFuncionarios();
   return useMutation({
     mutationFn: (payload: CriarFuncionarioPayload) => criarFuncionario(payload),
     onSuccess: (r) => {
@@ -40,7 +45,7 @@ export function useCriarFuncionario() {
 
 export function useDarAcessoAoSistema() {
   const { t } = useTranslation('rh');
-  const invalidar = useInvalidar();
+  const invalidar = useInvalidarFuncionarios();
   return useMutation({
     mutationFn: ({ id, ...payload }: DarAcessoPayload & { id: string }) =>
       darAcessoAoSistema(id, payload),
@@ -50,5 +55,19 @@ export function useDarAcessoAoSistema() {
       invalidar();
     },
     onError: (e) => toast.error(mensagemDeErro(e, t('funcionario.erro_acesso'))),
+  });
+}
+
+export function useActualizarCargo() {
+  const { t } = useTranslation('rh');
+  const invalidar = useInvalidarFuncionarios();
+  return useMutation({
+    mutationFn: ({ id, cargo }: { id: string; cargo: string }) =>
+      actualizarCargoFuncionario(id, cargo),
+    onSuccess: () => {
+      toast.success(t('funcionario.toast_cargo'));
+      invalidar();
+    },
+    onError: (e) => toast.error(mensagemDeErro(e, t('funcionario.erro_cargo'))),
   });
 }

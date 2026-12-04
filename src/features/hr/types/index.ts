@@ -1,20 +1,16 @@
 // Tipos locais do módulo HR — sem importações do backend
 // Mapeiam os contratos da API REST em /hr/*
 
-export type EmployeeRole =
-  | 'SUPER_ADMIN'
-  | 'ADMIN'
-  | 'MANAGER'
-  | 'CASHIER'
-  | 'STOCK_KEEPER'
-  | 'USER';
-
 export interface Employee {
   id: string;
   nome: string;
   /** `null` num funcionário sem acesso ao sistema. */
   email: string | null;
-  cargo: EmployeeRole;
+  /**
+   * Cargo na empresa (Segurança, Caixa…): o do funcionário, ou o do contrato activo para
+   * quem ainda não o tem; `null` se nenhum. Não é o papel técnico de login.
+   */
+  cargo: string | null;
   isActive: boolean;
   dataContratacao: string | null; // YYYY-MM-DD
   /** Entra no sistema; `false` = só existe no RH (contratos, salários, escalas, ponto). */
@@ -28,6 +24,8 @@ export interface CriarFuncionarioPayload {
   bi?: string;
   nuit?: string;
   telefone?: string;
+  /** Obrigatório — com ou sem acesso ao sistema, o funcionário tem um cargo na empresa. */
+  cargo: string;
   acessoSistema: boolean;
   email?: string;
   perfilId?: string;
@@ -58,8 +56,8 @@ export interface Employee360Profile {
   perfil: {
     id: string;
     nome: string;
-    email: string;
-    cargo: EmployeeRole;
+    email: string | null;
+    cargo: string | null;
     isActive: boolean;
     dataContratacao: string;
     bi: string | null;

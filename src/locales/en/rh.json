@@ -263,6 +263,16 @@
     "toast_acesso": "Access given; the details were sent to {{email}}.",
     "toast_acesso_sem_email": "Access given, but the email was not sent. Use \"Resend password\" in Users.",
     "erro_criar": "The employee could not be added.",
-    "erro_acesso": "System access could not be given."
+    "erro_acesso": "System access could not be given.",
+    "cargo": "Job title",
+    "cargo_exemplo": "E.g. Security guard, Stocker, Cashier, Store manager",
+    "indique_cargo": "Enter the employee's job title.",
+    "sem_cargo": "No job title set",
+    "editar_cargo": "Edit job title",
+    "titulo_cargo": "{{nome}}'s job title",
+    "guardar": "Save",
+    "cargo_ajuda": "The job title in the company — employees have one whether or not they use the system. A new contract updates it.",
+    "toast_cargo": "Job title updated.",
+    "erro_cargo": "The job title could not be updated."
   }
 }
