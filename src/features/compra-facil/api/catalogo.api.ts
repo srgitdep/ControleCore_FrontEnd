@@ -50,6 +50,11 @@ export interface ProdutoLoja {
   disponivel: boolean;
 }
 
+/** O detalhe de um produto: o cartão mais a ficha técnica, que só vem aqui. */
+export interface ProdutoLojaDetalhe extends ProdutoLoja {
+  especificacoes: { nome: string; valor: string }[];
+}
+
 export interface PaginaProdutos {
   data: ProdutoLoja[];
   meta: { total: number; page: number; limit: number; totalPages: number };
@@ -84,7 +89,7 @@ export const catalogo = {
   },
 
   obterProduto: async (lojaId: string, produtoId: string) => {
-    const { data } = await catalogoApi.get<ProdutoLoja>(
+    const { data } = await catalogoApi.get<ProdutoLojaDetalhe>(
       `/commerce/lojas/${lojaId}/produtos/${produtoId}`,
     );
     return data;

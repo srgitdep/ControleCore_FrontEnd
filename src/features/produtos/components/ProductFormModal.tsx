@@ -14,6 +14,8 @@ import {
   useProdutosDuplicados,
 } from '../hooks/useCatalog';
 import { AvisoProdutoDuplicado } from './AvisoProdutoDuplicado';
+import { EspecificacoesEditor } from './EspecificacoesEditor';
+import type { EspecificacaoProduto } from '../types';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useArmazens } from '@/features/lojas';
 import { stockApi, RetificarQuantidadeModal, usePodeGerirStock } from '@/features/stock';
@@ -142,6 +144,12 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
   // (o endpoint é `/produtos/:id/imagens`), por isso ficam aqui até ao `createProduct`.
   const [imagensPendentes, setImagensPendentes] = useState<File[]>([]);
   const [aEnviarImagens, setAEnviarImagens] = useState(false);
+
+  // Fora do react-hook-form: é uma lista de linhas que se acrescentam e removem, e o
+  // backend normaliza-a (apara, descarta vazias) — não há validação por campo a fazer aqui.
+  const [especificacoes, setEspecificacoes] = useState<EspecificacaoProduto[]>(
+    productToEdit?.especificacoes ?? [],
+  );
 
   const isPending = isCreating || isUpdating || aEnviarImagens;
 
@@ -323,6 +331,14 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
         sku: produto.sku?.trim() || undefined,
         imagemUrl: produto.imagemUrl?.trim() || undefined,
         categoriaId: produto.categoriaId || undefined,
+        // Na edição, `''` e não `undefined`: sem o campo no pedido, apagar a descrição
+        // não teria efeito e a antiga continuaria lá.
+        descricao: productToEdit
+          ? (produto.descricao?.trim() ?? '')
+          : produto.descricao?.trim() || undefined,
+        // Na edição vai sempre a lista inteira, mesmo vazia: é assim que se apagam todas.
+        // Na criação, só se houver alguma linha.
+        ...(productToEdit || especificacoes.length > 0 ? { especificacoes } : {}),
       };
 
       if (productToEdit) {
@@ -488,6 +504,24 @@ export function ProductFormModal({ productToEdit, onClose }: ProductFormModalPro
                   placeholder={t('form.imagem_url_exemplo')}
                 />
                 {errors.imagemUrl && <p className="text-xs text-rose-500 mt-1">{errors.imagemUrl.message}</p>}
+              </div>
+
+              {/* ── Descrição e ficha técnica ───────────────────────────────── */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('form.descricao')}</label>
+                <textarea
+                  {...register('descricao')}
+                  rows={3}
+                  maxLength={5000}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder={t('form.descricao_exemplo')}
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">{t('form.especificacoes')}</label>
+                <p className="mb-2 text-xs text-slate-500">{t('form.especificacoes_ajuda')}</p>
+                <EspecificacoesEditor value={especificacoes} onChange={setEspecificacoes} />
               </div>
 
               <div>

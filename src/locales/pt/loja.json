@@ -38,6 +38,7 @@
     "adicionado": "{{nome}} adicionado ao carrinho.",
     "adicionar": "Adicionar ao carrinho",
     "por_unidade": "por {{unidade}}",
+    "ficha_tecnica": "Ficha técnica",
     "disponiveis_one": "{{count}} disponível",
     "disponiveis_other": "{{count}} disponíveis",
     "esgotado": "Esgotado",

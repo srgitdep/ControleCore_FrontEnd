@@ -138,6 +138,20 @@ export function ProdutoDetalhePage() {
               </p>
             )}
 
+            {produto.especificacoes?.length > 0 && (
+              <div className="mt-5">
+                <h2 className="mb-2 text-sm font-semibold text-slate-800">{t('produto.ficha_tecnica')}</h2>
+                <dl className="divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200 text-sm">
+                  {produto.especificacoes.map((e) => (
+                    <div key={e.nome} className="grid grid-cols-5 gap-3 px-3 py-2">
+                      <dt className="col-span-2 text-slate-500">{e.nome}</dt>
+                      <dd className="col-span-3 text-slate-800">{e.valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
             <div className="mt-6">
               {produto.disponivel ? (
                 <>

@@ -7,12 +7,20 @@
   updatedAt: string;
 }
 
+/** Uma linha da ficha técnica — «Marca → Widds», «Potência → 18W». */
+export interface EspecificacaoProduto {
+  nome: string;
+  valor: string;
+}
+
 export interface Product {
   id: string;
   empresaId: string;
   categoriaId?: string;
   nome: string;
   descricao?: string;
+  /** A ficha técnica, pela ordem a mostrar. `null`/ausente é o mesmo que lista vazia. */
+  especificacoes?: EspecificacaoProduto[] | null;
   codigoBarras?: string;
   sku?: string;
   imagemUrl?: string;
