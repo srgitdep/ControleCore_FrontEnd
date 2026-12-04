@@ -33,6 +33,12 @@ export interface Product {
    * preço efectivo da loja — o que a venda vai cobrar.
    */
   precoVendaBase?: number;
+  /**
+   * Preço de atacado (sem IVA) a partir de `quantidadeMinimaAtacado` na mesma linha. Os dois
+   * juntos ou nenhum; vale o mais baixo entre ele e o preço base (`precoDaLinha`).
+   */
+  precoAtacado?: number | null;
+  quantidadeMinimaAtacado?: number | null;
   margemLucro: number;
   taxaIva: number;
   unidadeMedida: string;

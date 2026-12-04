@@ -59,7 +59,12 @@
     "lote_exigir": "Require batch code",
     "lote_ajuda": "Without this, the batch is derived from the expiry date itself — which is already enough to tell goods apart in the warehouse.",
     "a_guardar": "Saving...",
-    "guardar_produto": "Save product"
+    "guardar_produto": "Save product",
+    "preco_atacado": "Wholesale Price (MZN)",
+    "preco_atacado_exemplo": "Empty = no wholesale",
+    "quantidade_minima_atacado": "Wholesale from (quantity)",
+    "quantidade_minima_atacado_exemplo": "e.g. 12",
+    "atacado_ajuda": "When a sale includes this quantity or more of the product, each unit is charged at the wholesale price (POS and online store). If a cheaper promotion applies, the promotion wins."
   },
   "unidades": {
     "UN": "Unit (UN)",
@@ -81,7 +86,11 @@
     "minimo_negativo": "The minimum cannot be negative",
     "escolher_armazem": "Choose the warehouse this product's stock refers to.",
     "indicar_minimo": "Enter the minimum stock.",
-    "minimo_zero": "The minimum must be greater than zero — below it the product triggers alerts."
+    "minimo_zero": "The minimum must be greater than zero — below it the product triggers alerts.",
+    "atacado_minimo": "The wholesale minimum quantity must be greater than 1.",
+    "atacado_preco_obrigatorio": "Enter the wholesale price.",
+    "atacado_acima_retalho": "The wholesale price must be lower than the selling price.",
+    "atacado_abaixo_custo": "The wholesale price cannot be below cost."
   },
   "stock_inicial": {
     "titulo": "Stock",

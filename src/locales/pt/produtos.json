@@ -59,7 +59,12 @@
     "lote_exigir": "Exigir código de lote",
     "lote_ajuda": "Sem isto, o lote é derivado da própria validade — que já basta para distinguir mercadoria no armazém.",
     "a_guardar": "A guardar...",
-    "guardar_produto": "Guardar Produto"
+    "guardar_produto": "Guardar Produto",
+    "preco_atacado": "Preço de Atacado (MZN)",
+    "preco_atacado_exemplo": "Vazio = sem atacado",
+    "quantidade_minima_atacado": "Atacado a partir de (quantidade)",
+    "quantidade_minima_atacado_exemplo": "ex.: 12",
+    "atacado_ajuda": "Quando uma venda leva esta quantidade ou mais do produto, cada unidade sai ao preço de atacado (no PDV e na loja online). Se houver uma promoção mais barata, vale a promoção."
   },
   "unidades": {
     "UN": "Unidade (UN)",
@@ -81,7 +86,11 @@
     "minimo_negativo": "O mínimo não pode ser negativo",
     "escolher_armazem": "Escolha o armazém a que o stock deste produto se refere.",
     "indicar_minimo": "Indique o stock mínimo.",
-    "minimo_zero": "O mínimo tem de ser maior que zero — abaixo dele o produto entra nos alertas."
+    "minimo_zero": "O mínimo tem de ser maior que zero — abaixo dele o produto entra nos alertas.",
+    "atacado_minimo": "A quantidade mínima para atacado tem de ser maior que 1.",
+    "atacado_preco_obrigatorio": "Indique o preço de atacado.",
+    "atacado_acima_retalho": "O preço de atacado tem de ser inferior ao preço de venda.",
+    "atacado_abaixo_custo": "O preço de atacado não pode ficar abaixo do custo."
   },
   "stock_inicial": {
     "titulo": "Stock",
