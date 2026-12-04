@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { suppliersApi } from '../api/suppliers.api';
 import type { ArtigoDaVitrine, VitrinaDoFornecedor } from '../api/suppliers.api';
-import { cn, formatMoeda } from '@/shared/utils';
+import { cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
 
 const mt = formatMoeda;
 
@@ -50,6 +50,19 @@ type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];
 
 const eTipoDocumento = (tipo: string): tipo is TipoDocumento =>
   (TIPOS_DOCUMENTO as readonly string[]).includes(tipo);
+
+/**
+ * Porque é que a vitrine não abriu. Antes tudo era «Fornecedor não encontrado» — também
+ * quando o fornecedor existe e o que falta é o módulo B2B na assinatura da empresa, o que
+ * mandava o utilizador procurar o problema no sítio errado.
+ */
+function motivoDaFalha(erro: unknown): 'sem_modulo' | 'nao_encontrado' | 'outro' {
+  const resposta = (erro as { response?: { status?: number; data?: { codigo?: string } } })
+    ?.response;
+  if (resposta?.data?.codigo === 'auth.guard.modulo_sem_acesso') return 'sem_modulo';
+  if (resposta?.status === 404) return 'nao_encontrado';
+  return 'outro';
+}
 
 /**
  * A vitrine de um fornecedor, vista de dentro de Compras — a mesma UI/UX da vitrine que o
@@ -82,7 +95,7 @@ export function FornecedorVitrinePage() {
   const { organizacaoId } = useParams<{ organizacaoId: string }>();
   const [modo, setModo] = useState<'grelha' | 'lista'>(lerModoGuardado);
 
-  const { data: vitrina, isLoading, isError } = useQuery({
+  const { data: vitrina, isLoading, isError, error } = useQuery({
     queryKey: ['fornecedor-vitrina', organizacaoId],
     queryFn: () => suppliersApi.getVitrina(organizacaoId!),
     enabled: !!organizacaoId,
@@ -120,7 +133,14 @@ export function FornecedorVitrinePage() {
         ) : isError || !vitrina ? (
           <div className="rounded-lg border border-dashed border-slate-300 py-16 text-center">
             <Building2 size={26} className="mx-auto text-slate-300" />
-            <p className="mt-2 text-sm text-slate-600">{t('vit.nao_encontrado')}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+              {(() => {
+                const motivo = isError ? motivoDaFalha(error) : 'nao_encontrado';
+                if (motivo === 'sem_modulo') return t('vit.sem_modulo');
+                if (motivo === 'nao_encontrado') return t('vit.nao_encontrado');
+                return mensagemDeErro(error, t('vit.erro_carregar'));
+              })()}
+            </p>
             <Link
               to="/compras?tab=fornecedores"
               className="mt-3 inline-block text-sm text-blue-600 hover:underline"

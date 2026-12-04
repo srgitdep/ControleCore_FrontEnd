@@ -221,6 +221,8 @@
     "por_unidade": "per unit",
     "sem_preco_vigor": "No price in force",
     "sem_preco": "no price",
-    "x_unidades": "×{{n}} units"
+    "x_unidades": "×{{n}} units",
+    "sem_modulo": "Supplier showcases are part of the B2B module, which the company's subscription does not include yet. Ask the platform administrator to enable it.",
+    "erro_carregar": "This supplier's showcase could not be opened."
   }
 }

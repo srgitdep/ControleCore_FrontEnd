@@ -214,6 +214,8 @@
     "por_unidade": "每件",
     "sem_preco_vigor": "无生效价格",
     "sem_preco": "无价格",
-    "x_unidades": "×{{n}} 件"
+    "x_unidades": "×{{n}} 件",
+    "sem_modulo": "供应商展柜属于 B2B 模块，公司的订阅尚未包含该模块。请联系平台管理员开通。",
+    "erro_carregar": "无法打开该供应商的展柜。"
   }
 }
