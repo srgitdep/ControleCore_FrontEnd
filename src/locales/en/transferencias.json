@@ -33,7 +33,9 @@
     "cancelar": "Cancel",
     "confirmar_recepcao": "Confirm receipt",
     "ver": "View",
-    "vazio": "No transfers between stores recorded."
+    "vazio": "No transfers between stores recorded.",
+    "segue": "→ {{n}} going",
+    "so_sem_baixar": "only {{n}} without going below the origin's minimum"
   },
   "detalhe": {
     "titulo": "Transfer details",
@@ -86,7 +88,8 @@
     "erro_cancelar": "Could not cancel.",
     "pedido_criado_one": "Request {{referencia}} created ({{count}} product).",
     "pedido_criado_other": "Request {{referencia}} created ({{count}} products).",
-    "erro_grupo": "The action could not be run."
+    "erro_grupo": "The action could not be run.",
+    "aprovada_parcial": "Approved {{aprovada}} of {{pedida}} units."
   },
   "nova": {
     "titulo": "New transfer",
@@ -154,7 +157,13 @@
     "cancelar_todas": "Cancel what is left",
     "receber_ajuda": "Receives what was dispatched. To record a discrepancy on a line, use “Confirm receipt” on that line in the list.",
     "resultado": "{{feitas}} done · {{falhadas}} failed · {{ignoradas}} in another state",
-    "quantidades": "requested {{pedida}} · dispatched {{expedida}} · received {{recebida}}"
+    "quantidades": "requested {{pedida}} · dispatched {{expedida}} · received {{recebida}}",
+    "corte_titulo": "Not everything fits above the origin's minimum",
+    "corte_texto": "For {{n}} products, approving within the origin's minimum gives less than requested:",
+    "corte_linha": "{{produto}}: requested {{pedida}} · within the minimum {{cedivel}} · maximum {{maximo}}",
+    "aprovar_respeitando": "Approve within the minimum",
+    "aprovar_tudo": "Approve everything available",
+    "previsao": "on approval: {{cedivel}} within the minimum · up to {{maximo}}"
   },
   "filtros": {
     "pesquisa": "Reference (TRF-…)",
@@ -163,5 +172,16 @@
     "desde": "From",
     "ate": "To",
     "limpar": "Clear filters"
+  },
+  "aprovar": {
+    "titulo": "Approve the transfer",
+    "explicacao": "{{pedida}} units of {{produto}} were requested. The origin has {{disponivel}} free and a minimum of {{minimo}}.",
+    "opcao_minimo": "Approve {{n}} — the origin keeps {{fica}}, its minimum",
+    "opcao_minimo_nada": "Without going below the origin's minimum, no units can go",
+    "opcao_tudo": "Approve {{n}} — the origin keeps {{fica}}, below its minimum of {{minimo}}",
+    "opcao_tudo_ajuda": "To empty the origin or serve an urgent need. The origin will then need restocking.",
+    "sem_stock": "The origin has no free stock of this product left. Reject the transfer or wait for stock.",
+    "confirmar": "Approve",
+    "cancelar": "Cancel"
   }
 }

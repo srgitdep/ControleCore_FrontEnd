@@ -14,6 +14,20 @@ export interface ArmazemNomeado {
   nome: string | null;
 }
 
+/**
+ * O que aprovar uma linha por decidir daria agora — calculado no servidor com a mesma regra
+ * que a aprovação aplica. Por omissão a origem fica no seu mínimo (`cedivel`); «aprovar
+ * tudo» leva o que está livre (`maximo`), deixando-a abaixo dele.
+ */
+export interface PrevisaoAprovacao {
+  solicitada: number;
+  cedivel: number;
+  maximo: number;
+  /** Livre na origem (físico menos o já reservado) e o seu mínimo. */
+  disponivel: number;
+  minimo: number;
+}
+
 export interface LinhaTransferencia {
   id: string;
   /** Um pedido em massa cria uma transferência por produto, todas com o mesmo grupo (plano §4.12). */
@@ -36,6 +50,8 @@ export interface LinhaTransferencia {
   origemLoja: { id: string; nome: string };
   destinoLoja: { id: string; nome: string };
   solicitadaPor: { name: string };
+  /** Só nas linhas por decidir; `null` nas outras. */
+  previsaoAprovacao: PrevisaoAprovacao | null;
 }
 
 export interface ListaTransferencias {

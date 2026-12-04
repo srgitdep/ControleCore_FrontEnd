@@ -33,7 +33,9 @@
     "cancelar": "Cancelar",
     "confirmar_recepcao": "Confirmar recepção",
     "ver": "Ver",
-    "vazio": "Nenhuma transferência entre lojas registada."
+    "vazio": "Nenhuma transferência entre lojas registada.",
+    "segue": "→ {{n}} seguem",
+    "so_sem_baixar": "só {{n}} sem baixar o mínimo da origem"
   },
   "detalhe": {
     "titulo": "Detalhe da transferência",
@@ -86,7 +88,8 @@
     "erro_cancelar": "Não foi possível cancelar.",
     "pedido_criado_one": "Pedido {{referencia}} criado ({{count}} produto).",
     "pedido_criado_other": "Pedido {{referencia}} criado ({{count}} produtos).",
-    "erro_grupo": "Não foi possível executar a acção."
+    "erro_grupo": "Não foi possível executar a acção.",
+    "aprovada_parcial": "Aprovadas {{aprovada}} de {{pedida}} unidades."
   },
   "nova": {
     "titulo": "Nova transferência",
@@ -154,7 +157,13 @@
     "cancelar_todas": "Cancelar o que falta",
     "receber_ajuda": "Recebe o que foi expedido. Para registar uma divergência numa linha, use «Confirmar recepção» nessa linha, na lista.",
     "resultado": "{{feitas}} feitas · {{falhadas}} falhadas · {{ignoradas}} noutro estado",
-    "quantidades": "pedida {{pedida}} · expedida {{expedida}} · recebida {{recebida}}"
+    "quantidades": "pedida {{pedida}} · expedida {{expedida}} · recebida {{recebida}}",
+    "corte_titulo": "Nem tudo cabe acima do mínimo da origem",
+    "corte_texto": "Em {{n}} produtos, aprovar respeitando o mínimo da origem dá menos do que o pedido:",
+    "corte_linha": "{{produto}}: pedida {{pedida}} · sem baixar o mínimo {{cedivel}} · máximo {{maximo}}",
+    "aprovar_respeitando": "Aprovar respeitando o mínimo",
+    "aprovar_tudo": "Aprovar tudo o que houver",
+    "previsao": "ao aprovar: {{cedivel}} sem baixar o mínimo · até {{maximo}}"
   },
   "filtros": {
     "pesquisa": "Referência (TRF-…)",
@@ -163,5 +172,16 @@
     "desde": "Desde",
     "ate": "Até",
     "limpar": "Limpar filtros"
+  },
+  "aprovar": {
+    "titulo": "Aprovar a transferência",
+    "explicacao": "Foram pedidas {{pedida}} unidades de {{produto}}. A origem tem {{disponivel}} livres e um mínimo de {{minimo}}.",
+    "opcao_minimo": "Aprovar {{n}} — a origem fica com {{fica}}, o seu mínimo",
+    "opcao_minimo_nada": "Sem baixar o mínimo da origem não sai nenhuma unidade",
+    "opcao_tudo": "Aprovar {{n}} — a origem fica com {{fica}}, abaixo do mínimo de {{minimo}}",
+    "opcao_tudo_ajuda": "Para esvaziar a origem ou servir uma urgência. A origem passa a precisar de reposição.",
+    "sem_stock": "A origem já não tem stock livre deste produto. Recuse a transferência ou espere por stock.",
+    "confirmar": "Aprovar",
+    "cancelar": "Cancelar"
   }
 }
