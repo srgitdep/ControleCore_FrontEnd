@@ -10,6 +10,7 @@ import type { PontoNoMapa } from '@/shared/ui/mapa/MapaEntrega';
 import { NomeDoLocal } from '@/shared/ui/mapa/NomeDoLocal';
 import { avaliarPrecisao, ligacaoNoMapa, obterMelhorPosicao } from '@/shared/utils/geolocalizacao';
 import { PesquisaDeLocal } from '@/shared/ui/mapa/PesquisaDeLocal';
+import { RelatorioDiarioLoja } from './RelatorioDiarioLoja';
 
 export type AbaLoja = 'INFO' | 'ARMAZENS' | 'CAIXAS' | 'LOCALIZACAO';
 
@@ -436,6 +437,17 @@ export function LojaDetailsModal({ loja, users, onClose, onUpdate, abaInicial = 
                   <CheckCircle2 size={18} /> {t('detalhes.guardar_gestor')}
                 </button>
               </div>
+            </div>
+          )}
+
+          {activeTab === 'INFO' && (
+            <div className="mt-4">
+              <RelatorioDiarioLoja
+                lojaId={loja.id}
+                activo={loja.relatorioDiarioActivo ?? true}
+                gestor={loja.gestor ?? null}
+                onUpdate={onUpdate}
+              />
             </div>
           )}
 

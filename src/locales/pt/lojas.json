@@ -121,5 +121,28 @@
     "localizacao_sem_ponto": "Ainda não há ponto marcado.",
     "a_afinar": "A afinar a posição…",
     "ver_no_mapa": "Ver no Google Maps"
+  },
+  "relatorio": {
+    "titulo": "Relatório diário de vendas",
+    "ajuda": "Todos os dias às 07:00, o gestor da loja recebe por e-mail as vendas do dia anterior: totais e comparação com a semana anterior, pagamentos, operadores, produtos mais vendidos, stock a repor e despesas a vencer.",
+    "ligado": "Ligado",
+    "desligado": "Desligado",
+    "destinatario": "Enviado para {{nome}} ({{email}}).",
+    "sem_gestor": "A loja não tem gestor: escolha um acima e guarde para o relatório ser enviado.",
+    "enviar_ontem": "Enviar o relatório de ontem agora",
+    "ultimos_envios": "Últimos envios",
+    "nenhum_envio": "Ainda não foi enviado nenhum relatório.",
+    "manual": "Manual",
+    "automatico": "Automático",
+    "estado": {
+      "ENVIADO": "Enviado",
+      "FALHOU": "Falhou",
+      "SEM_GESTOR": "Sem gestor"
+    },
+    "toast_enviado": "Relatório enviado para {{email}}.",
+    "erro_enviar": "Não foi possível enviar o relatório.",
+    "toast_ligado": "Relatório diário ligado.",
+    "toast_desligado": "Relatório diário desligado.",
+    "erro_guardar": "Não foi possível guardar a alteração."
   }
 }

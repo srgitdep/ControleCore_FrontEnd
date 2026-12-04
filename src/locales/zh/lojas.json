@@ -121,5 +121,28 @@
     "localizacao_sem_ponto": "尚未标出位置。",
     "a_afinar": "正在校准位置……",
     "ver_no_mapa": "在 Google 地图中查看"
+  },
+  "relatorio": {
+    "titulo": "每日销售报告",
+    "ajuda": "每天07:00，门店负责人会通过电子邮件收到前一天的销售情况：汇总及与上周对比、付款方式、收银员、畅销商品、待补货库存和即将到期的费用。",
+    "ligado": "已开启",
+    "desligado": "已关闭",
+    "destinatario": "发送给 {{nome}}（{{email}}）。",
+    "sem_gestor": "该门店没有负责人：请在上方选择并保存，才能发送报告。",
+    "enviar_ontem": "立即发送昨天的报告",
+    "ultimos_envios": "最近发送",
+    "nenhum_envio": "尚未发送任何报告。",
+    "manual": "手动",
+    "automatico": "自动",
+    "estado": {
+      "ENVIADO": "已发送",
+      "FALHOU": "失败",
+      "SEM_GESTOR": "无负责人"
+    },
+    "toast_enviado": "报告已发送至 {{email}}。",
+    "erro_enviar": "报告发送失败。",
+    "toast_ligado": "每日报告已开启。",
+    "toast_desligado": "每日报告已关闭。",
+    "erro_guardar": "无法保存更改。"
   }
 }
