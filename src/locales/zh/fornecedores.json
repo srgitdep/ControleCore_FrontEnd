@@ -90,6 +90,7 @@
     "a_carregar": "正在加载供应商……",
     "vazio_pesquisa": "没有与“{{pesquisa}}”匹配的供应商。",
     "vazio": "还没有登记任何供应商。",
+    "erro_carregar": "无法加载供应商。",
     "col_fornecedor": "供应商",
     "col_contactos": "联系方式",
     "col_nuit": "NUIT",
@@ -106,7 +107,7 @@
     "sem_org_vitrine": "无关联机构——早于身份分离的旧档案，没有自己的展示页",
     "desempenho_historico": "绩效与历史",
     "sem_org": "无关联机构——早于身份分离的旧档案",
-    "artigos_publicados_zero": "已发布 {{count}} 件商品",
+    "artigos_publicados_zero": "尚未发布商品",
     "artigos_publicados_other": "已发布 {{count}} 件商品",
     "da_plataforma": "来自平台",
     "da_plataforma_ajuda": "本公司与该供应商还没有业务关系——向其授标采购申请时才会建立。"
