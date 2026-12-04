@@ -40,6 +40,7 @@ import { CardCarousel, KpiCard as SharedKpiCard, TableScroll } from '@/shared/ui
 import { format, parseISO } from 'date-fns';
 import { formatData, formatMoeda } from '@/shared/utils';
 import { NovoRegistroModal } from '../components/NovoRegistroModal';
+import { DespesasLojaTab } from '../components/DespesasLojaTab';
 
 // ─── Helpers ───
 
@@ -220,7 +221,7 @@ function CustomCashFlowTooltip({ active, payload, label }: any) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-type Tab = 'dre' | 'cashflow' | 'receber' | 'pagar';
+type Tab = 'dre' | 'cashflow' | 'receber' | 'pagar' | 'lojas';
 
 export function FinanceiroDashboardPage() {
   const { t } = useTranslation('financeiro');
@@ -255,6 +256,7 @@ export function FinanceiroDashboardPage() {
     { id: 'cashflow', label: t('abas.fluxo') },
     { id: 'receber', label: t('abas.receber') },
     { id: 'pagar', label: t('abas.pagar') },
+    { id: 'lojas', label: t('abas.lojas') },
   ];
   const periodo = `${t(`meses.${MONTH_KEYS[mes - 1]}`)} ${ano}`;
 
@@ -530,6 +532,9 @@ export function FinanceiroDashboardPage() {
           isPayingId={pagarMutation.isPending ? (pagarMutation.variables as string) : null}
         />
       )}
+
+      {/* ─── TAB: DESPESAS DAS LOJAS ────────────────────────────────────────── */}
+      {tab === 'lojas' && <DespesasLojaTab />}
     </div>
   );
 }
