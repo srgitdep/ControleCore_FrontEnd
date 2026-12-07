@@ -5,5 +5,31 @@
     "descricao": "Como a sua empresa cobra os impostos aos clientes.",
     "cobra_iva": "Cobrar IVA",
     "cobra_iva_ajuda": "Desligado, o Ponto de Venda e o Compra Fácil deixam de aplicar a taxa de IVA de cada produto — cobram só o preço."
+  },
+  "relatorio_diario": {
+    "titulo": "Relatório diário de vendas",
+    "descricao": "Receba por e-mail, todos os dias, as vendas do dia anterior das lojas que escolher: totais, pagamentos, operadores, produtos mais vendidos, stock a repor e despesas a vencer.",
+    "por_omissao_gestor": "Ainda não configurou: hoje recebe o relatório das lojas que gere, às 07:00. Guarde para fixar a sua escolha.",
+    "por_omissao_sem_lojas": "Ainda não configurou e não gere nenhuma loja, por isso não recebe o relatório. Ligue-o abaixo para escolher as lojas.",
+    "receber": "Receber o relatório diário",
+    "para_email": "Enviado para {{email}}.",
+    "sem_email": "A sua conta não tem e-mail: o relatório não lhe pode ser enviado.",
+    "hora": "Hora de envio",
+    "hora_ajuda": "Hora de Maputo. O relatório é sempre o do dia anterior, completo.",
+    "lojas": "Lojas",
+    "todas": "Todas as lojas",
+    "escolher": "Escolher lojas",
+    "gere": "Gere esta loja",
+    "loja_inactiva": "Loja inactiva",
+    "relatorio_desligado": "Relatório desligado nesta loja",
+    "sem_lojas_na_empresa": "A empresa ainda não tem lojas.",
+    "escolha_uma": "Escolha pelo menos uma loja, ou todas.",
+    "vai_receber_one": "Vai receber um e-mail por dia, às {{hora}}.",
+    "vai_receber_other": "Vai receber {{count}} e-mails por dia (um por loja), às {{hora}}.",
+    "nenhuma_envia": "Nenhuma das lojas escolhidas envia o relatório: estão inactivas ou com o relatório desligado no detalhe da loja.",
+    "guardar": "Guardar",
+    "toast_gravado": "Preferência do relatório diário guardada.",
+    "erro_gravar": "Não foi possível guardar a preferência.",
+    "erro_carregar": "Não foi possível carregar a preferência do relatório diário."
   }
 }

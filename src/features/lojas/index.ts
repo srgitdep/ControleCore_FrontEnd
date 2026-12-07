@@ -9,3 +9,4 @@ export * from './api/relatorioDiario.api';
 // Export Pages & Components
 export * from './pages/LojasPage';
 export * from './components/LojaDetailsModal';
+export * from './components/RelatorioDiarioPreferencias';
