@@ -2651,6 +2651,25 @@ esse merge trouxe.
 
   > **Verificação.** `tsc -b` limpo; 535 testes. **Não verificado no browser.**
 
+### Fase 104 — Notificações *push*: o servidor (3 Dez 2026)
+
+- **2026-12-03 · [BE] · Claude Code** — `feat/push-servidor` (PR #27) — §4.8, P1
+  - **Decisões do utilizador:** a lista de avisos aprovada; e o estafeta vê a morada, o nome e o telefone do cliente no aviso de entrega nova (**altera a D5**). Só nesse: a oferta por aceitar e todos os outros avisos não levam dados do cliente.
+  - Migração `20261203100000_subscricoes_push` (só cria). `EnviarPushService` ouve a notificação já gravada e nunca lança; `SubscricaoPushService` (até 10 aparelhos por pessoa; saem ao fim de 90 dias sem sinal). Rotas `…/push/chave` e `…/push/subscrever` para gestão, cliente e estafeta. Só se aceitam endereços dos serviços de *push* conhecidos.
+  - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: sem as três, fica desligado.
+
+  > **Verificação.** `tsc` limpo; 332 suites, 4475 testes. Em produção: API saudável e as três rotas a responder 401 sem sessão. **Nenhum aviso real enviado:** faltam as chaves.
+
+### Fase 105 — Notificações *push*: o aparelho (3 Dez 2026)
+
+- **2026-12-03 · [FE] · Claude Code** — `feat/push-aparelho` (PR #13) — §4.8, P2
+  - `public/push-handlers.js` (sem `fetch` nem cache): importado pelo *worker* do estafeta; a loja (`/loja/`) e a gestão (`/`) registam-no só ao activar. Dois âmbitos, para o cliente e a gestão não partilharem a subscrição no mesmo navegador.
+  - `AvisosPush`: linha no painel do sino; convite no ecrã do estafeta e na página do pedido. Explica antes de pedir a permissão. O estafeta com iPhone vê como instalar a aplicação.
+  - **Sair da conta desliga os avisos nesse aparelho** (fora do plano original): o aviso do estafeta leva dados do cliente.
+  - Tocar no aviso foca a janela já aberta nesse destino, ou abre outra; nunca muda a página de uma aberta.
+
+  > **Verificação.** `tsc -b` e *build* limpos; 552 testes (17 novos). **Não testado em telemóvel.**
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -2860,10 +2879,10 @@ no caixa nesse momento — fica como conta a receber do estafeta até ao acerto.
   - [x] **N3 — Retirar o ecrã de Webhooks** — feita em 2026-10-12 (Fase 47): do menu e o «Delegar» do painel (o servidor dos webhooks fica adormecido).
   - [ ] **N4 — Fecho.** Testes e documentação **feitos** (Fase 47). **Por fazer, e é do utilizador:** o teste real em telemóvel — um pedido de ponta a ponta com o cliente, o gestor e o estafeta cada um no seu aparelho, a ver cada passo e o «Cheguei».
 - [ ] **Notificações *push* (avisar com a aplicação fechada e o telemóvel bloqueado).** Pedido do utilizador em 2026-10-12, depois de se ver que a PWA **não recebe nada com a aplicação fechada**
-      (limite da Fase 47): o estafeta tem de saber que há uma entrega nova e o cliente que o estafeta chegou **mesmo com o telemóvel no bolso**. Plano detalhado em **§4.8** (rascunho, a aguardar aprovação). **Só avisos** —
+      (limite da Fase 47): o estafeta tem de saber que há uma entrega nova e o cliente que o estafeta chegou **mesmo com o telemóvel no bolso**. Plano detalhado em **§4.8** (lista aprovada em 2026-12-03). **Falta:** pôr as chaves VAPID no Fly. **Só avisos** —
       a localização com o telemóvel bloqueado **não** se resolve com *push* (ver §4.8, secção 1).
-  - [ ] **P1 — Servidor.** Chaves VAPID, tabela de subscrições (migração), `web-push`, envio a partir das notificações já existentes, limpeza das subscrições mortas.
-  - [ ] **P2 — O aparelho.** *Handler* de *push* no *service worker*, pedido de permissão e activação por aparelho (estafeta, cliente e gestão), «abrir» a partir do aviso.
+  - [x] **P1 — Servidor.** Feita em 2026-12-03 (Fase 104). Chaves VAPID, tabela de subscrições (migração), `web-push`, envio a partir das notificações já existentes, limpeza das subscrições mortas.
+  - [x] **P2 — O aparelho.** Feita em 2026-12-03 (Fase 105); falta o teste em telemóvel. *Handler* de *push* no *service worker*, pedido de permissão e activação por aparelho (estafeta, cliente e gestão), «abrir» a partir do aviso.
   - [ ] **P3 — O iPhone.** Instruções de instalação no ecrã inicial (o iOS só entrega *push* a PWA instalada) e, se aprovado, a loja instalável.
   - [ ] **P4 — Fecho.** Testes, documentação, teste real com o telemóvel **bloqueado** (Android e iPhone).
 - [ ] **Estafetas da plataforma: onboarding com documentos e atribuição por proximidade.** Pedido do utilizador em 2026-10-12: o estafeta deixa de ser de uma loja ou empresa e passa a ser **da plataforma**. Regista-se sozinho e entrega, obrigatoriamente, **BI, carta de condução, veículo e documentos do veículo (frente e verso) e fotografia do rosto**, mais os contactos; os dados são **lidos das fotografias por IA** e gravados na base de dados, e as fotografias vão para o armazenamento de imagens, ligadas ao estafeta. Quando uma compra pede entrega, o servidor oferece-a ao estafeta **online mais perto da loja** (só a loja conta), com aceitar/recusar e tempo limite; recusa ou silêncio passa ao seguinte. O numerário é acertado **por empresa**, e a **frota própria** de cada empresa continua a existir (a empresa escolhe). Decidido pelo utilizador: **auto-registo público**, **activação ao submeter sem aprovação**, **cliente a pagar o estafeta pela taxa**, **dados guardados para sempre** e **procura forçada com raio crescente de 7 em 7 s** (divergências e compensações em §4.9, secção 3). Plano detalhado em **§4.9** (**aprovado em 2026-10-12**; Fase 50 em curso, sem o B13). **Depende do §4.8 (*push*) e de um pagamento online no checkout (§4.10, rascunho: o sistema ainda só cobra à entrega).**
@@ -3131,7 +3150,7 @@ implementação vem **antes** de retomar o ensaio da entrega.
 | 4.5 | Entrega ao domicílio — Fase 4: a aplicação do estafeta | **Aprovado** — 4A e 4B feitas (Fases 40 e 41); falta o teste num telemóvel (4C) | Secção 3 → «Entrega ao domicílio» → Fase 4 |
 | 4.6 | Entrega ao domicílio — Fase 5: o rastreio ao vivo | **Aprovado** — 5A, 5B e 5C feitas; falta a 5D | Secção 3 → «Entrega ao domicílio» → Fase 5 |
 | 4.7 | Notificações dentro da aplicação (cliente, gestão e estafeta) | **Aprovado** — N1 a N3 feitas (Fase 47); falta o teste real (N4) | Secção 3 → «Notificações dentro da aplicação» |
-| 4.8 | Notificações *push* (avisar com a aplicação fechada) | **Rascunho** — a aguardar aprovação do utilizador | Secção 3 → «Notificações *push*» |
+| 4.8 | Notificações *push* (avisar com a aplicação fechada) | **Em curso** — P1 e P2 feitas (Fases 104 e 105); faltam as chaves, P3 (loja no iPhone) e o teste real | Secção 3 → «Notificações *push*» |
 | 4.9 | Estafetas da plataforma: onboarding com documentos e atribuição por proximidade | **Implementado** (Fase 50, 2026-10-12) — sem o B13; falta teste real e validação legal | Secção 3 → «Entrega ao domicílio» → Estafetas da plataforma |
 | 4.10 | Pagamento online no checkout (carteira móvel), reembolsos e liquidação | **Rascunho — adiado** (sem chave de API do operador); pré-requisito do B13 do §4.9 | Secção 3 → «Compra Fácil» → Cobrança no checkout |
 | 4.11 | Compras: todos os fornecedores no pedido e comparação por critérios | **Implementado** (Fase 55, 2026-10-13) — falta validar os pesos e testar no browser | Secção 3 → «Compras: comparação de fornecedores» |
@@ -5515,7 +5534,7 @@ Um **centro de notificações** dentro do ControlCore, igual para os três tipos
 
 ### 4.8 Notificações *push*: avisar com a aplicação fechada
 
-- **Data:** 2026-10-12 · **Estado:** **rascunho — não implementar antes da aprovação do utilizador**
+- **Data:** 2026-10-12 · **Estado:** **P1 e P2 feitas em 2026-12-03 (Fases 104 e 105).** Lista aprovada nessa data, com `oferta.nova` (estafeta) e `entrega.sem_estafeta` (gestão) a mais do que a secção 4; a D5 mudou: o aviso `entrega.nova` leva a morada, o nome e o telefone do cliente
 - **Âmbito:** fullstack · **Repositórios:** `ControleCore_BackEnd`, `ControleCore_FrontEnd`
 - **Relação com o §4.7:** é a fase que o §4.7 deixou de fora. As notificações dentro da aplicação (Fase 47) só chegam com a aplicação aberta; o *push* leva o **mesmo aviso** ao ecrã bloqueado.
 

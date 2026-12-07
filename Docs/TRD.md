@@ -701,7 +701,18 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Tempo real.** `NotificacaoService` anuncia `notificacao.criada`; o `EntregasGateway` empurra `notificacao.nova` para a sala pessoal do destinatário — `conta_<id>`, `utilizador_<id>`, `estafeta_<id>` — **deduzida do token**. O token de socket do funcionário tem a marca `entregas` só quando vem de `GET /entregas/socket-token` (`VER_ENTREGAS`); o pessoal (`GET /notificacoes/socket-token`) não a tem e só liga à sala pessoal.
 - **«Cheguei».** `PATCH /estafeta/entregas/:id/cheguei` → `OperarEntregaService.chegar`: condicional (`EM_ROTA`, `chegouEm IS NULL`, posse do estafeta), idempotente, sem mudar o estado.
 - **Retenção.** `LimparNotificacoesTask` às 5 h: lidas > 30 dias, não lidas > 90.
-- **Limites.** Só com a aplicação aberta (PWA fechada não recebe): *push* do navegador fica para uma fase própria. A `Notificacao` está fora da auditoria automática (ruído).
+- **Limites.** Só com a aplicação aberta (PWA fechada não recebe): *push* do navegador: secção 8.2.1. A `Notificacao` está fora da auditoria automática (ruído).
+
+#### 8.2.1 Avisos com a aplicação fechada (*Web Push*, Fases 104 e 105, 03/12/2026)
+
+- **Dependência:** `web-push` (backend). **Tabela:** `subscricoes_push` (um aparelho por linha, `endpoint` único).
+- **Variáveis:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (nunca no repositório), `VAPID_SUBJECT` (`mailto:` ou `https:`). Sem as três, desligado; nada mais muda.
+- **Rotas:** `GET …/push/chave`, `POST` e `DELETE …/push/subscrever`, em `/notificacoes`, `/commerce/conta/notificacoes` e `/estafeta/notificacoes`. O destinatário vem sempre do token.
+- **Que avisos e por quanto tempo:** `modules/notificacao/domain/push.ts`. Textos em `i18n/<língua>/push.json`.
+- **Dados do cliente:** só em `entrega.nova`, só para o estafeta da entrega, lidos no envio. Aparecem no ecrã bloqueado.
+- **Falhas:** 404/410 apaga o aparelho; 400/413 apaga à 5.ª; chaves, limites e rede não apagam ninguém.
+- **Frontend:** `public/push-handlers.js`, `shared/notificacoes/push.ts`, `shared/ui/AvisosPush.tsx`. Âmbitos `/estafeta/` (dentro do `sw.js`), `/loja/` e `/` (sem `fetch`). Sair da conta anula a subscrição.
+- **Limites:** no iPhone só com a aplicação instalada no ecrã inicial; a localização continua a parar com o telemóvel bloqueado.
 
 ### 8.3 Super Admins e autoridade da plataforma (Fases 64 a 68, 70 e 71, 26–31/10/2026)
 
