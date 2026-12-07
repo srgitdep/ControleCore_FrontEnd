@@ -2,7 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { mensagemDeErro } from '@/shared/utils';
-import { relatorioDiarioApi } from '../api/relatorioDiario.api';
+import {
+  relatorioDiarioApi,
+  type PreferenciaRelatorioDiarioInput,
+} from '../api/relatorioDiario.api';
 import { updateLoja } from '../api/lojas.api';
 
 const chave = (lojaId: string) => ['relatorio-diario-envios', lojaId];
@@ -25,6 +28,30 @@ export function useEnviarRelatorioDiario(lojaId: string) {
     onError: (e) => toast.error(mensagemDeErro(e, t('relatorio.erro_enviar'))),
     // Também depois de uma falha: o envio falhado fica registado e aparece na lista.
     onSettled: () => queryClient.invalidateQueries({ queryKey: chave(lojaId) }),
+  });
+}
+
+const CHAVE_PREFERENCIA = ['relatorio-diario-preferencia'];
+
+/** Como eu recebo o relatório diário (Configurações da Empresa). */
+export function usePreferenciaRelatorioDiario() {
+  return useQuery({
+    queryKey: CHAVE_PREFERENCIA,
+    queryFn: relatorioDiarioApi.obterPreferencia,
+  });
+}
+
+export function useGravarPreferenciaRelatorioDiario() {
+  const { t } = useTranslation('configuracoesEmpresa');
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dados: PreferenciaRelatorioDiarioInput) =>
+      relatorioDiarioApi.gravarPreferencia(dados),
+    onSuccess: (preferencia) => {
+      queryClient.setQueryData(CHAVE_PREFERENCIA, preferencia);
+      toast.success(t('relatorio_diario.toast_gravado'));
+    },
+    onError: (e) => toast.error(mensagemDeErro(e, t('relatorio_diario.erro_gravar'))),
   });
 }
 

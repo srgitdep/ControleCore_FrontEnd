@@ -124,7 +124,7 @@
   },
   "relatorio": {
     "titulo": "Daily sales report",
-    "ajuda": "Every day at 07:00, the store manager receives the previous day's sales by email: totals and comparison with the previous week, payments, operators, best-selling products, stock to replenish and expenses falling due.",
+    "ajuda": "Every day, the previous day's sales by email: totals and comparison with the previous week, payments, operators, best-selling products, stock to replenish and expenses falling due. By default it goes to the store manager at 07:00; each administrator or manager chooses the time and the stores in Company Settings. Turned off here, the store sends it to no one.",
     "ligado": "On",
     "desligado": "Off",
     "destinatario": "Sent to {{nome}} ({{email}}).",

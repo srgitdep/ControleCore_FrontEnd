@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Settings } from 'lucide-react';
 import { useMinhaEmpresa, useUpdateEmpresa } from '@/features/empresas';
+import { RelatorioDiarioPreferencias } from '@/features/lojas';
 
 /**
  * As configurações da própria empresa (ADMIN/MANAGER) — distinto de `/empresas`, que é
- * a plataforma a gerir os seus clientes. Começa só com o interruptor de IVA; é o sítio
- * natural para outras definições futuras da empresa.
+ * a plataforma a gerir os seus clientes: o interruptor de IVA e, para cada administrador
+ * ou gestor, como recebe o relatório diário de vendas.
  */
 export function ConfiguracoesEmpresaPage() {
   const { t } = useTranslation('configuracoesEmpresa');
@@ -77,6 +78,8 @@ export function ConfiguracoesEmpresaPage() {
           </button>
         </label>
       </div>
+
+      <RelatorioDiarioPreferencias />
     </div>
   );
 }

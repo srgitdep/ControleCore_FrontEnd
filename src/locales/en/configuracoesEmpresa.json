@@ -5,5 +5,31 @@
     "descricao": "How your company charges taxes to customers.",
     "cobra_iva": "Charge VAT",
     "cobra_iva_ajuda": "Switched off, the Point of Sale and Compra Fácil stop applying each product's VAT rate — they charge only the price."
+  },
+  "relatorio_diario": {
+    "titulo": "Daily sales report",
+    "descricao": "Receive by email, every day, the previous day's sales of the stores you choose: totals, payments, operators, best-selling products, stock to replenish and expenses falling due.",
+    "por_omissao_gestor": "You haven't configured it yet: today you receive the report of the stores you manage, at 07:00. Save to keep your choice.",
+    "por_omissao_sem_lojas": "You haven't configured it yet and you don't manage any store, so you don't receive the report. Turn it on below to choose the stores.",
+    "receber": "Receive the daily report",
+    "para_email": "Sent to {{email}}.",
+    "sem_email": "Your account has no email: the report cannot be sent to you.",
+    "hora": "Delivery time",
+    "hora_ajuda": "Maputo time. The report always covers the previous day, in full.",
+    "lojas": "Stores",
+    "todas": "All stores",
+    "escolher": "Choose stores",
+    "gere": "You manage this store",
+    "loja_inactiva": "Inactive store",
+    "relatorio_desligado": "Report turned off for this store",
+    "sem_lojas_na_empresa": "The company has no stores yet.",
+    "escolha_uma": "Choose at least one store, or all of them.",
+    "vai_receber_one": "You'll receive one email a day, at {{hora}}.",
+    "vai_receber_other": "You'll receive {{count}} emails a day (one per store), at {{hora}}.",
+    "nenhuma_envia": "None of the chosen stores sends the report: they are inactive or have the report turned off in the store details.",
+    "guardar": "Save",
+    "toast_gravado": "Daily report preference saved.",
+    "erro_gravar": "The preference could not be saved.",
+    "erro_carregar": "The daily report preference could not be loaded."
   }
 }

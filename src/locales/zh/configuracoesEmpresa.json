@@ -5,5 +5,30 @@
     "descricao": "贵公司如何向客户收取税款。",
     "cobra_iva": "收取增值税",
     "cobra_iva_ajuda": "关闭后，销售点和 Compra Fácil 将不再应用各商品的增值税率——只收取价格。"
+  },
+  "relatorio_diario": {
+    "titulo": "每日销售报告",
+    "descricao": "每天通过电子邮件接收所选门店前一天的销售情况：汇总、付款方式、收银员、畅销商品、待补货库存和即将到期的费用。",
+    "por_omissao_gestor": "您尚未设置：目前您会在07:00收到您负责门店的报告。保存即可固定您的选择。",
+    "por_omissao_sem_lojas": "您尚未设置，且没有负责任何门店，因此不会收到报告。请在下方开启并选择门店。",
+    "receber": "接收每日报告",
+    "para_email": "发送至 {{email}}。",
+    "sem_email": "您的账户没有电子邮箱，无法向您发送报告。",
+    "hora": "发送时间",
+    "hora_ajuda": "马普托时间。报告始终为前一天的完整数据。",
+    "lojas": "门店",
+    "todas": "全部门店",
+    "escolher": "选择门店",
+    "gere": "您负责此门店",
+    "loja_inactiva": "门店已停用",
+    "relatorio_desligado": "此门店已关闭报告",
+    "sem_lojas_na_empresa": "公司尚无门店。",
+    "escolha_uma": "请至少选择一家门店，或选择全部门店。",
+    "vai_receber_other": "您每天将在 {{hora}} 收到 {{count}} 封邮件（每家门店一封）。",
+    "nenhuma_envia": "所选门店均不发送报告：这些门店已停用，或在门店详情中关闭了报告。",
+    "guardar": "保存",
+    "toast_gravado": "每日报告设置已保存。",
+    "erro_gravar": "无法保存设置。",
+    "erro_carregar": "无法加载每日报告设置。"
   }
 }

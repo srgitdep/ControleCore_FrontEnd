@@ -124,7 +124,7 @@
   },
   "relatorio": {
     "titulo": "Relatório diário de vendas",
-    "ajuda": "Todos os dias às 07:00, o gestor da loja recebe por e-mail as vendas do dia anterior: totais e comparação com a semana anterior, pagamentos, operadores, produtos mais vendidos, stock a repor e despesas a vencer.",
+    "ajuda": "Todos os dias, as vendas do dia anterior por e-mail: totais e comparação com a semana anterior, pagamentos, operadores, produtos mais vendidos, stock a repor e despesas a vencer. Por omissão vai para o gestor da loja às 07:00; cada administrador ou gestor escolhe a hora e as lojas em Configurações da Empresa. Desligado aqui, a loja não envia a ninguém.",
     "ligado": "Ligado",
     "desligado": "Desligado",
     "destinatario": "Enviado para {{nome}} ({{email}}).",
