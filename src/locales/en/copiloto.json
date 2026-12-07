@@ -148,6 +148,10 @@
       "TOGGLE_USER_STATUS": "Action Requested: Change Access",
       "REGISTER_EXPENSE": "Action Requested: Record Expense",
       "PAY_BILL": "Action Requested: Settle Invoice / Expense",
+      "CREATE_PURCHASE_ORDER": "Action Requested: Purchase Order",
+      "RECEIVE_GOODS": "Action Requested: Goods Receipt",
+      "MANAGE_LOT": "Action Requested: Batch Block",
+      "CONFIGURE_PRODUCT_EXPIRY": "Action Requested: Expiry Control",
       "outra": "Action Requested"
     },
     "produto": "Product:",
@@ -201,6 +205,9 @@
     "escrever": "Type instead of speaking",
     "ligar_de_novo": "Reconnect",
     "sair": "Leave voice mode",
+    "confirmar_no_ecra": "Tap Confirm to carry it out. Nothing is done by voice alone.",
+    "accao_feita": "Done.",
+    "accao_cancelada": "Cancelled. Nothing was changed.",
     "erro": {
       "sem_reconhecimento": "Your browser does not support local speech recognition.",
       "sem_microfone": "Could not access the microphone. Check the permissions.",

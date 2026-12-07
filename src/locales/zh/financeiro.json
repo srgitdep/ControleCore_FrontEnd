@@ -37,14 +37,18 @@
   },
   "fluxo": {
     "etiqueta": "现金流",
-    "saldo_atual": "当前结余（实际现金）",
+    "saldo_atual": "系统记录结余",
     "receber_30": "未来 30 天应收款",
     "pagar_30": "未来 30 天应付款",
     "projecao": "现金流预测——未来 30 天",
     "legenda": "柱状图：每日流入（蓝色）与流出（红色）。折线：累计预测结余。",
     "serie_receber": "应收",
     "serie_pagar": "应付",
-    "serie_saldo": "预测结余"
+    "serie_saldo": "预测结余",
+    "atraso_pagar": "已逾期应付款 {{valor}}，已从今天起计入预测结余。",
+    "atraso_receber": "已逾期应收款 {{valor}}，收回前不计入预测。",
+    "negativo": "预测结余将于 {{data}} 转为负数。",
+    "minimo": "最低结余：{{data}} 为 {{valor}}。"
   },
   "estado": {
     "PENDING": "待处理",

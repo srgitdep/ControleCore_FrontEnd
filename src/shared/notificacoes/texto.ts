@@ -60,6 +60,8 @@ export function destinoDaNotificacao(n: Notificacao): string | null {
     case 'FUNCIONARIO':
       if (n.tipo === 'pedido.novo') return '/commerce/pedidos';
       if (n.tipo === 'preco.pendente') return '/precificacao?tab=excecoes';
+      // A erosão chega com uma reprecificação por custo à espera de decisão: é aí que se resolve.
+      if (n.tipo === 'preco.erosao') return '/precificacao?tab=reprecificacao';
       return '/entregas';
   }
 }

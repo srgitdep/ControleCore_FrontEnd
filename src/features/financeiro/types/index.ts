@@ -45,6 +45,12 @@ export interface CashFlowPoint {
 export interface CashFlowProjection {
   saldoAtual: number;
   serie: CashFlowPoint[];
+  /** Contas a pagar já vencidas e por pagar; já descontadas no saldo projectado desde hoje. */
+  pagarEmAtraso?: number;
+  /** Valores a receber já vencidos; ficam fora do saldo projectado. */
+  receberEmAtraso?: number;
+  saldoMinimo?: { valor: number; data: string };
+  primeiroDiaNegativo?: string | null;
 }
 
 // ──â”€ Registros Financeiros ────────────────────────────────────────────────────

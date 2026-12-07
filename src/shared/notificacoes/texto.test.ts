@@ -97,7 +97,7 @@ describe('textoDaNotificacao — a frase na língua de quem lê', () => {
   it('cada tipo que o servidor pode emitir tem frase em português E em inglês (paridade com o backend)', () => {
     const tipos: Array<[Notificacao['destinatarioTipo'], string]> = [
       ...['pedido.recebido', 'pedido.confirmado', 'pedido.em_preparacao', 'pedido.expedido', 'pedido.cancelado', 'pedido.entregue', 'entrega.estafeta_atribuido', 'entrega.recolhida', 'entrega.em_rota', 'entrega.chegou', 'entrega.falhada'].map((t) => ['CLIENTE', t] as [Notificacao['destinatarioTipo'], string]),
-      ...['pedido.novo', 'entrega.atribuida', 'entrega.recolhida', 'entrega.em_rota', 'entrega.chegou', 'entrega.entregue', 'entrega.falhada', 'entrega.devolvida', 'preco.pendente'].map((t) => ['FUNCIONARIO', t] as [Notificacao['destinatarioTipo'], string]),
+      ...['pedido.novo', 'entrega.atribuida', 'entrega.recolhida', 'entrega.em_rota', 'entrega.chegou', 'entrega.entregue', 'entrega.falhada', 'entrega.devolvida', 'preco.pendente', 'preco.erosao'].map((t) => ['FUNCIONARIO', t] as [Notificacao['destinatarioTipo'], string]),
       ...['entrega.nova', 'entrega.retirada'].map((t) => ['ESTAFETA', t] as [Notificacao['destinatarioTipo'], string]),
     ];
     for (const [dest, tipo] of tipos) {
@@ -130,6 +130,14 @@ describe('destinoDaNotificacao — para onde leva', () => {
 
   it('um preço pendente leva à fila de excepções da precificação', () => {
     expect(destinoDaNotificacao(N({ destinatarioTipo: 'FUNCIONARIO', tipo: 'preco.pendente' }))).toBe('/precificacao?tab=excecoes');
+  });
+
+  it('a erosão de margem leva à reprecificação por custo, com o nome do produto na frase', () => {
+    const n = N({ destinatarioTipo: 'FUNCIONARIO', tipo: 'preco.erosao', parametros: { produto: 'Arroz 5kg' } });
+    expect(destinoDaNotificacao(n)).toBe('/precificacao?tab=reprecificacao');
+    expect(textoDaNotificacao(n, criarT(pt))).toBe(
+      'A margem de Arroz 5kg caiu abaixo do piso da política, depois de um custo novo. Veja a reprecificação proposta.',
+    );
   });
 });
 

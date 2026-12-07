@@ -37,14 +37,18 @@
   },
   "fluxo": {
     "etiqueta": "Fluxo de caixa",
-    "saldo_atual": "Saldo Actual (Caixa Real)",
+    "saldo_atual": "Saldo registado",
     "receber_30": "Recebíveis nos Próx. 30d",
     "pagar_30": "Pagáveis nos Próx. 30d",
     "projecao": "Projeção de Fluxo de Caixa — Próximos 30 dias",
     "legenda": "Barras: entradas (azul) e saídas (vermelho) diárias. Linha: saldo projectado acumulado.",
     "serie_receber": "A Receber",
     "serie_pagar": "A Pagar",
-    "serie_saldo": "Saldo Projectado"
+    "serie_saldo": "Saldo Projectado",
+    "atraso_pagar": "Há {{valor}} em contas a pagar já vencidas. Já estão descontadas no saldo projectado a partir de hoje.",
+    "atraso_receber": "Há {{valor}} por receber já vencidos. Não entram na projecção até serem cobrados.",
+    "negativo": "O saldo projectado fica negativo a {{data}}.",
+    "minimo": "Saldo mais baixo: {{valor}} a {{data}}."
   },
   "estado": {
     "PENDING": "Pendente",

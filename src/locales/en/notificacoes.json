@@ -62,7 +62,8 @@
       "sem_estafeta": "{{numeroPedido}}: still no courier after {{minutos}} minutes. The search continues."
     },
     "preco": {
-      "pendente": "Price pending approval: {{produto}} at {{preco}} MT."
+      "pendente": "Price pending approval: {{produto}} at {{preco}} MT.",
+      "erosao": "The margin on {{produto}} fell below the policy floor after a new cost. See the proposed repricing."
     }
   },
   "ESTAFETA": {

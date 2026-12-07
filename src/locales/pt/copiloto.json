@@ -148,6 +148,10 @@
       "TOGGLE_USER_STATUS": "Acção Solicitada: Alterar Acesso",
       "REGISTER_EXPENSE": "Acção Solicitada: Registar Despesa",
       "PAY_BILL": "Acção Solicitada: Liquidar Factura / Despesa",
+      "CREATE_PURCHASE_ORDER": "Acção Solicitada: Pedido de Compra",
+      "RECEIVE_GOODS": "Acção Solicitada: Entrada de Mercadoria",
+      "MANAGE_LOT": "Acção Solicitada: Bloqueio de Lote",
+      "CONFIGURE_PRODUCT_EXPIRY": "Acção Solicitada: Controlo de Validade",
       "outra": "Acção Solicitada"
     },
     "produto": "Produto:",
@@ -201,6 +205,9 @@
     "escrever": "Escrever em vez de falar",
     "ligar_de_novo": "Ligar de novo",
     "sair": "Sair do modo de voz",
+    "confirmar_no_ecra": "Toque em Confirmar para executar. Por voz, nada é feito.",
+    "accao_feita": "Feito.",
+    "accao_cancelada": "Cancelado. Nada foi alterado.",
     "erro": {
       "sem_reconhecimento": "O seu navegador não suporta reconhecimento de voz local.",
       "sem_microfone": "Não foi possível aceder ao microfone. Verifique as permissões.",
