@@ -148,6 +148,10 @@
       "TOGGLE_USER_STATUS": "已请求操作：更改访问权限",
       "REGISTER_EXPENSE": "已请求操作：登记费用",
       "PAY_BILL": "已请求操作：结清账单 / 费用",
+      "CREATE_PURCHASE_ORDER": "已请求操作：采购订单",
+      "RECEIVE_GOODS": "已请求操作：收货入库",
+      "MANAGE_LOT": "已请求操作：冻结批次",
+      "CONFIGURE_PRODUCT_EXPIRY": "已请求操作：保质期管控",
       "outra": "已请求操作"
     },
     "produto": "商品：",
@@ -201,6 +205,9 @@
     "escrever": "改为打字",
     "ligar_de_novo": "重新连接",
     "sair": "退出语音模式",
+    "confirmar_no_ecra": "点按“确认”以执行。仅凭语音不会执行任何操作。",
+    "accao_feita": "已完成。",
+    "accao_cancelada": "已取消，未做任何更改。",
     "erro": {
       "sem_reconhecimento": "您的浏览器不支持本地语音识别。",
       "sem_microfone": "无法访问麦克风。请检查权限。",

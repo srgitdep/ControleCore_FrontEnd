@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useGeminiVoice, type VoiceState } from '../../hooks/useGeminiVoice';
 import { OrbeFluida } from './OrbeFluida';
 import { MayraPensando } from '../chat/MayraPensando';
+import { HitlActionCard } from '../chat/HitlActionCard';
 
 /**
  * O modo de voz da Mayra.
@@ -65,6 +66,12 @@ export function MayraVoiceWidget({ isOpen, onClose }: MayraVoiceWidgetProps) {
     startVoiceSession,
     endVoiceSession,
     sendTextMessage,
+    confirmacao,
+    aConfirmar,
+    desfechoConfirmacao,
+    erroConfirmacao,
+    confirmarAccao,
+    cancelarAccao,
   } = useGeminiVoice();
 
   const [modoTexto, setModoTexto] = useState(false);
@@ -153,6 +160,32 @@ export function MayraVoiceWidget({ isOpen, onClose }: MayraVoiceWidgetProps) {
                 </>
               )}
             </div>
+
+            {/* Uma acção de escrita à espera de decisão. Por voz só se pergunta: executa-se
+                aqui, no botão — um «sim» mal ouvido não paga uma factura. */}
+            {confirmacao && (
+              <div className="w-full max-w-sm text-left">
+                <HitlActionCard
+                  hitlAction={confirmacao}
+                  onConfirmar={() => void confirmarAccao()}
+                  onCancelar={cancelarAccao}
+                  ocupado={aConfirmar}
+                />
+                <p className="mt-2 text-center text-xs text-slate-500">{t('voz.confirmar_no_ecra')}</p>
+                {erroConfirmacao && (
+                  <p className="mt-1 text-center text-xs text-red-600">{erroConfirmacao}</p>
+                )}
+              </div>
+            )}
+            {!confirmacao && desfechoConfirmacao && (
+              <p
+                className={`text-sm font-medium ${
+                  desfechoConfirmacao === 'feita' ? 'text-emerald-600' : 'text-slate-500'
+                }`}
+              >
+                {desfechoConfirmacao === 'feita' ? t('voz.accao_feita') : t('voz.accao_cancelada')}
+              </p>
+            )}
           </div>
 
           {/* Escrever, em vez de falar. Aparece só quando pedido: um campo de texto

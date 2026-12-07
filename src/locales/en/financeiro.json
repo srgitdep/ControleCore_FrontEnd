@@ -37,14 +37,18 @@
   },
   "fluxo": {
     "etiqueta": "Cash flow",
-    "saldo_atual": "Current Balance (Actual Cash)",
+    "saldo_atual": "Recorded balance",
     "receber_30": "Receivables, Next 30d",
     "pagar_30": "Payables, Next 30d",
     "projecao": "Cash Flow Projection — Next 30 days",
     "legenda": "Bars: daily inflows (blue) and outflows (red). Line: cumulative projected balance.",
     "serie_receber": "Receivable",
     "serie_pagar": "Payable",
-    "serie_saldo": "Projected Balance"
+    "serie_saldo": "Projected Balance",
+    "atraso_pagar": "{{valor}} in overdue payables. They are already deducted from the projected balance from today.",
+    "atraso_receber": "{{valor}} in overdue receivables. They are left out of the projection until collected.",
+    "negativo": "The projected balance turns negative on {{data}}.",
+    "minimo": "Lowest balance: {{valor}} on {{data}}."
   },
   "estado": {
     "PENDING": "Pending",

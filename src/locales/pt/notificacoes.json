@@ -62,7 +62,8 @@
       "sem_estafeta": "{{numeroPedido}}: ainda sem estafeta ao fim de {{minutos}} minutos. A procura continua."
     },
     "preco": {
-      "pendente": "Preço pendente de aprovação: {{produto}} a {{preco}} MT."
+      "pendente": "Preço pendente de aprovação: {{produto}} a {{preco}} MT.",
+      "erosao": "A margem de {{produto}} caiu abaixo do piso da política, depois de um custo novo. Veja a reprecificação proposta."
     }
   },
   "ESTAFETA": {

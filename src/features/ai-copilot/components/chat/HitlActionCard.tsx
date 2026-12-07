@@ -5,12 +5,29 @@ interface HitlActionCardProps {
   hitlAction: {
     action: string;
     payload: any;
+    /** O texto do pedido. Mostra-se quando a acção não tem detalhes próprios no cartão. */
+    message?: string;
   };
+  /**
+   * Quem executa. Sem estas props o cartão usa o chat escrito (`useCopilotStore`); o modo
+   * de voz passa as suas, porque a decisão tem de voltar à conversa de voz e não ao chat.
+   */
+  onConfirmar?: () => void;
+  onCancelar?: () => void;
+  ocupado?: boolean;
 }
 
-export function HitlActionCard({ hitlAction }: HitlActionCardProps) {
+/** A mensagem do pedido sem Markdown: o cartão não a interpreta. */
+function semMarcacao(texto: string): string {
+  return texto.replace(/\*\*/g, '').replace(/(^|[\s(])_([^_\n]+)_/g, '$1$2').trim();
+}
+
+export function HitlActionCard({ hitlAction, onConfirmar, onCancelar, ocupado }: HitlActionCardProps) {
   const { t } = useTranslation('copiloto');
   const { executeAction, sendMessage, isLoading } = useCopilotStore();
+  const aTrabalhar = ocupado ?? isLoading;
+  const confirmar = onConfirmar ?? (() => executeAction(hitlAction.action, hitlAction.payload));
+  const cancelar = onCancelar ?? (() => sendMessage(t('hitl.cancelei')));
 
   const getActionTitle = (action: string) => {
     switch (action) {
@@ -21,6 +38,10 @@ export function HitlActionCard({ hitlAction }: HitlActionCardProps) {
       case 'TOGGLE_USER_STATUS': return t('hitl.titulo.TOGGLE_USER_STATUS');
       case 'REGISTER_EXPENSE': return t('hitl.titulo.REGISTER_EXPENSE');
       case 'PAY_BILL': return t('hitl.titulo.PAY_BILL');
+      case 'CREATE_PURCHASE_ORDER': return t('hitl.titulo.CREATE_PURCHASE_ORDER');
+      case 'RECEIVE_GOODS': return t('hitl.titulo.RECEIVE_GOODS');
+      case 'MANAGE_LOT': return t('hitl.titulo.MANAGE_LOT');
+      case 'CONFIGURE_PRODUCT_EXPIRY': return t('hitl.titulo.CONFIGURE_PRODUCT_EXPIRY');
       default: return t('hitl.titulo.outra');
     }
   };
@@ -115,7 +136,11 @@ export function HitlActionCard({ hitlAction }: HitlActionCardProps) {
       );
     }
 
-    return null;
+    // Sem detalhes próprios (pedido de compra, recepção, lote, validade): a mensagem do
+    // pedido já diz o que vai acontecer.
+    return hitlAction.message ? (
+      <p className="whitespace-pre-line">{semMarcacao(hitlAction.message)}</p>
+    ) : null;
   };
 
   return (
@@ -128,15 +153,15 @@ export function HitlActionCard({ hitlAction }: HitlActionCardProps) {
       </div>
       <div className="flex gap-2">
         <button
-          onClick={() => executeAction(hitlAction.action, hitlAction.payload)}
-          disabled={isLoading}
+          onClick={confirmar}
+          disabled={aTrabalhar}
           className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium py-1.5 px-3 rounded shadow-sm transition-colors disabled:opacity-50"
         >
           {t('hitl.confirmar')}
         </button>
         <button
-          onClick={() => sendMessage(t('hitl.cancelei'))}
-          disabled={isLoading}
+          onClick={cancelar}
+          disabled={aTrabalhar}
           className="flex-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium py-1.5 px-3 rounded shadow-sm transition-colors disabled:opacity-50"
         >
           {t('hitl.cancelar')}

@@ -18,7 +18,7 @@ import {
   idiomaDeVozDaInterface,
   type IdiomaDeVoz,
 } from '../utils/idioma';
-import type { PassoProgresso } from '../api/copilot.api';
+import { executeHitlActionApi, type HitlActionPayload, type PassoProgresso } from '../api/copilot.api';
 
 export type VoiceState =
   | 'DISCONNECTED'
@@ -39,6 +39,18 @@ export interface UseGeminiVoiceReturn {
   startVoiceSession: () => void;
   endVoiceSession: () => void;
   sendTextMessage: (text: string) => void;
+  /**
+   * Uma acção de escrita à espera de confirmação. Na voz, um «sim» dito não executa nada:
+   * só o botão do cartão chama `POST /copilot/action/execute` (ver `hitl-voz.ts` no servidor).
+   */
+  confirmacao: HitlActionPayload | null;
+  /** A confirmação está a ser executada. */
+  aConfirmar: boolean;
+  /** O desfecho da última confirmação, para o ecrã o mostrar por instantes. */
+  desfechoConfirmacao: 'feita' | 'cancelada' | null;
+  erroConfirmacao: string | null;
+  confirmarAccao: () => Promise<void>;
+  cancelarAccao: () => void;
 }
 
 export function useGeminiVoice(): UseGeminiVoiceReturn {
@@ -48,6 +60,10 @@ export function useGeminiVoice(): UseGeminiVoiceReturn {
   const [passos, setPassos] = useState<PassoProgresso[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState<boolean>(false);
+  const [confirmacao, setConfirmacao] = useState<HitlActionPayload | null>(null);
+  const [aConfirmar, setAConfirmar] = useState(false);
+  const [desfechoConfirmacao, setDesfechoConfirmacao] = useState<'feita' | 'cancelada' | null>(null);
+  const [erroConfirmacao, setErroConfirmacao] = useState<string | null>(null);
 
   const socketRef = useRef<Socket | null>(null);
   // O temporizador que desiste de ligar. Numa ref porque `endVoiceSession` tem de o
@@ -322,6 +338,11 @@ export function useGeminiVoice(): UseGeminiVoiceReturn {
     setInterimTranscript('');
     setIsFallback(false);
     fallbackModeRef.current = false;
+    // Um cartão aberto não sobrevive à sessão: o servidor já não o espera.
+    setConfirmacao(null);
+    setAConfirmar(false);
+    setDesfechoConfirmacao(null);
+    setErroConfirmacao(null);
   }, []);
 
   /**
@@ -716,6 +737,12 @@ export function useGeminiVoice(): UseGeminiVoiceReturn {
       setState('LISTENING');
     });
 
+    socket.on('hitl_action', (pedido: HitlActionPayload) => {
+      setConfirmacao(pedido);
+      setDesfechoConfirmacao(null);
+      setErroConfirmacao(null);
+    });
+
     socket.on('fallback_active', () => {
       setIsFallback(true);
       fallbackModeRef.current = true;
@@ -772,6 +799,47 @@ export function useGeminiVoice(): UseGeminiVoiceReturn {
     socketRef.current.emit('text_input', { text: text.trim() });
   }, []);
 
+  /**
+   * Executa a acção pelo mesmo endpoint do chat escrito e conta o desfecho ao servidor de
+   * voz, para a Mayra dizer «feito» só quando foi mesmo feito. Ao servidor vão apenas
+   * booleanos; a frase que o modelo recebe é fixa do lado de lá.
+   */
+  const confirmarAccao = useCallback(async () => {
+    if (!confirmacao || aConfirmar) return;
+    setAConfirmar(true);
+    setErroConfirmacao(null);
+    try {
+      await executeHitlActionApi(confirmacao.action, confirmacao.payload);
+      socketRef.current?.emit('hitl_resultado', { executada: true });
+      setConfirmacao(null);
+      setDesfechoConfirmacao('feita');
+    } catch (error: any) {
+      // O cartão fica aberto e o servidor não é avisado: a pessoa pode tentar de novo, e o
+      // pedido só fecha com uma confirmação que resulte ou com «Cancelar». Avisar aqui
+      // fechava-o do lado do servidor, e um segundo toque bem-sucedido já não seria ouvido.
+      setErroConfirmacao(
+        error?.response?.data?.message || i18n.t('erro.executar_accao', { ns: 'copiloto' }),
+      );
+    } finally {
+      setAConfirmar(false);
+    }
+  }, [confirmacao, aConfirmar]);
+
+  // O «Feito» / «Cancelado» fica uns segundos no ecrã e sai.
+  useEffect(() => {
+    if (!desfechoConfirmacao) return;
+    const espera = setTimeout(() => setDesfechoConfirmacao(null), 4000);
+    return () => clearTimeout(espera);
+  }, [desfechoConfirmacao]);
+
+  const cancelarAccao = useCallback(() => {
+    if (!confirmacao) return;
+    socketRef.current?.emit('hitl_resultado', { executada: false, cancelada: true });
+    setConfirmacao(null);
+    setErroConfirmacao(null);
+    setDesfechoConfirmacao('cancelada');
+  }, [confirmacao]);
+
   return {
     state,
     transcript,
@@ -782,5 +850,11 @@ export function useGeminiVoice(): UseGeminiVoiceReturn {
     startVoiceSession,
     endVoiceSession,
     sendTextMessage,
+    confirmacao,
+    aConfirmar,
+    desfechoConfirmacao,
+    erroConfirmacao,
+    confirmarAccao,
+    cancelarAccao,
   };
 }

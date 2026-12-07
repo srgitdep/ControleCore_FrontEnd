@@ -461,6 +461,37 @@ export function FinanceiroDashboardPage() {
                 />
               </CardCarousel>
 
+              {/* O que já venceu não aparece nas barras: sem este aviso, a queda do saldo
+                  logo no primeiro dia ficava sem explicação. */}
+              {((cf.pagarEmAtraso ?? 0) > 0 ||
+                (cf.receberEmAtraso ?? 0) > 0 ||
+                cf.primeiroDiaNegativo) && (
+                <div className="flex gap-3 rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm text-amber-900 dark:text-amber-200">
+                  <AlertTriangle className="h-5 w-5 shrink-0" />
+                  <ul className="space-y-1">
+                    {cf.primeiroDiaNegativo && (
+                      <li className="font-semibold">
+                        {t('fluxo.negativo', { data: fmtDate(cf.primeiroDiaNegativo) })}
+                      </li>
+                    )}
+                    {(cf.pagarEmAtraso ?? 0) > 0 && (
+                      <li>{t('fluxo.atraso_pagar', { valor: moeda(cf.pagarEmAtraso ?? 0) })}</li>
+                    )}
+                    {(cf.receberEmAtraso ?? 0) > 0 && (
+                      <li>{t('fluxo.atraso_receber', { valor: moeda(cf.receberEmAtraso ?? 0) })}</li>
+                    )}
+                    {cf.saldoMinimo && cf.primeiroDiaNegativo && (
+                      <li>
+                        {t('fluxo.minimo', {
+                          valor: moeda(cf.saldoMinimo.valor),
+                          data: fmtDate(cf.saldoMinimo.data),
+                        })}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
+
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 backdrop-blur-sm">
                 <h2 className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-300">
                   {t('fluxo.projecao')}
