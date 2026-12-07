@@ -43,6 +43,8 @@ export default defineConfig(({ mode }) => {
         manifest: false,
         workbox: {
           globPatterns: [],
+          // Os avisos push (plano §4.8, D7): o mesmo ficheiro que a loja e a gestão registam.
+          importScripts: ['/push-handlers.js'],
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,

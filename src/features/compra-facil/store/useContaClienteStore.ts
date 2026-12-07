@@ -1,6 +1,7 @@
 import { aplicarIdiomaGuardado, adoptarIdiomaSeNuncaEscolhido } from '@/i18n';
 import { create } from 'zustand';
-import { conta, registarQuedaDeSessao } from '../api/conta.api';
+import { largarPush } from '@/shared/notificacoes/push';
+import { conta, pushDoCliente, registarQuedaDeSessao } from '../api/conta.api';
 import type { ContaCliente } from '../api/conta.api';
 
 /**
@@ -82,6 +83,7 @@ export const useContaClienteStore = create<EstadoConta>((set, get) => ({
 
   sair: async () => {
     try {
+      await largarPush(pushDoCliente);
       await conta.sair();
     } catch {
       // Ignora falhas de rede: o estado local é limpo de qualquer forma.

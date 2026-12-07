@@ -3,6 +3,8 @@ import { create } from 'zustand';
 import type { AuthUser, LoginPayload, Role } from '../types';
 import { logoutApi, loginApi, definirIdiomaApi } from '../api/auth.api';
 import { queryClient } from '@/main';
+import { largarPush } from '@/shared/notificacoes/push';
+import { pushDaGestao } from '@/shared/notificacoes/pushDaGestao';
 import { EVENTO_MUDAR_SENHA } from '@/shared/config/axios';
 import { useCopilotStore } from '../../ai-copilot/store/copilotStore';
 import { papelEfectivo } from '../utils/papelEfectivo';
@@ -88,6 +90,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     try {
+      await largarPush(pushDaGestao);
       await logoutApi();
     } catch {
       // Ignora falhas de rede — o utilizador é redirecionado para login de qualquer forma

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { api, enviarLinguaActiva } from '@/shared/config';
+import type { PushDoAparelho } from '@/shared/notificacoes/push';
 
 /**
  * A conta de cliente do Compra Fácil: instância própria, com cookie próprio.
@@ -58,6 +59,16 @@ export interface ContaCliente {
 }
 
 const BASE = '/commerce/conta';
+
+/** Os avisos push neste aparelho (plano §4.8). */
+export const pushDoCliente: PushDoAparelho = {
+  worker: '/push-handlers.js',
+  ambito: '/loja/',
+  instalavel: false,
+  chave: async () => (await contaApi.get<{ chave: string | null }>(`${BASE}/notificacoes/push/chave`)).data.chave,
+  subscrever: (dados) => contaApi.post(`${BASE}/notificacoes/push/subscrever`, dados),
+  anular: (endpoint) => contaApi.delete(`${BASE}/notificacoes/push/subscrever`, { data: { endpoint } }),
+};
 
 export const conta = {
   registar: async (payload: {

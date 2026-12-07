@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { aplicarIdiomaGuardado } from '@/i18n';
-import { estafetaApi, registarQuedaDeSessaoDoEstafeta } from '../api/estafeta.api';
+import { largarPush } from '@/shared/notificacoes/push';
+import { estafetaApi, pushDoEstafeta, registarQuedaDeSessaoDoEstafeta } from '../api/estafeta.api';
 import type { UtilizadorEstafeta } from '../types/estafeta';
 
 /**
@@ -103,6 +104,8 @@ export const useEstafetaStore = create<EstadoEstafeta>((set) => ({
 
   sair: async () => {
     try {
+      // Antes de a sessão acabar: o telemóvel deixa de mostrar moradas de clientes a quem saiu.
+      await largarPush(pushDoEstafeta);
       await estafetaApi.sair();
     } catch {
       // Ignora falhas de rede: o estado local é limpo de qualquer forma.

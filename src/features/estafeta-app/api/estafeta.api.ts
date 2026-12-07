@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { api, enviarLinguaActiva } from '@/shared/config';
+import type { PushDoAparelho } from '@/shared/notificacoes/push';
 import type { PaginaDeNotificacoes } from '@/shared/notificacoes/tipos';
 import type {
   DadosDeEntrega,
@@ -55,6 +56,16 @@ estafetaApiInstancia.interceptors.response.use(
 );
 
 const BASE = '/estafeta';
+
+/** Os avisos push neste aparelho (plano §4.8). */
+export const pushDoEstafeta: PushDoAparelho = {
+  worker: '/sw.js',
+  ambito: '/estafeta/',
+  instalavel: true,
+  chave: async () => (await estafetaApiInstancia.get<{ chave: string | null }>(`${BASE}/notificacoes/push/chave`)).data.chave,
+  subscrever: (dados) => estafetaApiInstancia.post(`${BASE}/notificacoes/push/subscrever`, dados),
+  anular: (endpoint) => estafetaApiInstancia.delete(`${BASE}/notificacoes/push/subscrever`, { data: { endpoint } }),
+};
 
 export const estafetaApi = {
   eu: async () => (await estafetaApiInstancia.get<PerfilEstafeta>(`${BASE}/eu`)).data,

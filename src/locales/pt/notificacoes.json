@@ -1,4 +1,15 @@
 {
+  "push": {
+    "titulo": "Avisos com a aplicação fechada",
+    "por_pedir": "Receba os avisos importantes neste aparelho, mesmo com o ecrã bloqueado. O navegador vai pedir a sua autorização.",
+    "activo": "Activos neste aparelho. Ao sair da conta, desligam-se.",
+    "recusado": "Os avisos estão bloqueados. Autorize as notificações deste site nas definições do navegador e volte a abrir esta página.",
+    "instalar": "No iPhone: abra no Safari, toque em «Partilhar» e em «Adicionar ao ecrã inicial». Depois abra a aplicação pelo ícone novo e active os avisos.",
+    "activar": "Activar avisos",
+    "desactivar": "Desligar neste aparelho",
+    "agora_nao": "Agora não",
+    "erro": "Não foi possível mudar os avisos. Tente de novo."
+  },
   "ui": {
     "titulo": "Notificações",
     "abrir": "Abrir notificações",
