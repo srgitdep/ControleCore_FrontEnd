@@ -18,7 +18,8 @@
 
 export interface EntradaDeAcesso {
   roles?: string[];
-  requiredPermission?: string;
+  /** Uma ou várias; basta uma. Sem `roles`, é só pela permissão (`permissaoDaPagina.ts`). */
+  requiredPermission?: string | readonly string[];
   permissaoAlternativa?: string;
 }
 
@@ -33,7 +34,13 @@ export function decidirAcesso(
   const pelaPermissao = permissaoAlternativa ? temPermissao(permissaoAlternativa) : false;
 
   if (!peloCargo && !pelaPermissao) return 'sem_cargo';
-  if (requiredPermission && !pelaPermissao && !temPermissao(requiredPermission)) {
+  const exigidas: readonly string[] =
+    requiredPermission === undefined
+      ? []
+      : typeof requiredPermission === 'string'
+        ? [requiredPermission]
+        : requiredPermission;
+  if (exigidas.length > 0 && !pelaPermissao && !exigidas.some(temPermissao)) {
     return 'sem_permissao';
   }
   return 'permitido';
