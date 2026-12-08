@@ -1,0 +1,43 @@
+name: Auditoria das dependências
+
+# OWASP Top 10 para LLM — Supply Chain: `npm audit` às dependências de produção.
+#
+# O frontend não tem outro CI: o build e o deploy são da Vercel. Este workflow só audita —
+# não bloqueia o deploy da Vercel; falha a partir de «high», para ficar visível no Actions
+# e no pull request.
+#
+# Corre também à segunda-feira: aparecem vulnerabilidades novas em pacotes que não mudaram.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/auditoria-dependencias.yml'
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auditar:
+    name: npm audit (produção)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      # Só o que vai para o browser: as dependências de desenvolvimento (Vite, Vitest,
+      # oxlint…) não chegam ao utilizador. O relatório completo fica no log; o passo falha
+      # em «high» ou «critical».
+      - name: Auditoria
+        run: npm audit --omit=dev --audit-level=high
