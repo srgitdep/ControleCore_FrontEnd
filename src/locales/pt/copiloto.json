@@ -23,7 +23,8 @@
   "erro": {
     "carregar_sessao": "Erro ao carregar sessão.",
     "comunicacao": "Ocorreu um erro de comunicação com a IA.",
-    "executar_accao": "Erro ao executar a acção solicitada."
+    "executar_accao": "Erro ao executar a acção solicitada.",
+    "confirmacao_expirada": "Esta confirmação já não é válida. Peça de novo à Mayra."
   },
   "sucesso": "✅ Sucesso: {{resposta}}",
   "boas_vindas_ecra": {

@@ -26,7 +26,8 @@ interface CopilotState {
   setOpen: (isOpen: boolean) => void;
   toggleExpanded: () => void;
   sendMessage: (content: string) => Promise<void>;
-  executeAction: (action: string, payload: any) => Promise<void>;
+  /** Confirma a acção guardada no servidor com este id (ver `HitlActionPayload.acaoId`). */
+  executeAction: (acaoId: string | undefined) => Promise<void>;
   clearMessages: () => void;
   startNewSession: () => void;
   loadSessions: () => Promise<void>;
@@ -192,20 +193,26 @@ export const useCopilotStore = create<CopilotState>((set, get) => ({
     }
   },
 
-  executeAction: async (action: string, payload: any) => {
+  executeAction: async (acaoId: string | undefined) => {
+    // Um cartão de uma conversa antiga, de antes de as acções ficarem guardadas no
+    // servidor: não há nada que o servidor aceite executar.
+    if (!acaoId) {
+      set({ error: i18n.t('erro.confirmacao_expirada', { ns: 'copiloto' }) });
+      return;
+    }
     set({ isLoading: true, error: null });
     try {
-      const response = await executeHitlActionApi(action, payload);
-      
+      const response = await executeHitlActionApi(acaoId);
+
       const successMessage: ChatMessage = {
         role: 'model',
         content: i18n.t('sucesso', { ns: 'copiloto', resposta: response.reply }),
       };
 
       set((state) => ({
-        messages: state.messages.map(m => 
+        messages: state.messages.map(m =>
           // Limpar a ação do cartão anterior para não aparecerem os botões novamente
-          m.hitlAction?.action === action ? { ...m, hitlAction: undefined } : m
+          m.hitlAction?.acaoId === acaoId ? { ...m, hitlAction: undefined } : m
         ).concat(successMessage),
         isLoading: false,
       }));

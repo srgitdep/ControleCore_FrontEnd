@@ -101,3 +101,57 @@ describe('copilotStore.sendMessage', () => {
     expect(api.sendChatMessageApi).not.toHaveBeenCalled();
   });
 });
+
+describe('copilotStore.executeAction', () => {
+  const cartao = {
+    type: 'HITL_ACTION' as const,
+    action: 'PAY_BILL',
+    payload: { registroId: 'r1' },
+    message: 'Confirma o pagamento?',
+    acaoId: '0f8c2f7e-6a4b-4d8e-9c1a-2b3c4d5e6f70',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useCopilotStore.setState({
+      messages: [{ role: 'model', content: cartao.message, hitlAction: cartao }],
+      isLoading: false,
+      error: null,
+    });
+  });
+
+  it('confirma enviando só o acaoId, e o cartão deixa de ter botões', async () => {
+    api.executeHitlActionApi.mockResolvedValue({ reply: 'A conta foi marcada como paga.' });
+
+    await useCopilotStore.getState().executeAction(cartao.acaoId);
+
+    // Nem `action` nem `payload`: o servidor executa o que ele próprio guardou.
+    expect(api.executeHitlActionApi).toHaveBeenCalledWith(cartao.acaoId);
+    const { messages, isLoading } = useCopilotStore.getState();
+    expect(messages[0].hitlAction).toBeUndefined();
+    expect(messages).toHaveLength(2);
+    expect(isLoading).toBe(false);
+  });
+
+  it('um cartão antigo, sem acaoId, não chama o servidor', async () => {
+    await useCopilotStore.getState().executeAction(undefined);
+
+    expect(api.executeHitlActionApi).not.toHaveBeenCalled();
+    // Sem o i18n inicializado nos testes a mensagem vem vazia; o que importa é ter sido posta.
+    expect(useCopilotStore.getState().error).not.toBeNull();
+    expect(useCopilotStore.getState().messages[0].hitlAction).toBeDefined();
+  });
+
+  it('uma confirmação recusada pelo servidor deixa o erro e o cartão', async () => {
+    api.executeHitlActionApi.mockRejectedValue({
+      response: { status: 410, data: { message: 'Esta confirmação já foi usada ou expirou.' } },
+    });
+
+    await useCopilotStore.getState().executeAction(cartao.acaoId);
+
+    const { error, messages, isLoading } = useCopilotStore.getState();
+    expect(error).toBe('Esta confirmação já foi usada ou expirou.');
+    expect(messages[0].hitlAction).toBeDefined();
+    expect(isLoading).toBe(false);
+  });
+});

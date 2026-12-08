@@ -23,7 +23,8 @@
   "erro": {
     "carregar_sessao": "加载会话时出错。",
     "comunicacao": "与 AI 通信时出错。",
-    "executar_accao": "执行所请求的操作时出错。"
+    "executar_accao": "执行所请求的操作时出错。",
+    "confirmacao_expirada": "此确认已失效。请重新询问 Mayra。"
   },
   "sucesso": "✅ 成功：{{resposta}}",
   "boas_vindas_ecra": {

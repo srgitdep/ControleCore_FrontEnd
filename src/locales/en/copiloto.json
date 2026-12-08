@@ -23,7 +23,8 @@
   "erro": {
     "carregar_sessao": "Error loading the session.",
     "comunicacao": "A communication error with the AI occurred.",
-    "executar_accao": "Error carrying out the requested action."
+    "executar_accao": "Error carrying out the requested action.",
+    "confirmacao_expirada": "This confirmation is no longer valid. Ask Mayra again."
   },
   "sucesso": "✅ Success: {{resposta}}",
   "boas_vindas_ecra": {
