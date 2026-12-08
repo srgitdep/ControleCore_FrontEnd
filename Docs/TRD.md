@@ -270,6 +270,26 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - `POST /stock/minimos/redefinir` (`GERIR_STOCK`; `{ lojaId, minimo, criterio, simular? }` → `{ posicoes, simulado }`): muda o `minQuantity` das posições de produtos activos da loja. `EM_ALERTA` usa `whereStockBaixo` (a regra do painel); `TODAS`, todas. Salta as que já têm o mínimo pedido; `simular` só conta; loja de outra empresa → 404. Não gera movimento. Frontend: `RedefinirMinimosModal`.
 - **Produto duplicado.** A comparação de nomes usa `nomeCompacto` (`produto/domain/produto-duplicado.ts`): sem maiúsculas, acentos, espaços nem hífenes («PD-11» = «PD11»), mantendo o espaço entre dois números.
 
+### 3.2i Produto — ficha técnica e preço de atacado (Fases 107 e 108, 04/12/2026)
+
+- **Ficha técnica.** `Produto.especificacoes` (JSONB, pares característica/valor), no formulário de produto e no detalhe do produto do Compra Fácil.
+- **Atacado.** `Produto.precoAtacado` e `quantidadeMinimaAtacado` (opcionais). Com a quantidade da linha ≥ mínimo, o preço é `min(base, atacado)`; com promoção, ganha o mais baixo. A regra está duas vezes, igual: `shared/preco-atacado.ts` (backend: PDV e pedido do Compra Fácil) e `shared/utils/precoAtacado.ts` (frontend: carrinhos). Validação `produto.atacado.*` (422).
+
+### 3.2j Financeiro — despesas por loja (Fase 109, 04/12/2026)
+
+- `RegistroFinanceiro` com `lojaId`, `categoriaDespesa` (enum `CategoriaDespesa`), `valorPrevisto`, `despesaRecorrenteId` e `competencia` (`AAAA-MM`); modelo `DespesaRecorrente`. `/finance/despesas-loja` (`VER_DASHBOARD` para ler, `GERIR_FINANCEIRO` para escrever): lançamentos do mês com resumo por categoria, despesas avulsas, recorrentes e `POST gerar`. Cron no dia 1 às 06:00 (Maputo) gera as recorrentes do mês. Frontend: separador «Despesas das lojas» no Financeiro.
+
+### 3.2k Vendas — relatório diário por e-mail (Fases 110, 112 e 116, 04–07/12/2026)
+
+- **Conteúdo** (o dia anterior, por loja): faturação, vendas, ticket médio, margem, descontos e anuladas; comparação com o mesmo dia da semana anterior; formas de pagamento; operadores; hora de maior movimento; top 10 produtos; stock a repor; despesas da loja a vencer. E-mail em pt/en/zh, na língua de quem recebe.
+- **Quem recebe e quando.** Sem preferência gravada, o gestor de cada loja (`Loja.gestorId`, com e-mail) às 07:00. Com preferência (`PreferenciaRelatorioDiario`, uma por pessoa; só ADMIN e MANAGER a gravam, em `GET`/`PUT /vendas/relatorio-diario/preferencias` com `RolesGuard`): recebe ou não, a hora (de meia em meia hora, Maputo) e as lojas (todas ou as escolhidas). O interruptor da loja (`relatorioDiarioActivo`) manda sobre tudo. Regras em `vendas/domain/destinatarios-relatorio-diario.ts`.
+- **Envio.** Cron de 15 em 15 min (Maputo) que envia tudo o que já devia ter saído hoje. `RelatorioDiarioEnvio.chaveAutomatica` única (`<lojaId>:<dia>:<userId>`) impede o envio repetido entre máquinas; a chave antiga (`<lojaId>:<dia>`) fica para o registo `SEM_GESTOR`. Falha de SMTP regista `FALHOU` e não repete. `POST /vendas/relatorio-diario/enviar` envia já ao gestor; `GET …/envios` lista os últimos. `RELATORIO_DIARIO_ACTIVO` (`true`/`false`; sem ela, só em produção).
+
+### 3.2l RH — funcionários sem acesso e cargo (Fases 111 e 113, 04/12/2026)
+
+- `User.acessoSistema` (falso: não entra — o login e o `JwtStrategy` recusam com `auth.sem_acesso_sistema`), e-mail opcional e `telefone`. `POST /hr/funcionarios` cria com ou sem acesso; `POST /hr/funcionarios/:id/acesso` dá-o depois. O ponto por biometria não depende do acesso. `GET /users` mostra só quem tem acesso; o RH mostra todos.
+- `User.cargo` (texto livre, obrigatório ao adicionar), copiado do contrato activo e mantido em sincronia com ele; `PATCH /hr/funcionarios/:id`. A lista do RH mostra o cargo em vez do papel no sistema.
+
 ### 3.2c Stock — reservas (Fase 53, 13/10/2026)
 
 `GET /stock/reservas` (`VER_STOCK`): lista as `ReservaStock` da empresa (reservas dos pedidos do Compra Fácil), mais recentes primeiro, **tecto de 200**, com filtro `?estado=ACTIVA|CONSUMIDA|LIBERTADA|EXPIRADA` (400 `stock.reserva.estado_invalido` se outro). Só leitura. `LIBERTADA` é o nome do ecrã para `CANCELADA` no esquema (`domain/reservas-listagem.ts`). A rota está declarada **antes** de `@Get(':id')`, senão o Nest resolve-a como um id. Criar, libertar, caducar à mão, quarentena e bloqueio ainda não existem no servidor.
@@ -304,7 +324,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   Frankfurt). `pgbouncer=true`, `connect_timeout=15s` de propósito — o compute do
   Neon suspende ao fim de ~5 min sem consultas.
 - **Cache/estruturas efémeras:** Redis via `ioredis`.
-- **Schema:** `prisma/schema.prisma`, **109 modelos**, tabelas em `snake_case` via
+- **Schema:** `prisma/schema.prisma`, **136 modelos** (contados a 2026-12-07), tabelas em `snake_case` via
   `@@map`, campos em `camelCase`. Domínios principais:
   - **Identidade/Plataforma** — `User`, `Empresa`, `Modulo`, `Assinatura`,
     `AssinaturaModulo`, `Pagamento`, `Perfil`, `Permissao`, `AuditLog`.
@@ -323,7 +343,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
     `ClienteEvento`, `Segment`, `Audience`, `Campaign`/`CampaignDelivery`,
     `MovimentoPontos`, `CrmConfiguracao`.
   - **POS/Financeiro** — `Venda`, `VendaItem`, `PagamentoVenda`, `Caixa`,
-    `SessaoCaixa`, `MovimentoCaixa`, `RegistroFinanceiro`.
+    `SessaoCaixa`, `MovimentoCaixa`, `RegistroFinanceiro`, `DespesaRecorrente`,
+    `RelatorioDiarioEnvio`, `PreferenciaRelatorioDiario`.
   - **RH** — `Contrato`, `Turno`, `EscalaTurno`, `RegistoPonto`,
     `ReciboVencimento`, `DepartmentNode`.
   - **Necessidades de Compra (DT01)** — `NecessidadeCompra`,
@@ -494,7 +515,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   `{reply, sessionId}` (o mesmo corpo que `/copilot/chat`, incluindo o cartão HITL).
   `AiCopilotService.chat` recebe `OpcoesChat` (`onProgresso`, `onTexto`,
   `onTextoDescartado`); com `onTexto` usa `generateContentStream`. O servidor envia só
-  **códigos** — fase e área (`domain/progresso.ts`: `areaDaFerramenta`, 60 ferramentas →
+  **códigos** — fase e área (`domain/progresso.ts`: `areaDaFerramenta`, uma área por ferramenta —
+  95 ferramentas registadas a 07/12/2026 →
   `stock`, `vendas`, `financas`, `clientes`, `equipa`, `compras`, `mercado`, `auditoria`,
   `empresa`) — nunca o nome da ferramenta, os argumentos ou os dados; as frases estão em
   `locales/*/copiloto.json` (`progresso.*`). O cliente vai **directo ao Fly**
@@ -525,6 +547,17 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   ferramentas. O gateway emite `progresso` `{fase, area}` (o mesmo vocabulário do chat)
   em vez de `tool_executing`/`tool_executed`; o ecrã de voz mostra-os com
   `MayraPensando` em formato de cartão.
+- **Respostas faladas (Fase 115, 07/12/2026).** Uma ferramenta pode devolver `resumoFalado`
+  (e, nas de escrita, `messageFalada`): a mesma resposta em frases sem dígitos nem símbolos,
+  para a voz dizer os montantes e as quantidades por extenso. Frases em
+  `domain/resumos-falados.ts`; números por extenso em `shared/numeros-falados`
+  (`valorFalado`, `contagemFalada`, `periodoFalado`, …). Só nas ferramentas mais usadas; as
+  outras devolvem os dados como antes. Os períodos pedidos às ferramentas contam em hora de
+  Maputo (`domain/periodo-maputo.ts`).
+- **Confirmação no ecrã em voz (Fase 115).** Uma acção de escrita pedida por voz não se
+  executa com um «sim» dito: o gateway emite `hitl_action` com o cartão, o widget mostra-o
+  e só o botão executa (`POST /copilot/action/execute`); o resultado volta à conversa por
+  `hitl_resultado` (`domain/hitl-voz.ts`).
 - **Persistência de sessão:** `CopilotSession` / `CopilotMessage` no Postgres.
   `CopilotMessage.toolCall` (JSON) guarda a **lista** das ferramentas chamadas numa
   resposta (`name`, `args`, `response`), usada para reconstruir o histórico enviado
@@ -595,7 +628,9 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   29/09/2026; antes a máquina corria em UTC). O código que usa a hora local do
   processo — o ponto monta o início do turno com `setHours` — e os `@Cron` diários
   seguem este fuso: inadimplência 00:00, segmentos do CRM 01:00, documentos B2B
-  03:00, hora de Maputo. Os testes do backend correm no mesmo fuso
+  03:00, hora de Maputo. Desde 04/12/2026 também as despesas recorrentes (dia 1, 06:00) e o
+  relatório diário de vendas (de 15 em 15 min, desde a Fase 116; `RELATORIO_DIARIO_ACTIVO`),
+  estes com `timeZone: 'Africa/Maputo'` no próprio `@Cron`. Os testes do backend correm no mesmo fuso
   (`test/definir-fuso-horario.js`, `globalSetup` do Jest), porque o GitHub Actions
   corre em UTC. As datas `@db.Date` continuam guardadas à meia-noite UTC do dia
   local (`Date.UTC(ano, mês, dia)`). Um fuso por empresa ainda não existe.
@@ -750,4 +785,5 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 | ESLint + Prettier (backend) / oxlint (frontend) | Lint e formatação |
 | Jest + ts-jest (backend) / Vitest (frontend) | Testes unitários e de integração |
 | Playwright-core (frontend, dependência presente) | Testes de browser — confirmar existência de suite activa |
+| Infisical (CLI, `.infisical.json`, ambos; Fase 106) | Segredos do desenvolvimento local partilhados pela equipa: `npm run start:dev:infisical` (backend) e `npm run dev:infisical` (frontend) correm `infisical run --env=dev -- …`. Produção não usa: continua em `fly secrets` e na Vercel |
 | `scripts/libertar-porto.mjs` (ambos) | Liberta a porta fixa do projecto antes de arrancar; só mata processos do próprio projecto |

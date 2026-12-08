@@ -2670,9 +2670,164 @@ esse merge trouxe.
 
   > **Verificação.** `tsc -b` e *build* limpos; 552 testes (17 novos). **Não testado em telemóvel.**
 
+### Fase 106 — Segredos locais pelo Infisical (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `chore/infisical-setup`
+  - chore: adiciona configuração do Infisical para partilha de segredos
+  - chore: liga .infisical.json ao projecto Backend criado na cloud
+  - fix: scripts Infisical libertam a porta antes de arrancar
+- **2026-12-04 · [FE] · Antonio Mambo** — `chore/infisical-setup`
+  - chore: adiciona configuração do Infisical para partilha de segredos
+  - chore: liga .infisical.json ao projecto Frontend criado na cloud
+  - fix: scripts Infisical libertam a porta antes de arrancar
+  - `.infisical.json` (projecto e ambiente `dev`) e os *scripts* `start:dev:infisical` (BE) e `dev:infisical` (FE) (`infisical run --env=dev -- …`), precedido de `scripts/libertar-porto.mjs`. Só desenvolvimento local: produção continua com `fly secrets` e Vercel.
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 107 — Todos os fornecedores em Compras, stock em falta no pedido e ficha técnica do produto (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `feat/fornecedores-ficha-tecnica-pedido-compra`
+  - fix(b2b): lista de fornecedores mostra todos os do portal e deixa de exigir o módulo B2B
+  - feat(produto): ficha técnica — especificações característica/valor
+  - feat(commerce): detalhe do produto na loja online devolve a ficha técnica
+- **2026-12-04 · [FE] · Antonio Mambo** — `feat/fornecedores-ficha-tecnica-pedido-compra`
+  - fix(fornecedores): lista mostra o erro em vez de "ainda não há fornecedores"
+  - feat(compras): produtos em falta e com stock baixo no formulário de pedido de compra
+  - feat(produtos): descrição e ficha técnica no formulário de produto
+  - Migração `20261204100000_ficha_tecnica_produto` (`produtos.especificacoes` JSONB, opcional; não toca em dados).
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 108 — Preço de atacado por quantidade (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `feat/precos-atacado`
+  - docs: desenho dos preços de atacado por quantidade
+  - feat(produto): preço de atacado por quantidade no produto
+  - feat(vendas): PDV aplica o preço de atacado quando a linha chega à quantidade mínima
+  - feat(commerce): atacado no pedido e no catálogo do Compra Fácil
+- **2026-12-04 · [FE] · Antonio Mambo** — `feat/precos-atacado`
+  - feat(pdv): carrinho aplica o preço de atacado a partir da quantidade mínima
+  - feat(produtos): preço de atacado e quantidade mínima no formulário de produto
+  - feat(compra-facil): carrinho e página do produto com preço de atacado
+  - Migração `20261204110000_precos_atacado` (`produtos.precoAtacado`, `produtos.quantidadeMinimaAtacado`, opcionais). Com a quantidade da linha ≥ mínimo, o preço é `min(base, atacado)`; com promoção, ganha o mais baixo. A mesma regra nos dois lados: `shared/preco-atacado.ts` (BE) e `shared/utils/precoAtacado.ts` (FE). Validação `produto.atacado.*` (422). Desenho: `Docs/specs/2026-12-04-precos-atacado-design.md` (BE).
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 109 — Despesas por loja, recorrentes e avulsas (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `feat/despesas-loja`
+  - docs: desenho das despesas por loja
+  - feat(financeiro): modelo das despesas por loja e regras de geração mensal
+  - feat(financeiro): API das despesas por loja e geração mensal das recorrentes
+- **2026-12-04 · [FE] · Antonio Mambo** — `feat/despesas-loja`
+  - feat(financeiro): cliente, hooks e traduções das despesas das lojas
+  - feat(financeiro): separador Despesas das lojas
+  - Migração `20261204120000_despesas_loja`: `RegistroFinanceiro` ganha `lojaId`, `categoriaDespesa`, `valorPrevisto`, `despesaRecorrenteId`, `competencia`; modelo `DespesaRecorrente`; enum `CategoriaDespesa`. Cron `'0 6 1 * *'` (dia 1, 06:00 de Maputo) gera as recorrentes do mês. API `/finance/despesas-loja` (GET, POST, PATCH `:id`; `recorrentes` GET/POST/PATCH; POST `gerar`). Desenho: `Docs/specs/2026-12-04-despesas-loja-design.md` (BE).
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 110 — Relatório diário de vendas por e-mail (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `feat/relatorio-diario-vendas`
+  - docs: desenho do relatório diário de vendas por loja
+  - feat(vendas): schema do relatório diário — interruptor por loja e registo de envios
+  - feat(vendas): regras do relatório diário — somas do dia, comparação, stock e despesas
+  - feat(vendas): e-mail do relatório diário em pt/en/zh
+  - feat(vendas): envio do relatório diário — serviço, cron das 07:00 e API
+- **2026-12-04 · [FE] · Antonio Mambo** — `feat/relatorio-diario-vendas`
+  - feat(lojas): relatório diário de vendas no detalhe da loja
+  - fix(lojas): relatório diário usa o gestor gravado na loja
+  - Migração `20261204130000_relatorio_diario_vendas`: `Loja.relatorioDiarioActivo` e `RelatorioDiarioEnvio` (`chaveAutomatica` única, para duas máquinas não enviarem o mesmo). `POST /vendas/relatorio-diario/enviar`, `GET /vendas/relatorio-diario/envios`. `RELATORIO_DIARIO_ACTIVO` liga ou desliga o envio automático (sem ela, só em produção). Desenho: `Docs/specs/2026-12-04-relatorio-diario-vendas-design.md` (BE); quem recebe e a que horas mudou na Fase 116.
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 111 — Funcionários com e sem acesso ao sistema (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `feat/rh-funcionarios-sem-acesso`
+  - docs: desenho dos funcionários com e sem acesso ao sistema
+  - feat(users): acesso ao sistema por utilizador e e-mail opcional
+  - feat(hr): adicionar funcionário com ou sem acesso e dar acesso depois
+- **2026-12-04 · [FE] · Antonio Mambo** — `feat/rh-funcionarios-sem-acesso`
+  - feat(rh): API, hooks e traduções para adicionar funcionários e dar acesso ao sistema
+  - feat(rh): adicionar funcionário com ou sem acesso ao sistema
+  - Migração `20261204140000_funcionarios_sem_acesso`: `User.acessoSistema`, e-mail opcional, `telefone`. `POST /hr/funcionarios` e `POST /hr/funcionarios/:id/acesso`. O login e o `JwtStrategy` recusam quem não tem acesso (`auth.sem_acesso_sistema`); o ponto por biometria continua. Desenho: `Docs/specs/2026-12-04-rh-funcionarios-sem-acesso-design.md` (BE).
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 112 — Relatório diário só para um gestor com e-mail (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `fix/relatorio-diario-email-opcional`
+  - fix(vendas): relatório diário só envia a um gestor com e-mail
+  - Consequência da Fase 111 (o e-mail deixou de ser obrigatório): um gestor sem e-mail conta como «sem destinatário».
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 113 — Cargo do funcionário (4 Dez 2026)
+
+- **2026-12-04 · [BE] · Antonio Mambo** — `feat/rh-cargo-funcionario`
+  - feat(hr): cargo do funcionário no utilizador, copiado do contrato activo
+  - feat(hr): cargo obrigatório ao adicionar funcionário, edição no RH e sincronizado com o contrato
+- **2026-12-04 · [FE] · Antonio Mambo** — `feat/rh-cargo-funcionario`
+  - feat(rh): cargo ao adicionar funcionário, editável na lista e mostrado em vez do role
+  - Migração `20261204150000_cargo_funcionario` (`users.cargo`, preenchido a partir do contrato activo). `PATCH /hr/funcionarios/:id`.
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 114 — Vitrine: falta o módulo B2B (4 Dez 2026)
+
+- **2026-12-04 · [FE] · Antonio Mambo** — `fix/vitrine-erro-modulo`
+  - fix(fornecedores): vitrine diz que falta o módulo B2B em vez de «fornecedor não encontrado»
+
+  > **Verificação.** Não registada na entrega.
+
+### Fase 115 — Mayra: novas ferramentas, resumos falados e confirmação no ecrã em voz (7 Dez 2026)
+
+- **2026-12-07 · [BE] · Antonio Mambo** — `feat/mayra-novas-tools`
+  - feat(mayra): novas tools, resumos falados e confirmação no ecrã em voz
+  - Ferramentas novas para o que a Mayra não sabia: panorama das lojas, procura não satisfeita, fila de preços, notificações, assinatura, cliente 360, clientes a contactar, duplicados (produtos e clientes), pontos, promoções activas, entregas, fluxo de caixa, contas a receber, despesas por loja, perfil do funcionário, contratos, folha salarial, localização, inventários e previsão de fecho, reservas, transferências, mercadoria a caminho, necessidades de compra, excepções de facturas, alertas de abastecimento, pedidos online e histórico de compras por fornecedor (`get_supplier_purchase_history`). 95 ferramentas registadas.
+  - `resumoFalado` nas ferramentas mais usadas (`domain/resumos-falados.ts`, `shared/numeros-falados`): frases sem dígitos nem símbolos, para a voz dizer os montantes por extenso. `messageFalada` nas confirmações das ferramentas de escrita.
+  - Em voz, o «sim» dito não executa nada: o gateway envia `hitl_action` e o cartão aparece no ecrã; só o botão executa (`POST /copilot/action/execute`) e o resultado volta à conversa (`hitl_resultado`). `domain/hitl-voz.ts`.
+  - Períodos em hora de Maputo nas ferramentas (`domain/periodo-maputo.ts`). Projecção do fluxo de caixa com contas em atraso, saldo mínimo e primeiro dia negativo; previsão de fecho de inventário partilhada com a ferramenta.
+- **2026-12-07 · [FE] · Antonio Mambo** — `feat/mayra-confirmacao-ecra`
+  - feat(mayra): confirmação no ecrã em modo de voz e fluxo de caixa com atrasos
+  - Cartão de confirmação no widget de voz; títulos dos cartões para pedido de compra, recepção, lote e validade; notificação `preco.erosao` com texto e destino (reprecificação).
+
+  > **Verificação.** Backend: 4822 testes. Frontend: 571 testes. **Não testado com o Gemini real nem no browser** (a confirmação em voz e as frases faladas).
+
+### Fase 116 — Relatório diário: cada administrador ou gestor escolhe se recebe, a hora e as lojas (7 Dez 2026)
+
+- **2026-12-07 · [BE] · Antonio Mambo** — `feat/relatorio-diario-preferencias`
+  - feat(relatorio-diario): cada administrador ou gestor escolhe se recebe, a hora e as lojas
+  - Migração `20261207120000_preferencias_relatorio_diario` (só cria a tabela `preferencias_relatorio_diario`: uma linha por pessoa — `receber`, `hora`, `todasAsLojas`, `lojaIds`).
+  - `GET` e `PUT /vendas/relatorio-diario/preferencias` (`RolesGuard`, ADMIN e MANAGER). Hora de meia em meia hora, em Maputo; lojas: todas ou as escolhidas. Erros `venda.relatorio_diario.*` (pt/en/zh).
+  - **Sem preferência gravada, tudo como antes:** o gestor de cada loja recebe às 07:00. Desligada, a pessoa não recebe nem o das lojas que gere. Quem deixar de ser ADMIN ou MANAGER fica só com as lojas que gere. O interruptor da loja manda sobre tudo.
+  - O cron passa a correr de 15 em 15 min (Maputo) e envia tudo o que já devia ter saído nesse dia (uma máquina reiniciada recupera o atrasado). Chave do envio por pessoa × loja × dia; no dia da passagem, a chave antiga com o mesmo e-mail conta como enviado (sem e-mails repetidos). Regras puras em `vendas/domain/destinatarios-relatorio-diario.ts`.
+- **2026-12-07 · [FE] · Antonio Mambo** — `feat/relatorio-diario-preferencias`
+  - feat(configuracoes): preferência do relatório diário de vendas
+  - Secção «Relatório diário de vendas» em Configurações da Empresa (`RelatorioDiarioPreferencias`): recebe sim/não, hora, todas as lojas ou as escolhidas, e um resumo do que vai receber. pt/en/zh.
+
+  > **Verificação.** Backend: 390 suites, 4844 testes; a aplicação arranca e monta os módulos (pára só por não haver base de dados local). Frontend: 575 testes. **Não testado contra a base, com SMTP real nem no browser.** A migração aplica-se no arranque do contentor.
+
+### Fase 117 — Mayra: clientes mascarados no ranking e o último dia do período (8 Dez 2026)
+
+- **2026-12-08 · [BE] · Antonio Mambo** — `fix/mayra-clientes-mascara-datas`
+  - fix(mayra): ranking de clientes mascara o NUIT e o telefone, e o período conta o último dia
+  - `get_top_customers` devolvia o NUIT e o telefone de cada cliente por inteiro, contra a regra 3 da persona de CRM. Passam a ir mascarados (`telefoneMascarado`, que as outras ferramentas de CRM já usavam, e `nuitMascarado`, novo, em `crm/encontrar-cliente.ts`).
+  - `get_top_customers` e `get_customer_purchase_history` faziam `new Date(endDate)`: o período parava à meia-noite UTC do último dia e deixava-o de fora. Passam a usar `filtroDeDatasOpcional` (nova, em `domain/periodo-maputo.ts`): datas opcionais, em hora de Maputo, com o último dia inteiro; datas inválidas ou invertidas devolvem a mensagem de erro ao modelo sem consultar.
+
+  > **Verificação.** `tsc` limpo; specs novos das duas ferramentas e de `filtroDeDatasOpcional`; 392 suites, 4856 testes (numa primeira corrida falhou um teste noutra suite, que não se repetiu em duas corridas seguintes — instável, não identificado). **Não testado contra a base nem com o Gemini real.**
+
 ---
 
 ## 3. Backlog — Por Fazer
+
+### Mayra e relatório diário — encontrados a 2026-12-07 (Fases 115 e 116)
+
+- [x] **`get_top_customers` devolve o NUIT e o telefone sem máscara** — feito em 2026-12-08 (Fase 117). a regra 3 do CRM manda mascarar os dois em listas de vários clientes. Mascarar na ferramenta (não só no prompt).
+- [x] **`get_customer_purchase_history` e `get_top_customers` perdem o último dia do período** — feito em 2026-12-08 (Fase 117). fazem `new Date(endDate)` em UTC (meia-noite do dia, não o fim). Usar `domain/periodo-maputo.ts`, como as ferramentas novas.
+- [ ] **`resumoFalado` nas restantes ~40 ferramentas** — a Fase 115 cobriu as mais usadas; nas outras, a voz lê os números como vêm. Em pausa por decisão do utilizador.
+- [ ] **Testar no browser e com o Gemini real** — confirmação no ecrã em voz (Fase 115) e a secção do relatório diário em Configurações da Empresa (Fase 116).
+- [ ] **Relatório diário em produção** — confirmar o primeiro envio depois da Fase 116: quem tem preferência recebe à hora escolhida; quem não tem, às 07:00 como antes; sem e-mails repetidos no dia da passagem.
 
 ### Logo a seguir — organização dos produtos (de 2026-11-28)
 
@@ -2883,7 +3038,7 @@ no caixa nesse momento — fica como conta a receber do estafeta até ao acerto.
       a localização com o telemóvel bloqueado **não** se resolve com *push* (ver §4.8, secção 1).
   - [x] **P1 — Servidor.** Feita em 2026-12-03 (Fase 104). Chaves VAPID, tabela de subscrições (migração), `web-push`, envio a partir das notificações já existentes, limpeza das subscrições mortas.
   - [x] **P2 — O aparelho.** Feita em 2026-12-03 (Fase 105); falta o teste em telemóvel. *Handler* de *push* no *service worker*, pedido de permissão e activação por aparelho (estafeta, cliente e gestão), «abrir» a partir do aviso.
-  - [ ] **P3 — O iPhone.** Instruções de instalação no ecrã inicial (o iOS só entrega *push* a PWA instalada) e, se aprovado, a loja instalável.
+  - [ ] **P3 — O iPhone.** *(As instruções de instalação estão feitas desde a Fase 105, onde a aplicação se instala — hoje só a do estafeta; falta a decisão sobre a loja instalável, pergunta 2 da §4.8.)* Instruções de instalação no ecrã inicial (o iOS só entrega *push* a PWA instalada) e, se aprovado, a loja instalável.
   - [ ] **P4 — Fecho.** Testes, documentação, teste real com o telemóvel **bloqueado** (Android e iPhone).
 - [ ] **Estafetas da plataforma: onboarding com documentos e atribuição por proximidade.** Pedido do utilizador em 2026-10-12: o estafeta deixa de ser de uma loja ou empresa e passa a ser **da plataforma**. Regista-se sozinho e entrega, obrigatoriamente, **BI, carta de condução, veículo e documentos do veículo (frente e verso) e fotografia do rosto**, mais os contactos; os dados são **lidos das fotografias por IA** e gravados na base de dados, e as fotografias vão para o armazenamento de imagens, ligadas ao estafeta. Quando uma compra pede entrega, o servidor oferece-a ao estafeta **online mais perto da loja** (só a loja conta), com aceitar/recusar e tempo limite; recusa ou silêncio passa ao seguinte. O numerário é acertado **por empresa**, e a **frota própria** de cada empresa continua a existir (a empresa escolhe). Decidido pelo utilizador: **auto-registo público**, **activação ao submeter sem aprovação**, **cliente a pagar o estafeta pela taxa**, **dados guardados para sempre** e **procura forçada com raio crescente de 7 em 7 s** (divergências e compensações em §4.9, secção 3). Plano detalhado em **§4.9** (**aprovado em 2026-10-12**; Fase 50 em curso, sem o B13). **Depende do §4.8 (*push*) e de um pagamento online no checkout (§4.10, rascunho: o sistema ainda só cobra à entrega).**
   - [x] **O1 — Dados e leitura.** Migração (`empresaId` do estafeta opcional, documentos, imagens, ofertas, `frotaEntrega`), `ExtrairDocumentoEstafetaService` e validação pura com testes.
@@ -3150,7 +3305,7 @@ implementação vem **antes** de retomar o ensaio da entrega.
 | 4.5 | Entrega ao domicílio — Fase 4: a aplicação do estafeta | **Aprovado** — 4A e 4B feitas (Fases 40 e 41); falta o teste num telemóvel (4C) | Secção 3 → «Entrega ao domicílio» → Fase 4 |
 | 4.6 | Entrega ao domicílio — Fase 5: o rastreio ao vivo | **Aprovado** — 5A, 5B e 5C feitas; falta a 5D | Secção 3 → «Entrega ao domicílio» → Fase 5 |
 | 4.7 | Notificações dentro da aplicação (cliente, gestão e estafeta) | **Aprovado** — N1 a N3 feitas (Fase 47); falta o teste real (N4) | Secção 3 → «Notificações dentro da aplicação» |
-| 4.8 | Notificações *push* (avisar com a aplicação fechada) | **Em curso** — P1 e P2 feitas (Fases 104 e 105); faltam as chaves, P3 (loja no iPhone) e o teste real | Secção 3 → «Notificações *push*» |
+| 4.8 | Notificações *push* (avisar com a aplicação fechada) | **Em curso** — P1 e P2 feitas (Fases 104 e 105); faltam as chaves, a decisão sobre a loja instalável no iPhone (P3) e o teste real | Secção 3 → «Notificações *push*» |
 | 4.9 | Estafetas da plataforma: onboarding com documentos e atribuição por proximidade | **Implementado** (Fase 50, 2026-10-12) — sem o B13; falta teste real e validação legal | Secção 3 → «Entrega ao domicílio» → Estafetas da plataforma |
 | 4.10 | Pagamento online no checkout (carteira móvel), reembolsos e liquidação | **Rascunho — adiado** (sem chave de API do operador); pré-requisito do B13 do §4.9 | Secção 3 → «Compra Fácil» → Cobrança no checkout |
 | 4.11 | Compras: todos os fornecedores no pedido e comparação por critérios | **Implementado** (Fase 55, 2026-10-13) — falta validar os pesos e testar no browser | Secção 3 → «Compras: comparação de fornecedores» |
@@ -5592,7 +5747,7 @@ Quando se grava uma notificação **urgente**, o servidor envia também um *Web 
 
 ##### P3 — O iPhone **[obrigatório para quem usa iPhone]**
 
-- [ ] O iOS (a partir do 16.4) só entrega *push* a uma PWA **instalada no ecrã inicial**. O ecrã diz-o, com o passo a passo («Partilhar» → «Adicionar ao ecrã inicial»), e só oferece o botão quando a aplicação está instalada. O estafeta já é instalável.
+- [x] *(Feito na Fase 105, 2026-12-03: `consultarPush` devolve `instalar` num iPhone sem a aplicação instalada, e o cartão ensina a instalá-la; só onde há manifest — hoje o estafeta.)* O iOS (a partir do 16.4) só entrega *push* a uma PWA **instalada no ecrã inicial**. O ecrã diz-o, com o passo a passo («Partilhar» → «Adicionar ao ecrã inicial»), e só oferece o botão quando a aplicação está instalada. O estafeta já é instalável.
 - [ ] **[opcional, decisão sua — pergunta 2]** Tornar a **loja** instalável (`manifest` de âmbito `/loja/`) para o cliente em iPhone receber avisos. Sem isto, o cliente em iPhone só os recebe com a loja aberta.
 
 ##### P4 — Fecho **[obrigatório]**
