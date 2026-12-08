@@ -58,6 +58,9 @@ export function ChatInput({ onSend, isLoading, onOpenVoice }: ChatInputProps) {
           value={inputMessage}
           onChange={(e) => setInputMessage(e.target.value)}
           onKeyDown={handleKeyDown}
+          // O mesmo máximo do servidor (`MAXIMO_CARACTERES_DA_MENSAGEM`): acima dele a
+          // mensagem seria recusada depois de escrita.
+          maxLength={4000}
           placeholder={t('entrada.placeholder')}
           className="flex-1 bg-transparent border-0 focus:ring-0 px-4 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 outline-none"
           disabled={isLoading}

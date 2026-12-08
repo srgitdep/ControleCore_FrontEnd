@@ -6,8 +6,14 @@ import { lerEventosSse } from '@/shared/utils/sse';
 export interface HitlActionPayload {
   type: 'HITL_ACTION';
   action: string;
+  /** Só para mostrar no cartão: o servidor executa o que ele próprio guardou. */
   payload: any;
   message: string;
+  /**
+   * O id da acção guardada no servidor, o único dado que o «Confirmar» envia. Cartões de
+   * conversas antigas, de antes desta mudança, não o têm e já não se podem confirmar.
+   */
+  acaoId?: string;
 }
 
 export interface ChatMessage {
@@ -101,6 +107,16 @@ export async function streamChatApi(
     throw new StreamIndisponivel(erro instanceof Error ? erro.message : 'stream indisponível');
   }
 
+  // Uma recusa do servidor (mensagem inválida, limite de uso) não é o stream indisponível:
+  // repetir pelo `/chat` daria a mesma recusa e contava o pedido duas vezes. Vai como o
+  // erro do axios, para o ecrã mostrar a mensagem do servidor.
+  if (resposta.status === 400 || resposta.status === 429) {
+    const data = await resposta.json().catch(() => ({}));
+    throw Object.assign(new Error(`HTTP ${resposta.status}`), {
+      response: { status: resposta.status, data },
+    });
+  }
+
   if (!resposta.ok || !resposta.body) {
     throw new StreamIndisponivel(`HTTP ${resposta.status}`);
   }
@@ -130,6 +146,9 @@ export const getCopilotSessionMessagesApi = async (sessionId: string) => {
 /**
  * Executa uma ação HITL (Human-In-The-Loop) confirmada.
  * POST /copilot/action/execute
+ *
+ * Só o `acaoId`: a acção e os dados vêm do que o servidor guardou quando a Mayra a propôs.
+ * 410 se a confirmação já foi usada ou expirou; 403 se o perfil não chega para ela.
  */
-export const executeHitlActionApi = (action: string, payload: any) =>
-  api.post<ChatResponse>('/copilot/action/execute', { action, payload }).then((r) => r.data);
+export const executeHitlActionApi = (acaoId: string) =>
+  api.post<ChatResponse>('/copilot/action/execute', { acaoId }).then((r) => r.data);

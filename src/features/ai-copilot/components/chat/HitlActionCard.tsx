@@ -7,6 +7,8 @@ interface HitlActionCardProps {
     payload: any;
     /** O texto do pedido. Mostra-se quando a acção não tem detalhes próprios no cartão. */
     message?: string;
+    /** O id da acção guardada no servidor: é o que o «Confirmar» envia. */
+    acaoId?: string;
   };
   /**
    * Quem executa. Sem estas props o cartão usa o chat escrito (`useCopilotStore`); o modo
@@ -26,7 +28,7 @@ export function HitlActionCard({ hitlAction, onConfirmar, onCancelar, ocupado }:
   const { t } = useTranslation('copiloto');
   const { executeAction, sendMessage, isLoading } = useCopilotStore();
   const aTrabalhar = ocupado ?? isLoading;
-  const confirmar = onConfirmar ?? (() => executeAction(hitlAction.action, hitlAction.payload));
+  const confirmar = onConfirmar ?? (() => executeAction(hitlAction.acaoId));
   const cancelar = onCancelar ?? (() => sendMessage(t('hitl.cancelei')));
 
   const getActionTitle = (action: string) => {

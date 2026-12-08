@@ -806,10 +806,14 @@ export function useGeminiVoice(): UseGeminiVoiceReturn {
    */
   const confirmarAccao = useCallback(async () => {
     if (!confirmacao || aConfirmar) return;
+    if (!confirmacao.acaoId) {
+      setErroConfirmacao(i18n.t('erro.confirmacao_expirada', { ns: 'copiloto' }));
+      return;
+    }
     setAConfirmar(true);
     setErroConfirmacao(null);
     try {
-      await executeHitlActionApi(confirmacao.action, confirmacao.payload);
+      await executeHitlActionApi(confirmacao.acaoId);
       socketRef.current?.emit('hitl_resultado', { executada: true });
       setConfirmacao(null);
       setDesfechoConfirmacao('feita');
