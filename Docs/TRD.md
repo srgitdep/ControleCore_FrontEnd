@@ -562,7 +562,77 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   `CopilotMessage.toolCall` (JSON) guarda a **lista** das ferramentas chamadas numa
   resposta (`name`, `args`, `response`), usada para reconstruir o histórico enviado
   ao Gemini nos turnos seguintes; as mensagens anteriores a 28/09/2026 têm um só
-  objecto e continuam a ser lidas.
+  objecto e continuam a ser lidas. **Retenção de 90 dias (Fase 118):**
+  `LimparConversasAntigasTask` (`@Cron` 03:45, hora de Maputo) apaga as mensagens com mais
+  de `DIAS_DE_RETENCAO` (constante no ficheiro da tarefa) e depois as conversas que ficaram
+  vazias e não são mexidas desde antes do prazo.
+
+### 5.1 Segurança da Mayra — OWASP Top 10 para LLM 2026 (Fase 118, 08/12/2026)
+
+- **Confirmação guardada no servidor (LLM06 — *Excessive Agency*).** Uma ferramenta de escrita
+  devolve `HITL_ACTION`; o `AiCopilotToolExecutorService` guarda a acção e o `payload` em
+  `AcoesPendentesService` (Redis, chave `copilot:accao-pendente:<uuid>`, 15 min) e envia ao
+  cliente só o `acaoId` junto com o cartão. `POST /copilot/action/execute` recebe **só**
+  `{ acaoId }`: a acção é lida e apagada de uma vez (`RedisService.consumir`, um uso), tem de
+  ser do mesmo utilizador e da mesma empresa, e o utilizador tem de continuar a ter a
+  ferramenta **e** a permissão da acção (`domain/permissao-das-accoes.ts`, ex. `ADJUST_STOCK`
+  → `AJUSTAR_STOCK`). Erros: 410 `ai_copilot.accao.expirada`, 403
+  `ai_copilot.accao.de_outro_utilizador` / `ai_copilot.accao.sem_permissao`. A auditoria regista
+  a acção e o `payload` lidos do servidor. Antes, o cliente enviava `action` + `payload` e o
+  servidor executava sem verificar a origem. `CREATE_USER` só cria `MANAGER`, `CASHIER`,
+  `STOCK_KEEPER` ou `USER` (`PERFIS_QUE_A_MAYRA_PODE_CRIAR`), e `TRANSFER_STOCK` confirma que o
+  armazém de destino é da empresa.
+- **Ferramentas pelas mesmas permissões do ERP (LLM06).** Cada ferramenta exige uma permissão
+  do catálogo (`domain/permissao-das-ferramentas.ts`, `PERMISSAO_DA_FERRAMENTA`), além dos
+  `allowedRoles`; uma ferramenta que falte no mapa **não** é oferecida. O
+  `ToolRegistryService.getAllowedTools(role, permissoes)` filtra a lista entregue ao Gemini (texto
+  e voz) e o executor volta a verificar antes de correr. As permissões vêm de
+  `carregarPermissoesDoUtilizador` com o `perfilId` (`application/services/permissoes-da-mayra.ts`);
+  se não carregarem, nega. ADMIN e SUPER_ADMIN mantêm tudo. Com os perfis de sistema, os cargos
+  perderam as ferramentas que o perfil não dá no ecrã (lista em `RETIRADAS_DECIDIDAS`, no
+  spec): 9 de CRM e uma de auditoria ao `MANAGER`, `get_customer_360` ao `CASHIER`, 12 de compras
+  e fornecedores ao `STOCK_KEEPER`. As ferramentas do Financeiro (incluindo
+  `get_profit_margin_analysis`, o lucro bruto) pedem `VER_FINANCEIRO`, como o ERP desde a
+  Fase 119.
+- **Módulo actual validado (LLM01 — *Prompt Injection*).** O `currentModule` do cliente entra no
+  prompt. `domain/modulo-actual.ts` (`moduloActual`) só aceita um dos nomes conhecidos ou
+  `/<primeiro segmento>` de uma rota da aplicação (`ROTAS_DA_APLICACAO`); o resto passa a
+  `Geral`. **Uma rota nova do frontend tem de entrar em `ROTAS_DA_APLICACAO`.**
+- **Limites de uso (LLM10 — *Unbounded Consumption*).** `LimiteDaMayraService`, constantes no
+  próprio ficheiro (`LIMITES_DA_MAYRA`): 20 pedidos/min e 400/dia por utilizador, 4000/dia por
+  empresa, 15 min por sessão de voz; mensagem até 4000 caracteres
+  (`MAXIMO_CARACTERES_DA_MENSAGEM`). Contado em Redis (`RedisService.incrementar`, chaves
+  `mayra:uso:*`); o dia é o dia UTC (vira às 02:00 de Maputo). Aplicado em `/copilot/chat`,
+  `/copilot/chat/stream` (antes de abrir o stream), em cada sessão de voz e no texto do modo de
+  recurso. Erros: 429 `ai_copilot.limite.por_minuto|por_dia|empresa_por_dia`, 400
+  `ai_copilot.mensagem.invalida|demasiado_longa`. Se o Redis falhar, deixa passar (regista
+  aviso). Voz: uma sessão por utilizador (a nova fecha a antiga) e, ao fim de 15 min, o gateway
+  fecha a sessão com `voice_error`. O frontend corta a caixa de texto em 4000 e mostra o 400/429
+  do stream em vez de recorrer a `/copilot/chat`. **Desde a Fase 120** o mesmo orçamento (por
+  pessoa e por empresa) cobre as outras chamadas ao Gemini feitas a pedido de alguém: ler um
+  produto de fotografias (`POST /produtos/extrair-de-foto`), a mensagem sugerida do CRM
+  (`POST /crm/mayra/sugerir-mensagem`), a análise de uma excepção de inventário e a análise das
+  necessidades de compra (só quando não vem da cache). No portal do fornecedor, ler um artigo de
+  fotografias e ler um catálogo de um documento contam por utilizador do portal e por
+  organização (`registarPedidoDoFornecedor`), além do `@Throttle` por IP que já tinham. A
+  leitura dos documentos do estafeta tem limite próprio (10/hora, na base de dados). As
+  mensagens dos erros falam de «inteligência artificial», não só da Mayra. O spec
+  `limite-da-mayra.rotas.spec.ts` prova, rota a rota, que o limite vem antes do serviço pago.
+- **Transparência (LLM09).** A persona base e a de voz dizem que a Mayra é a assistente virtual
+  (uma IA) do ControlCore e nunca se faz passar por pessoa.
+- **Logs.** O erro de uma ferramenta regista só os nomes dos argumentos (`Object.keys(args)`),
+  não os valores.
+- **Dependências (LLM03 — *Supply Chain*, Fase 120).** `.github/workflows/auditoria-dependencias.yml`
+  nos dois repositórios: `npm audit --omit=dev --audit-level=high` a cada push para a `main` e
+  pull request que mude `package.json`/`package-lock.json`, e às segundas-feiras às 06:00 UTC.
+  Não bloqueia o deploy (`deploy.yml` no backend, Vercel no frontend). Em 08/12/2026 corrigiu-se
+  o que não pedia versão maior (`npm audit fix` sem `--force`); ficam as que pedem — `prisma` 7,
+  `exceljs`, `nodemailer` 10 no backend e o `ws` do `socket.io-client` no frontend (ver o backlog
+  do plano) — e o workflow fica a vermelho até lá.
+- **Depende do Redis em produção.** Confirmações pendentes e contadores vivem no Redis; sem
+  `REDIS_URL` o `RedisService` usa memória **por máquina** — com várias máquinas no Fly, uma
+  confirmação criada numa pode dar 410 noutra e os limites contam à parte. A regra de uma
+  sessão de voz por utilizador também é só por máquina (as sessões estão em memória do gateway).
 - **Custo:** Google AI Studio / Gemini API — tem lote gratuito, cobrança por uso
   acima disso. Chave em `GEMINI_API_KEY`.
 
@@ -575,7 +645,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 | **Neon** | PostgreSQL serverless + Object Storage (S3-compatible) | Pago (tem tier gratuito limitado; produção assume plano pago) | `DATABASE_URL`, `AWS_ENDPOINT_URL_S3`/`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`AWS_S3_BUCKET` |
 | **Fly.io** | Hosting do backend (`fra`, `shared-cpu-1x`, 1 GB) | Pago | `fly.toml`, `FLY_API_TOKEN`/`FLY_CONTROLCORE_ACESS_TOKE` nos GitHub Secrets |
 | **Vercel** | Hosting do frontend (build estático + rewrites) | Gratuito ou pago, consoante o plano da conta | `vercel.json` |
-| **Redis** | Cache de leituras estáveis | Depende de onde está alojado (self-hosted ou gerido, não documentado aqui) | `REDIS_URL` |
+| **Redis** | Cache de leituras estáveis; confirmações pendentes e limites de uso da Mayra (§5.1) | Depende de onde está alojado (self-hosted ou gerido, não documentado aqui) | `REDIS_URL` |
 | **Google AI Studio (Gemini API)** | Motor da Mayra (texto + voz) | Tier gratuito com limites; pago acima disso | `GEMINI_API_KEY` |
 | **Google Identity Services (OAuth)** | "Continuar com Google" no Compra Fácil | Gratuito | `GOOGLE_CLIENT_ID` (backend) / `VITE_GOOGLE_CLIENT_ID` (frontend) — sem client secret, só verificação de ID token |
 | **Zavu** (`@zavudev/sdk`) | SMS, WhatsApp e (antigo) e-mail de campanhas do CRM | Pago | `ZAVU_API_KEY`, `ZAVU_SENDER_ID`. Se faltar, o backend arranca e os envios ficam registados como não enviados — não bloqueia o POS |
@@ -680,6 +750,28 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   (ler e gerir), `estafetas` e `acertos_estafeta`; `Funcionário / Caixa` só `entregas` em
   leitura; `zonas_entrega` e `webhooks` só ADMIN. Desde a Fase 21, `promocao.ver/gerir`
   só para `Gestor`.
+- **Financeiro (Fase 119, 08/12/2026).** Ler (`/finance/*`, despesas por loja incluídas) pede
+  `VER_FINANCEIRO` (`read:financeiro`), a mesma linha que o menu e a rota do frontend
+  verificam; escrever, `GERIR_FINANCEIRO`. Antes as leituras pediam `VER_DASHBOARD`: o Dashboard
+  dava as contas da empresa e marcar «Financeiro» em leitura não dava nada. A migração
+  `20261208120000_financeiro_ler_pede_financeiro` deu `read:financeiro` aos perfis das empresas
+  criados antes de essa linha existir (`20261118150000`) que tinham o Dashboard e nenhuma linha
+  do Financeiro; os criados depois ficam como a empresa os marcou. O spec
+  `financeiro-permissoes.spec.ts` falha se uma rota do Financeiro pedir outra permissão. No
+  frontend, a entrada do menu (`soPelaPermissao`, `app/layout/entradaVisivel.ts`) e a rota
+  (`requiredPermission` sem `roles`) só se abrem com `read:financeiro` — o cargo de gestor não
+  chega.
+- **Menu só pela permissão (Fase 119).** Todas as entradas do menu com permissão levam
+  `soPelaPermissao` (`Sidebar.tsx`, regra em `app/layout/entradaVisivel.ts`): aparecem só a quem
+  tem a permissão (ADMIN e SUPER_ADMIN sempre), porque o servidor não aceita ninguém pelo cargo
+  nessas páginas. Excepções, pelo cargo: Configurações da Empresa (o relatório diário do gestor
+  usa `RolesGuard`) e as entradas da plataforma (só SUPER_ADMIN). As **rotas** dessas páginas
+  exigem a mesma permissão: `router/permissaoDaPagina.ts` (`PERMISSAO_DA_PAGINA`) é a fonte única
+  para o menu e para `soComPermissao` em `router/index.tsx` (`ProtectedRoute` com
+  `requiredPermission`, uma ou várias — basta uma). A página inicial (`/`) é `destinoInicial`: a
+  do cargo (`destinoDoCargo`) se o perfil a abre, senão a primeira do menu que abre, senão o
+  Histórico (aberto a todos) — sem isso, uma rota recusada mandava para `/` e de volta. **Uma
+  página nova da empresa entra em `PERMISSAO_DA_PAGINA`.**
 - **O perfil de cada utilizador:** o `perfilId` dele; sem perfil próprio, o perfil do **cargo**
   (`src/shared/perfil-por-cargo.ts`: `CASHIER` → «Funcionário / Caixa», `MANAGER` → «Gestor»,
   `STOCK_KEEPER` → «Armazenista»; `USER` não tem, e já não se escolhe no formulário). Pelo cargo vale
@@ -709,6 +801,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   segundos).
 - Segregação de funções (`src/shared/segregacao-funcoes.ts`) e auditoria
   (`AuditLog`) nos fluxos de dinheiro e stock.
+- **Assistente Mayra:** confirmações guardadas no servidor, ferramentas filtradas pelas
+  permissões do perfil, limites de uso e retenção de conversas — ver §5.1.
 
 ### 8.1 Webhooks da entrega (Fase 45, 11/10/2026)
 

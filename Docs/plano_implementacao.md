@@ -2817,6 +2817,68 @@ esse merge trouxe.
 
   > **Verificação.** `tsc` limpo; specs novos das duas ferramentas e de `filtroDeDatasOpcional`; 392 suites, 4856 testes (numa primeira corrida falhou um teste noutra suite, que não se repetiu em duas corridas seguintes — instável, não identificado). **Não testado contra a base nem com o Gemini real.**
 
+### Fase 118 — Mayra: segurança segundo o OWASP Top 10 para LLM 2026 (8 Dez 2026)
+
+- **2026-12-08 · [BE] · Antonio Mambo** — `fix/mayra-owasp-llm`
+  - fix(mayra): confirmação guardada no servidor, ferramentas pelas permissões do perfil, limites de uso e retenção das conversas
+  - **Confirmação das acções de escrita no servidor.** `POST /copilot/action/execute` aceitava `action` + `payload` vindos do cliente: quem chamasse a rota directamente executava qualquer acção, sem a Mayra a ter proposto. Agora o executor guarda a acção pendente (`AcoesPendentesService`, Redis, 15 min, um uso) e o cliente envia só o `acaoId`. Verifica utilizador, empresa, ferramenta e permissão da acção (`domain/permissao-das-accoes.ts`). `CREATE_USER` só cria `MANAGER`/`CASHIER`/`STOCK_KEEPER`/`USER`; `TRANSFER_STOCK` recusa armazém de destino de outra empresa. `RedisService` ganha `guardarComValidade`, `consumir` (ler e apagar atómico) e `incrementar`.
+  - **Ferramentas pelas permissões do perfil.** `domain/permissao-das-ferramentas.ts` dá a cada ferramenta a permissão do catálogo que o ecrã equivalente pede; o registo filtra o que vai ao Gemini (texto e voz) e o executor volta a verificar. Sem permissões carregadas, nega. Os cargos com perfil de sistema perderam as ferramentas que o perfil não dá no ecrã (aprovado pelo utilizador; lista em `RETIRADAS_DECIDIDAS` no spec). A voz passa a usar o `perfilId` do utilizador.
+  - **Módulo actual validado** (`domain/modulo-actual.ts`): o `currentModule` do cliente só entra no prompt se for um nome conhecido ou uma rota da aplicação.
+  - **Limites de uso** (`LimiteDaMayraService`, constantes no ficheiro, sem variáveis de ambiente): 20/min e 400/dia por utilizador, 4000/dia por empresa, mensagem até 4000 caracteres, 15 min por sessão de voz e uma sessão de voz por utilizador.
+  - **Retenção de 90 dias** (`LimparConversasAntigasTask`, 03:45; `DIAS_DE_RETENCAO` no ficheiro): apaga mensagens antigas e conversas vazias (aprovado pelo utilizador).
+  - **Transparência:** a persona diz que a Mayra é uma assistente virtual (IA) e não se faz passar por pessoa. **Logs:** o erro de uma ferramenta regista só os nomes dos argumentos.
+  - Erros `ai_copilot.accao.*`, `ai_copilot.limite.*`, `ai_copilot.mensagem.*` (pt/en/zh).
+  - test(stock): o spec de `get_stock_reservations` fixa o relógio (`jest.useFakeTimers`) — falhava desde 08/12/2026 10:00 UTC, quando as datas fixas das reservas passaram a contar como expiradas.
+- **2026-12-08 · [FE] · Antonio Mambo** — `fix/mayra-owasp-llm`
+  - fix(mayra): confirmar uma acção envia só o `acaoId`
+  - `executeHitlActionApi(acaoId)`; o cartão (texto e voz) confirma pelo `acaoId`; sem ele, mostra `erro.confirmacao_expirada` (pt/en/zh). A caixa de texto aceita até 4000 caracteres. O stream mostra o erro de um 400/429 em vez de recorrer a `/copilot/chat`.
+
+  > **Verificação.** Backend: `tsc` limpo, 397 suites, 4890 testes. Frontend: `tsc` limpo, 578 testes. **Não testado contra a base, com o Gemini real nem no browser.** **Deploy dos dois lados juntos:** um frontend antigo envia `action` + `payload` e recebe 410. Detalhe técnico em `TRD.md` §5.1.
+
+### Fase 119 — Financeiro: ler pede a permissão Financeiro, não a do Dashboard (8 Dez 2026)
+
+- **2026-12-08 · [BE] · Antonio Mambo** — `fix/financeiro-permissao-ler`
+  - fix(financeiro): ler pede VER_FINANCEIRO em vez de VER_DASHBOARD
+  - As 7 rotas de leitura (`/finance/lucro`, `dre-summary`, `cash-flow-projection`, `contas-receber`, `contas-pagar`, e as duas das despesas por loja) pediam `VER_DASHBOARD`: quem tinha o Dashboard via as contas da empresa, e marcar «Financeiro» em leitura na matriz não dava acesso a nada. O menu e a rota do frontend já verificavam `read:financeiro`; a Mayra (Fase 118) também.
+  - Migração `20261208120000_financeiro_ler_pede_financeiro` (só acrescenta): `read:financeiro` aos perfis das empresas criados antes da `20261118150000` (quando a linha nasceu) que tinham o Dashboard e nenhuma linha do Financeiro — não perdem o que viam. Os criados depois ficam como a empresa os marcou (ex.: «Gestor sem financeiro» deixa de ver o Financeiro). Perfis de sistema sem mudança: o Gestor já o tinha.
+  - Cache de permissões `permissions:v4` (a migração muda perfis em uso).
+  - Mayra: `get_profit_margin_analysis` (lucro bruto, o mesmo que `/finance/lucro`) passa de `VER_DASHBOARD` a `VER_FINANCEIRO`.
+  - `financeiro-permissoes.spec.ts`: falha se uma rota do Financeiro pedir outra permissão que não `VER_FINANCEIRO`/`GERIR_FINANCEIRO`.
+- **2026-12-08 · [FE] · Antonio Mambo** — `fix/financeiro-permissao-ler`
+  - fix(menu): o Financeiro só aparece a quem tem read:financeiro
+  - A entrada do menu e a rota `/financeiro` abriam-se pelo cargo de gestor, mesmo sem o Financeiro no perfil (a página só dava 403). Passam a exigir `read:financeiro` (ADMIN e SUPER_ADMIN passam sempre). Regra do menu extraída para `app/layout/entradaVisivel.ts`, com a marca `soPelaPermissao` (o cargo não chega); a rota usa `requiredPermission` sem `roles`.
+  - fix(menu): todas as entradas com permissão só aparecem a quem a tem
+  - `soPelaPermissao` em todas as entradas que têm permissão (os `roles` delas saíram, já não contavam), por decisão do utilizador: o servidor não aceita ninguém pelo cargo nessas páginas. Com os perfis de sistema, o Gestor deixa de ver CRM e Permissões, e o Armazenista Necessidades, Requisições e Compras — páginas que só lhes davam 403. Ficam pelo cargo as Configurações da Empresa (o relatório diário do gestor usa `RolesGuard`) e as entradas da plataforma.
+  - fix(rotas): as páginas da empresa só abrem com a permissão do perfil
+  - `router/permissaoDaPagina.ts` (`PERMISSAO_DA_PAGINA`): a permissão de cada página, usada pelo menu e pela rota, para não divergirem. As rotas passam a `soComPermissao(...)` (`ProtectedRoute` com `requiredPermission`, que aceita várias — basta uma). Antes, Dashboard, Utilizadores, Permissões, E-commerce e RH abriam pelo cargo, e Stock, Armazéns, Transferências, Necessidades, Requisições, Compras, Conferência, Promoções, Precificação, Vendas, Lojas e CRM não tinham guarda nenhuma além da sessão.
+  - A página inicial (`/`) passa a ser `destinoInicial`: a do cargo se o perfil a abre, senão a primeira do menu que abre, senão o Histórico. Sem isto, um gestor sem o Dashboard era recusado em `/dashboard`, mandado para `/` e de volta, sem fim. Recusa de página mostra «Sem permissão para aceder a esta página».
+
+  > **Verificação.** Backend: `tsc` limpo, 398 suites, 4892 testes; o spec novo falha com uma rota posta de volta em `VER_DASHBOARD`. Frontend: `tsc` limpo, 599 testes. **Menus e rotas não testados no browser.** **A migração não foi corrida** (não há base local): ensaiar num branch do Neon antes do deploy. **Deploy dos dois lados juntos.**
+
+### Fase 120 — IA: limites de uso fora do chat e auditoria das dependências (8 Dez 2026)
+
+- **2026-12-08 · [BE] · Antonio Mambo** — `fix/ia-limites-e-auditoria`
+  - fix(ia): as leituras e análises automáticas contam para os limites de uso da IA
+  - O `LimiteDaMayraService` (Fase 118) passa a cobrir as outras chamadas ao Gemini feitas a pedido de alguém, com o mesmo orçamento por pessoa e por empresa: ler um produto de fotografias (ERP), a mensagem sugerida do CRM, a análise de uma excepção de inventário e a análise das necessidades de compra (só quando vai ao Gemini, não quando vem da cache). Antes, só o limite global de 300 pedidos/min por IP.
+  - Portal do fornecedor: ler um artigo de fotografias e ler um catálogo de um documento contam por utilizador do portal e por organização (`registarPedidoDoFornecedor`, novo), além do `@Throttle` por IP que já tinham.
+  - A leitura dos documentos do estafeta já tinha limite próprio (10/hora, na base de dados) e ficou igual.
+  - Mensagens `ai_copilot.limite.*` (pt/en/zh) falam de «inteligência artificial», não só da Mayra.
+  - `limite-da-mayra.rotas.spec.ts`: em cada uma das cinco rotas, o limite vem antes do serviço pago e um pedido recusado não lhe chega. Testes do fornecedor no spec do serviço; o da análise de necessidades confirma que a cache não conta.
+  - ci: `auditoria-dependencias.yml` — `npm audit --omit=dev --audit-level=high` em cada push para a `main` e pull request que mude as dependências, e às segundas-feiras. À parte do `deploy.yml`, de propósito: não bloqueia deploys. **Fica a vermelho até se corrigirem as vulnerabilidades de hoje** (backlog; as que não pedem versão maior já foram, no mesmo dia).
+- **2026-12-08 · [FE] · Antonio Mambo** — `ci/auditoria-dependencias`
+  - ci: `auditoria-dependencias.yml`, o mesmo do backend (o primeiro workflow do frontend; o deploy continua na Vercel).
+- **2026-12-08 · [BE] · Antonio Mambo** — `chore/npm-audit-fix`
+  - chore(deps): `npm audit fix` sem `--force`, mais `npm update brace-expansion` (o `audit fix` deixou-a na 1.1.15, e o `minimatch` aceita a 1.1.22). Só muda o `package-lock.json`; o `package.json` fica igual.
+  - Produção (`--omit=dev`): de 26 (1 crítica, 18 altas, 7 moderadas) para 13 (7 altas, 6 moderadas). Saíram, entre outras, `proxy-addr`, `body-parser`, `multer`, `sharp`, `ws`, `socket.io-*`, `engine.io` e `js-yaml`. O que fica só se resolve com versão maior (ver o backlog).
+  - Verificado: `tsc`, 399 suites / 4909 testes, `nest build` e arranque dos 62 módulos.
+- **2026-12-08 · [FE] · Antonio Mambo** — `chore/npm-audit-fix`
+  - chore(deps): o `npm audit fix` do npm 10.9.9 rebenta neste projecto (`Cannot read properties of null (reading 'edgesOut')`, defeito do npm a resolver os *peers* do `vite`/`vitest`). Feito com `npm update` dos pacotes vulneráveis, dentro das versões do `package.json`; o `vite` e o `vitest` com `npx npm@11 update vite vitest`. O lockfile continua na versão 3 e o `npm ci` do npm 10 instala-o. Só muda o `package-lock.json`.
+  - Cuidado: o lockfile do frontend é escrito pelo npm 11. Um `npm install`/`update`/`audit fix` com o npm 10 apaga o campo `libc` (glibc/musl) dos binários Linux e, sem ele, o build na Vercel instala as duas variantes. Usar `npx npm@11 …` para mexer nas dependências (o `npm ci` do npm 10 só lê, não faz mal). Os `libc` que se perderam pelo caminho foram repostos a partir dos manifestos publicados, sem mudar versões.
+  - Versões: `axios` 1.22.0, `zod` 4.6.7, `react-router(-dom)` 7.18.7, `dompurify` 3.5.1, `follow-redirects` 1.16.3, `socket.io-parser` 4.2.7, `vite` 8.4.2, `vitest` 4.1.12, `postcss` 8.5.34.
+  - Produção: de 10 altas para 3, todas do mesmo `ws` (ver o backlog).
+
+  > **Verificação.** `tsc` limpo; a aplicação compilada arranca e monta os 62 módulos (pára só por não haver base de dados local). Os três workflows são YAML válido, mas **ainda não correram no GitHub**. Auditoria local das dependências de produção: backend 1 crítica, 18 altas e 7 moderadas; frontend 10 altas.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -2828,6 +2890,27 @@ esse merge trouxe.
 - [ ] **`resumoFalado` nas restantes ~40 ferramentas** — a Fase 115 cobriu as mais usadas; nas outras, a voz lê os números como vêm. Em pausa por decisão do utilizador.
 - [ ] **Testar no browser e com o Gemini real** — confirmação no ecrã em voz (Fase 115) e a secção do relatório diário em Configurações da Empresa (Fase 116).
 - [ ] **Relatório diário em produção** — confirmar o primeiro envio depois da Fase 116: quem tem preferência recebe à hora escolhida; quem não tem, às 07:00 como antes; sem e-mails repetidos no dia da passagem.
+
+### Mayra — segurança, depois da Fase 118 (2026-12-08)
+
+- [ ] **Confirmar o `REDIS_URL` em produção antes do deploy** — as confirmações pendentes e os limites de uso vivem no Redis; sem ele, com várias máquinas no Fly, uma confirmação feita noutra máquina dá 410 e os limites contam por máquina.
+- [ ] **Deploy do backend e do frontend juntos** — o frontend antigo envia `action` + `payload` e recebe 410.
+- [ ] **Testar no browser e com o Gemini real** — confirmar uma acção (texto e voz), uma confirmação expirada, o 429 ao passar o limite, o corte da voz aos 15 min e o que cada cargo (Gestor, Caixa, Armazenista) vê depois de perder as ferramentas.
+- [x] **Financeiro: `VER_DASHBOARD` no ERP, `VER_FINANCEIRO` na Mayra** — feito em 2026-12-08 (Fase 119): vale `VER_FINANCEIRO` nos dois, e o menu e a rota do frontend só o mostram a quem o tem.
+- [x] **Outros menus abertos pelo cargo sem a permissão do perfil** — feito em 2026-12-08 (Fase 119): `soPelaPermissao` em todas as entradas com permissão, menos Configurações da Empresa.
+- [x] **Rotas das mesmas páginas só pela permissão** — feito em 2026-12-08 (Fase 119): `router/permissaoDaPagina.ts`, partilhado com o menu; a página inicial é a primeira que o perfil abre.
+- [ ] **Testar no browser os menus e as rotas por perfil** — entrar como Gestor, Caixa e Armazenista (perfis de sistema) e com um perfil próprio sem o Dashboard: o menu, a página onde aterra e o aviso ao abrir pelo endereço uma página sem permissão.
+- [ ] **Uma sessão de voz por utilizador em todas as máquinas** — hoje só fecha a sessão antiga se estiver na mesma máquina (sessões em memória do gateway).
+- [x] **Limites de uso nas outras funcionalidades de IA** — feito em 2026-12-08 (Fase 120).
+- [x] **`npm audit` no CI** — feito em 2026-12-08 (Fase 120): `auditoria-dependencias.yml` nos dois repositórios.
+- [ ] **Quota mensal de IA por empresa, ligada ao plano da assinatura** — o que o relatório OWASP pedia; hoje há limites diários de pedidos iguais para todos. Falta decidir quanto pode gastar cada plano.
+- [x] **Corrigir as vulnerabilidades com correção sem versão maior** — feito em 2026-12-08 (`npm audit fix` sem `--force`). Backend de 26 para 13 em produção, frontend de 10 para 3.
+- [ ] **Corrigir as vulnerabilidades que pedem versão maior** (o workflow de auditoria continua a vermelho até lá). Precisam de decisão, uma a uma, e dos testes depois de cada actualização:
+  - Backend, `prisma` (altas em `@prisma/config`, `deepmerge-ts`, `effect`): só a 7 corrige — migração de versão maior do Prisma. É o CLI, que corre as migrações no arranque do contentor.
+  - Backend, `exceljs` (alta em `unzipper`, *Zip Slip*; moderadas em `archiver`, `glob`, `uuid`): o `npm audit` propõe descer para a 3.4.0, que não serve. Ver se há versão nova do `exceljs` ou forçar as dependências com `overrides`. Usado na exportação de excepções de inventário e na leitura de catálogos do fornecedor.
+  - Backend, `nodemailer`: só a 10 corrige (versão maior).
+  - Frontend, `ws` (3 altas: `ws`, `engine.io-client`, `socket.io-client`; DoS por respostas *pong* sem limite): até o `engine.io-client` mais recente (6.6.8) pede `ws ~8.21.0`, e a correção é a 8.23. No browser o `ws` nem entra no bundle (o `engine.io-client` usa o WebSocket do browser), por isso o risco real é nulo; para o CI passar, `"overrides": { "ws": "^8.23.0" }` no `package.json`. O `npm audit` propõe descer o `socket.io-client` para a 4.2.0, que não serve.
+  - Só desenvolvimento (não entram no `--omit=dev` do CI): no frontend `@tailwindcss/typography`/`postcss-selector-parser` e `vite-plugin-pwa`/`workbox-build`/`glob`/`minimatch`; no backend mais 18 moderadas.
 
 ### Logo a seguir — organização dos produtos (de 2026-11-28)
 
