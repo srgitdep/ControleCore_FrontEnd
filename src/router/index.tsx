@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { AppLayout } from '@/app/layout/AppLayout';
 import { LoginPage, ForgotPasswordPage, ResetPasswordPage, PrimeiroAcessoPage } from '@/features/auth';
@@ -68,16 +69,35 @@ import { ConferenciaPage } from '@/features/conferencia';
 import { FornecedorVitrinePage } from '@/features/fornecedores';
 import { ArmazensPage } from '@/features/armazens';
 import { RecursosHumanosPage } from '@/features/hr';
-import { useAuth } from '@/features/auth';
-import { destinoDoCargo } from './destinoDoCargo';
+import { useAuth, usePermissions } from '@/features/auth';
+import { PERMISSAO_DA_PAGINA, destinoInicial } from './permissaoDaPagina';
+import type { PaginaComPermissao } from './permissaoDaPagina';
 
 function RootRedirectOrLanding() {
   const { user } = useAuth();
+  const { hasPermission } = usePermissions();
   if (!user) return <LandingPage />;
-  
-  // A regra vive em `destinoDoCargo.ts` — tem testes, e é o destino que o login e o
-  // primeiro acesso também usam ao mandar para `/`.
-  return <Navigate to={destinoDoCargo(user.role)} replace />;
+
+  // A regra vive em `permissaoDaPagina.ts` — tem testes, e é o destino que o login, o
+  // primeiro acesso e uma rota recusada também usam ao mandar para `/`. Tem de dar uma
+  // página que a pessoa abre: senão a rota recusava-a, mandava-a para `/` e de volta.
+  return (
+    <Navigate
+      to={destinoInicial(user.role, (p) => hasPermission(...(p.split(':') as [string, string])))}
+      replace
+    />
+  );
+}
+
+/**
+ * Páginas que só abrem com a permissão do perfil — a mesma que o menu verifica
+ * (`permissaoDaPagina.ts`). O cargo não chega: o servidor também não aceita ninguém por ele.
+ */
+function soComPermissao(pagina: PaginaComPermissao, rotas: RouteObject[]): RouteObject {
+  return {
+    element: <ProtectedRoute requiredPermission={PERMISSAO_DA_PAGINA[pagina]} />,
+    children: rotas,
+  };
 }
 
 export const router = createBrowserRouter([
@@ -200,11 +220,7 @@ export const router = createBrowserRouter([
         children: [
 
           // Dashboard
-          { 
-            path: '/dashboard', 
-            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']} permissaoAlternativa="read:dashboard" />,
-            children: [{ index: true, element: <DashboardPage /> }]
-          },
+          soComPermissao('/dashboard', [{ path: '/dashboard', element: <DashboardPage /> }]),
 
           // Gestão do Sistema
           {
@@ -228,20 +244,14 @@ export const router = createBrowserRouter([
             element: <ProtectedRoute roles={['SUPER_ADMIN']} />,
             children: [{ index: true, element: <AdesoesPage /> }]
           },
-          { 
-            path: '/utilizadores', 
-            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN']} permissaoAlternativa="read:users" />,
-            children: [{ index: true, element: <UsersPage /> }]
-          },
-          {
-            path: '/permissoes',
-            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']} requiredPermission="manage:users" permissaoAlternativa="manage:users" />,
-            children: [{ index: true, element: <PermissionsPage /> }]
-          },
+          soComPermissao('/utilizadores', [{ path: '/utilizadores', element: <UsersPage /> }]),
+          soComPermissao('/permissoes', [{ path: '/permissoes', element: <PermissionsPage /> }]),
           {
             // As configurações da própria empresa (não a lista de clientes da
             // plataforma, essa é `/empresas`, Super Admin). EDITAR_EMPRESA no backend
             // já aceita o ADMIN da própria empresa — aqui só se condiciona o menu/rota.
+            // Continua também pelo cargo: o gestor escolhe aqui o seu relatório diário,
+            // que o servidor aceita pelo cargo (`RolesGuard`).
             path: '/configuracoes-empresa',
             element: <ProtectedRoute roles={['ADMIN', 'MANAGER']} permissaoAlternativa="manage:empresa" />,
             children: [{ index: true, element: <ConfiguracoesEmpresaPage /> }]
@@ -253,10 +263,12 @@ export const router = createBrowserRouter([
           // `RootRedirectOrLanding` envia STOCK_KEEPER e USER para lá depois do login,
           // e há ligações gravadas (favoritos, respostas antigas da Mayra) que apontam
           // para aqui.
-          { path: '/produtos',      element: <ProductListPage /> },
-          { path: '/stock',         element: <StockListPage /> },
-          { path: '/stock/:id',     element: <StockDetailsPage /> },
-          { path: '/armazens',      element: <ArmazensPage /> },
+          soComPermissao('/stock', [
+            { path: '/produtos',      element: <ProductListPage /> },
+            { path: '/stock',         element: <StockListPage /> },
+            { path: '/stock/:id',     element: <StockDetailsPage /> },
+          ]),
+          soComPermissao('/armazens', [{ path: '/armazens', element: <ArmazensPage /> }]),
 
           // ─── Compras ────────────────────────────────────────────────────
           // Fornecedores estava em dois lugares: uma entrada de menu com CRUD completo
@@ -264,25 +276,22 @@ export const router = createBrowserRouter([
           // agora completo.
           // Necessidades vive antes de Compras: é o painel que detecta o que precisa de
           // decisão e encaminha para a requisição — DT01 1.
-          { path: '/compras/necessidades', element: <NecessidadesPage /> },
-          // Histórico (DT01 §15.3) e Centro de Alertas (§15.4): ecrãs próprios,
-          // atravessando todas as necessidades e todas as lojas, e não um separador
-          // do painel operacional — que mostra só a fila activa de uma loja.
-          { path: '/compras/necessidades/historico', element: <HistoricoNecessidadesPage /> },
-          { path: '/compras/necessidades/alertas', element: <AlertasPage /> },
-          { path: '/transferencias', element: <TransferenciasPage /> },
-          { path: '/promocoes', element: <PromocoesPage /> },
-          { path: '/precificacao', element: <PrecificacaoPage /> },
+          soComPermissao('/compras/necessidades', [
+            { path: '/compras/necessidades', element: <NecessidadesPage /> },
+            // Histórico (DT01 §15.3) e Centro de Alertas (§15.4): ecrãs próprios,
+            // atravessando todas as necessidades e todas as lojas, e não um separador
+            // do painel operacional — que mostra só a fila activa de uma loja.
+            { path: '/compras/necessidades/historico', element: <HistoricoNecessidadesPage /> },
+            { path: '/compras/necessidades/alertas', element: <AlertasPage /> },
+          ]),
+          soComPermissao('/transferencias', [{ path: '/transferencias', element: <TransferenciasPage /> }]),
+          soComPermissao('/promocoes', [{ path: '/promocoes', element: <PromocoesPage /> }]),
+          soComPermissao('/precificacao', [{ path: '/precificacao', element: <PrecificacaoPage /> }]),
           // E-Commerce: pedidos do Compra Fácil, entregas, estafetas, acertos, zonas e procura
           // online num só ecrã com separadores (`?tab=`). Eram sete rotas planas e sete entradas
           // de menu. A protecção fina é do backend (@ModuloNecessario('commerce') + @Permissao) e
-          // do <Can> dentro de cada separador; a página filtra os separadores por papel e esta
-          // rota aceita quem vê pelo menos um.
-          {
-            path: '/e-commerce',
-            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CASHIER']} permissaoAlternativa="read:pedidos_commerce" />,
-            children: [{ index: true, element: <ECommercePage /> }]
-          },
+          // do <Can> dentro de cada separador; a página filtra os separadores por papel.
+          soComPermissao('/e-commerce', [{ path: '/e-commerce', element: <ECommercePage /> }]),
           // As rotas antigas redireccionam: há notificações (`destinoDaNotificacao`), o painel e
           // ligações gravadas que ainda apontam para elas.
           { path: '/commerce/pedidos', element: <Navigate to="/e-commerce?tab=pedidos" replace /> },
@@ -292,18 +301,20 @@ export const router = createBrowserRouter([
           { path: '/entregas/zonas', element: <Navigate to="/e-commerce?tab=zonas" replace /> },
           { path: '/procura', element: <Navigate to="/e-commerce?tab=procura" replace /> },
           { path: '/procura/sistema', element: <Navigate to="/e-commerce?tab=procura_sistema" replace /> },
-          { path: '/compras',       element: <PurchasesPage /> },
+          soComPermissao('/compras', [{ path: '/compras', element: <PurchasesPage /> }]),
           // As requisições vivem em rota própria e não como separador de Compras.
           //
           // São a fase **anterior** à ordem de compra — o documento que existe antes de haver
           // fornecedor — e enterrá-las num separador de «Compras» faria parecer que são mais
-          // uma vista das ordens. A permissão é verificada no backend; aqui basta a rota.
-          { path: '/requisicoes',   element: <RequisicoesPage /> },
-          { path: '/requisicoes/pesos', element: <PesosSourcingPage /> },
+          // uma vista das ordens. O backend verifica cada acção; a rota pede a leitura.
+          soComPermissao('/requisicoes', [
+            { path: '/requisicoes',   element: <RequisicoesPage /> },
+            { path: '/requisicoes/pesos', element: <PesosSourcingPage /> },
+          ]),
           // Conferência é secção própria e não separador das Compras: quem regista a
           // factura não a pode aprovar, e juntá-las no mesmo ecrã convidaria a que fosse
           // a mesma pessoa a fazer as duas coisas.
-          { path: '/conferencia',   element: <ConferenciaPage /> },
+          soComPermissao('/conferencia', [{ path: '/conferencia', element: <ConferenciaPage /> }]),
           { path: '/fornecedores',  element: <Navigate to="/compras?tab=fornecedores" replace /> },
           // A vitrine de um fornecedor específico — dentro do `AppLayout`, e não junto às
           // rotas públicas do mercado: exige sessão e o módulo B2B, e mostra dados
@@ -313,31 +324,24 @@ export const router = createBrowserRouter([
           // ─── Vendas ─────────────────────────────────────────────────────
           // `/sessoes-historico` era o mesmo componente que o POS já monta no seu
           // separador «Histórico», e só era alcançável pelo menu.
-          { path: '/vendas',        element: <POSPage /> },
+          soComPermissao('/vendas', [{ path: '/vendas', element: <POSPage /> }]),
           { path: '/sessoes-historico', element: <Navigate to="/vendas" replace /> },
 
-          { path: '/lojas',         element: <LojasPage /> },
-          { path: '/crm',           element: <ClientesPage /> },
-          { path: '/clientes',      element: <ClientesPage /> },
-          // Módulo Financeiro
-          {
-            path: '/financeiro',
-            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']} permissaoAlternativa="read:financeiro" />,
-            children: [{ index: true, element: <FinanceiroDashboardPage /> }]
-          },
+          soComPermissao('/lojas', [{ path: '/lojas', element: <LojasPage /> }]),
+          soComPermissao('/crm', [
+            { path: '/crm',           element: <ClientesPage /> },
+            { path: '/clientes',      element: <ClientesPage /> },
+          ]),
+          // Módulo Financeiro — o servidor pede `VER_FINANCEIRO` a todos (salvo ADMIN).
+          soComPermissao('/financeiro', [{ path: '/financeiro', element: <FinanceiroDashboardPage /> }]),
           // ─── Recursos Humanos ───────────────────────────────────────────
           // Eram três rotas planas, e `/rh/escalas` era inalcançável pela interface:
           // sem entrada no menu e sem nenhuma página a apontar-lhe. As três passam a
           // separadores; as rotas antigas redireccionam para o separador respectivo.
           //
-          // A permissão fica a `MANAGER` (era `/rh/salarios` que a tinha) e o separador
-          // de colaboradores é que se condiciona — de outro modo um gestor perdia o
-          // acesso a Salários que já tinha.
-          {
-            path: '/rh',
-            element: <ProtectedRoute roles={['SUPER_ADMIN', 'ADMIN', 'MANAGER']} permissaoAlternativa="read:rh" />,
-            children: [{ index: true, element: <RecursosHumanosPage /> }],
-          },
+          // Abre com `read:rh` (o perfil Gestor tem-na); o separador de colaboradores é que
+          // se condiciona dentro da página.
+          soComPermissao('/rh', [{ path: '/rh', element: <RecursosHumanosPage /> }]),
           { path: '/rh/escalas',    element: <Navigate to="/rh?tab=escalas" replace /> },
           { path: '/rh/salarios',   element: <Navigate to="/rh?tab=salarios" replace /> },
 

@@ -7,7 +7,11 @@ import { decidirAcesso } from './acessoDaRota';
 
 interface ProtectedRouteProps {
   roles?: Role[]; // Se definido, só estas roles podem aceder
-  requiredPermission?: string; // Se definido, só utilizadores com a permissão (action:resource) podem aceder
+  /**
+   * Se definido, só quem tem a permissão (`acção:recurso`; de várias, basta uma) entra. Sem
+   * `roles`, a página é só pela permissão — ver `permissaoDaPagina.ts`.
+   */
+  requiredPermission?: string | readonly string[];
   /**
    * Permissão que **dá acesso por si só**, mesmo sem um dos `roles` — o contrário de
    * `requiredPermission`, que é exigida *além* do cargo.
@@ -70,10 +74,12 @@ export function ProtectedRoute({
   );
 
   if (acesso !== 'permitido') {
+    // Uma página só pela permissão (sem `roles`) recusada é «sem permissão para a página»,
+    // não para uma acção.
     const motivo =
-      acesso === 'sem_cargo'
-        ? { texto: t('rota.sem_permissao_pagina'), id: 'sem-permissao-role' }
-        : { texto: t('rota.sem_permissao_accao'), id: 'sem-permissao-action' };
+      acesso === 'sem_permissao' && roles
+        ? { texto: t('rota.sem_permissao_accao'), id: 'sem-permissao-action' }
+        : { texto: t('rota.sem_permissao_pagina'), id: 'sem-permissao-role' };
     toast.error(motivo.texto, { id: motivo.id, duration: 4000 });
     return <Navigate to="/" replace />;
   }

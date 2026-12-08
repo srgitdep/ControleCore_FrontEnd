@@ -82,6 +82,32 @@ describe('decidirAcesso', () => {
     });
   });
 
+  describe('só pela permissão (o Financeiro: `requiredPermission` sem `roles`)', () => {
+    const FINANCEIRO = { requiredPermission: 'read:financeiro' };
+
+    it('🔴 o gerente sem read:financeiro não entra', () => {
+      expect(decidirAcesso(FINANCEIRO, ehGerente, semPermissoes)).toBe('sem_permissao');
+    });
+
+    it('o gerente com read:financeiro entra', () => {
+      expect(decidirAcesso(FINANCEIRO, ehGerente, com('read:financeiro'))).toBe('permitido');
+    });
+
+    it('um «Utilizador» com read:financeiro entra', () => {
+      expect(decidirAcesso(FINANCEIRO, ehUtilizador, com('read:financeiro'))).toBe('permitido');
+    });
+
+    it('o ADMIN entra (o hasPermission diz-lhe sempre que sim)', () => {
+      expect(decidirAcesso(FINANCEIRO, () => false, () => true)).toBe('permitido');
+    });
+
+    it('de várias permissões, basta uma (o POS: vendas ou caixas)', () => {
+      const pos = { requiredPermission: ['read:vendas', 'read:caixas'] };
+      expect(decidirAcesso(pos, ehUtilizador, com('read:caixas'))).toBe('permitido');
+      expect(decidirAcesso(pos, ehUtilizador, com('read:stock'))).toBe('sem_permissao');
+    });
+  });
+
   it('uma rota da plataforma (sem permissão alternativa) continua só por cargo', () => {
     expect(
       decidirAcesso({ roles: ['SUPER_ADMIN'] }, ehUtilizador, () => true),
