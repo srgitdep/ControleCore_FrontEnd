@@ -18,6 +18,7 @@ const SENHAS_COMUNS = new Set([
   'welcome1', 'welcome123', 'letmein1', 'senha123', 'senha1234', 'mudar123', 'teste123',
   'test1234', 'user1234', 'utilizador1', 'controlcore1', 'controlcore123', 'mocambique1',
   'maputo123', 'q1w2e3r4', '1q2w3e4r', '1qaz2wsx', 'zaq12wsx', 'asdf1234', 'qwer1234',
+  'controlbusiness1', 'controlbusiness123',
 ]);
 
 export type ProblemaSenha = 'curta' | 'longa' | 'sem_letra' | 'sem_numero' | 'comum';
