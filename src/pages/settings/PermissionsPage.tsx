@@ -17,7 +17,16 @@ import { api } from '@/shared/config';
 import { mensagemDeErro } from '@/shared/utils';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 
-export function PermissionsPage() {
+/**
+ * Os perfis de acesso e a matriz de cada um.
+ *
+ * Numa empresa vive no separador «Permissões» das Configurações da Empresa
+ * (`dentroDasConfiguracoes`); o Super Admin da plataforma, que não tem Configurações da
+ * Empresa, abre-a sozinha em `/permissoes` para editar os perfis de sistema.
+ */
+export function PermissionsPage({
+  dentroDasConfiguracoes = false,
+}: { dentroDasConfiguracoes?: boolean } = {}) {
   const { t } = useTranslation('shell');
   const hasRole = useAuthStore((s) => s.hasRole);
   const queryClient = useQueryClient();
@@ -189,7 +198,15 @@ export function PermissionsPage() {
      * `h-[calc(100vh-120px)]` assumia um cabeçalho que em mobile tem outra medida.
      *
      * Abaixo de `lg`, a barra dá lugar a um selector e a altura passa a natural. */
-    <div className="mx-auto flex max-w-7xl flex-col gap-4 lg:h-[calc(100vh-120px)] lg:flex-row lg:gap-6">
+    // Dentro das Configurações, o título e a barra de separadores ocupam mais ~180px: com a
+    // mesma altura, a página passava o fundo do ecrã e as listas deixavam de caber.
+    <div
+      className={
+        dentroDasConfiguracoes
+          ? 'mx-auto flex max-w-7xl flex-col gap-4 lg:h-[calc(100vh-300px)] lg:min-h-[28rem] lg:flex-row lg:gap-6'
+          : 'mx-auto flex max-w-7xl flex-col gap-4 lg:h-[calc(100vh-120px)] lg:flex-row lg:gap-6'
+      }
+    >
 
       {/* ── Escolha do perfil, em ecrã estreito ──────────────────────────────
           Um `<select>` em vez da lista: doze perfis numa lista vertical seriam mais

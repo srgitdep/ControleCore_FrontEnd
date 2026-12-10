@@ -1,5 +1,10 @@
 {
   "titulo": "Configurações da Empresa",
+  "separadores": {
+    "etiqueta": "Secções das configurações",
+    "geral": "Geral",
+    "permissoes": "Permissões"
+  },
   "fiscalidade": {
     "titulo": "Fiscalidade",
     "descricao": "Como a sua empresa cobra os impostos aos clientes.",

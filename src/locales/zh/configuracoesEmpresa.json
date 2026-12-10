@@ -1,5 +1,10 @@
 {
   "titulo": "公司设置",
+  "separadores": {
+    "etiqueta": "设置分区",
+    "geral": "常规",
+    "permissoes": "权限"
+  },
   "fiscalidade": {
     "titulo": "税务",
     "descricao": "贵公司如何向客户收取税款。",

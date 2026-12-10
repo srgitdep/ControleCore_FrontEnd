@@ -1,5 +1,10 @@
 {
   "titulo": "Company Settings",
+  "separadores": {
+    "etiqueta": "Settings sections",
+    "geral": "General",
+    "permissoes": "Permissions"
+  },
   "fiscalidade": {
     "titulo": "Tax",
     "descricao": "How your company charges taxes to customers.",
