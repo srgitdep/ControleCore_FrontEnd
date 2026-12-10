@@ -54,8 +54,12 @@ export const transferenciasApi = {
   },
 
   /** Aprovar ou recusar as linhas por decidir do pedido. */
-  decidirGrupo: async (grupoId: string, decisao: 'APROVAR' | 'RECUSAR', motivo?: string) => {
-    const { data } = await api.post<ResultadoDaAccaoDoGrupo>(`/transferencias-loja/grupos/${grupoId}/decidir`, { decisao, motivo });
+  decidirGrupo: async (grupoId: string, decisao: 'APROVAR' | 'RECUSAR', motivo?: string, ignorarMinimo?: boolean) => {
+    const { data } = await api.post<ResultadoDaAccaoDoGrupo>(`/transferencias-loja/grupos/${grupoId}/decidir`, {
+      decisao,
+      motivo,
+      ignorarMinimo,
+    });
     return data;
   },
 
@@ -75,9 +79,15 @@ export const transferenciasApi = {
     return data;
   },
 
-  /** Aprovar reserva o stock na origem; recusar não mexe em nada. */
-  decidir: async (id: string, decisao: 'APROVAR' | 'RECUSAR', motivo?: string) => {
-    const { data } = await api.post(`/transferencias-loja/${id}/decidir`, { decisao, motivo });
+  /**
+   * Aprovar reserva o stock na origem; recusar não mexe em nada. Por omissão a origem fica no
+   * seu mínimo e pode aprovar-se menos do que o pedido; `ignorarMinimo` leva tudo o que está livre.
+   */
+  decidir: async (id: string, decisao: 'APROVAR' | 'RECUSAR', motivo?: string, ignorarMinimo?: boolean) => {
+    const { data } = await api.post<{ quantidadeSolicitada: number; quantidadeExpedida: number | null }>(
+      `/transferencias-loja/${id}/decidir`,
+      { decisao, motivo, ignorarMinimo },
+    );
     return data;
   },
 

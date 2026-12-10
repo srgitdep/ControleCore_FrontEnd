@@ -8,6 +8,8 @@ import { BarraDaPagina } from '@/shared/ui';
 import { TabelaTransferencias } from '../components/TabelaTransferencias';
 import { MotivoAccaoModal } from '../components/MotivoAccaoModal';
 import { ReceberTransferenciaModal } from '../components/ReceberTransferenciaModal';
+import { AprovarTransferenciaModal } from '../components/AprovarTransferenciaModal';
+import { temCorte } from '../domain/aprovacao';
 import { DetalheTransferenciaDrawer } from '../components/DetalheTransferenciaDrawer';
 import { DetalheDoPedidoEmMassa } from '../components/DetalheDoPedidoEmMassa';
 import { NovaTransferenciaEmMassa } from '../components/NovaTransferenciaEmMassa';
@@ -45,6 +47,7 @@ export function TransferenciasPage() {
   const [ate, setAte] = useState('');
 
   const [aRecusar, setARecusar] = useState<LinhaTransferencia | null>(null);
+  const [aAprovar, setAAprovar] = useState<LinhaTransferencia | null>(null);
   const [aCancelar, setACancelar] = useState<LinhaTransferencia | null>(null);
   const [aReceber, setAReceber] = useState<LinhaTransferencia | null>(null);
   const [detalheAberto, setDetalheAberto] = useState<string | null>(null);
@@ -169,7 +172,12 @@ export function TransferenciasPage() {
         <TabelaTransferencias
           linhas={lista?.dados ?? []}
           isLoading={isLoading}
-          onAprovar={(linha) => decidir.mutate({ id: linha.id, decisao: 'APROVAR' })}
+          onAprovar={(linha) =>
+            // Com corte, quem aprova escolhe; sem corte continua a ser um clique.
+            temCorte(linha.previsaoAprovacao)
+              ? setAAprovar(linha)
+              : decidir.mutate({ id: linha.id, decisao: 'APROVAR' })
+          }
           onRecusar={setARecusar}
           onExpedir={(linha) => expedir.mutate(linha.id)}
           onReceber={setAReceber}
@@ -189,6 +197,21 @@ export function TransferenciasPage() {
           </div>
         )}
       </div>
+
+      {aAprovar?.previsaoAprovacao && (
+        <AprovarTransferenciaModal
+          produto={aAprovar.produto.nome}
+          previsao={aAprovar.previsaoAprovacao}
+          isSubmitting={decidir.isPending}
+          onClose={() => setAAprovar(null)}
+          onConfirm={(ignorarMinimo) =>
+            decidir.mutate(
+              { id: aAprovar.id, decisao: 'APROVAR', ignorarMinimo },
+              { onSuccess: () => setAAprovar(null) },
+            )
+          }
+        />
+      )}
 
       <MotivoAccaoModal
         isOpen={!!aRecusar}

@@ -99,7 +99,7 @@ export function useSolicitarEmMassa() {
 }
 
 type AccaoDoGrupo =
-  | { tipo: 'decidir'; decisao: 'APROVAR' | 'RECUSAR'; motivo?: string }
+  | { tipo: 'decidir'; decisao: 'APROVAR' | 'RECUSAR'; motivo?: string; ignorarMinimo?: boolean }
   | { tipo: 'expedir' }
   | { tipo: 'receber'; quantidades?: Record<string, number> }
   | { tipo: 'cancelar'; motivo: string };
@@ -113,7 +113,7 @@ export function useAccaoDoGrupo(grupoId: string) {
     mutationFn: (accao: AccaoDoGrupo) => {
       switch (accao.tipo) {
         case 'decidir':
-          return transferenciasApi.decidirGrupo(grupoId, accao.decisao, accao.motivo);
+          return transferenciasApi.decidirGrupo(grupoId, accao.decisao, accao.motivo, accao.ignorarMinimo);
         case 'expedir':
           return transferenciasApi.expedirGrupo(grupoId);
         case 'receber':
@@ -136,13 +136,27 @@ export function useDecidirTransferencia() {
   const invalidar = useInvalidarTransferencias();
 
   return useMutation({
-    mutationFn: ({ id, decisao, motivo }: { id: string; decisao: 'APROVAR' | 'RECUSAR'; motivo?: string }) =>
-      transferenciasApi.decidir(id, decisao, motivo),
-    onSuccess: (_dados, variaveis) => {
+    mutationFn: ({
+      id,
+      decisao,
+      motivo,
+      ignorarMinimo,
+    }: {
+      id: string;
+      decisao: 'APROVAR' | 'RECUSAR';
+      motivo?: string;
+      ignorarMinimo?: boolean;
+    }) => transferenciasApi.decidir(id, decisao, motivo, ignorarMinimo),
+    onSuccess: (dados, variaveis) => {
+      const aprovada = dados?.quantidadeExpedida;
+      // Uma aprovação que ficou abaixo do pedido diz quanto: era o corte silencioso que fazia
+      // a lista e a recepção mostrarem números diferentes.
       toast.success(
-        variaveis.decisao === 'APROVAR'
-          ? i18n.t('transferencias:hooks.aprovada')
-          : i18n.t('transferencias:hooks.recusada'),
+        variaveis.decisao !== 'APROVAR'
+          ? i18n.t('transferencias:hooks.recusada')
+          : aprovada != null && aprovada < dados.quantidadeSolicitada
+            ? i18n.t('transferencias:hooks.aprovada_parcial', { aprovada, pedida: dados.quantidadeSolicitada })
+            : i18n.t('transferencias:hooks.aprovada'),
       );
       invalidar();
     },

@@ -32,7 +32,9 @@
     "cancelar": "取消",
     "confirmar_recepcao": "确认收货",
     "ver": "查看",
-    "vazio": "没有登记任何门店间调拨。"
+    "vazio": "没有登记任何门店间调拨。",
+    "segue": "→ 发出 {{n}}",
+    "so_sem_baixar": "不低于来源最低库存时仅 {{n}}"
   },
   "detalhe": {
     "titulo": "调拨详情",
@@ -84,7 +86,8 @@
     "cancelada": "调拨已取消。",
     "erro_cancelar": "无法取消。",
     "pedido_criado_other": "申请 {{referencia}} 已创建（{{count}} 件商品）。",
-    "erro_grupo": "无法执行该操作。"
+    "erro_grupo": "无法执行该操作。",
+    "aprovada_parcial": "已批准 {{pedida}} 件中的 {{aprovada}} 件。"
   },
   "nova": {
     "titulo": "新建调拨",
@@ -148,7 +151,13 @@
     "cancelar_todas": "取消剩余的",
     "receber_ajuda": "接收已发出的数量。如需登记某行的差异，请在列表中对该行使用“确认收货”。",
     "resultado": "已完成 {{feitas}} · 失败 {{falhadas}} · 其他状态 {{ignoradas}}",
-    "quantidades": "申请 {{pedida}} · 发出 {{expedida}} · 收货 {{recebida}}"
+    "quantidades": "申请 {{pedida}} · 发出 {{expedida}} · 收货 {{recebida}}",
+    "corte_titulo": "并非全部都能在来源最低库存之上调出",
+    "corte_texto": "有 {{n}} 个商品在保留来源最低库存的情况下，批准数量少于申请数量：",
+    "corte_linha": "{{produto}}：申请 {{pedida}} · 保留最低库存 {{cedivel}} · 最多 {{maximo}}",
+    "aprovar_respeitando": "在最低库存之上批准",
+    "aprovar_tudo": "批准全部可用数量",
+    "previsao": "批准时：保留最低库存 {{cedivel}} · 最多 {{maximo}}"
   },
   "filtros": {
     "pesquisa": "参考编号（TRF-…）",
@@ -157,5 +166,16 @@
     "desde": "自",
     "ate": "至",
     "limpar": "清除筛选"
+  },
+  "aprovar": {
+    "titulo": "批准调拨",
+    "explicacao": "申请了 {{pedida}} 件 {{produto}}。来源有 {{disponivel}} 件可用，最低库存为 {{minimo}}。",
+    "opcao_minimo": "批准 {{n}} 件——来源保留 {{fica}} 件，即最低库存",
+    "opcao_minimo_nada": "不低于来源最低库存时无法调出任何商品",
+    "opcao_tudo": "批准 {{n}} 件——来源保留 {{fica}} 件，低于最低库存 {{minimo}}",
+    "opcao_tudo_ajuda": "用于清空来源或处理紧急需求。来源之后需要补货。",
+    "sem_stock": "来源已无该商品的可用库存。请拒绝调拨或等待到货。",
+    "confirmar": "批准",
+    "cancelar": "取消"
   }
 }
