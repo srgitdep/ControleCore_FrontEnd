@@ -70,7 +70,7 @@ import { FornecedorVitrinePage } from '@/features/fornecedores';
 import { ArmazensPage } from '@/features/armazens';
 import { RecursosHumanosPage } from '@/features/hr';
 import { useAuth, usePermissions } from '@/features/auth';
-import { PERMISSAO_DA_PAGINA, destinoInicial } from './permissaoDaPagina';
+import { ACESSO_AS_CONFIGURACOES, PERMISSAO_DA_PAGINA, destinoInicial } from './permissaoDaPagina';
 import type { PaginaComPermissao } from './permissaoDaPagina';
 
 function RootRedirectOrLanding() {
@@ -98,6 +98,18 @@ function soComPermissao(pagina: PaginaComPermissao, rotas: RouteObject[]): Route
     element: <ProtectedRoute requiredPermission={PERMISSAO_DA_PAGINA[pagina]} />,
     children: rotas,
   };
+}
+
+/**
+ * `/permissoes`. Numa empresa, as Permissões são um separador das Configurações da Empresa
+ * (10/12/2026), e o endereço antigo — favoritos, ou o `destinoInicial` de quem só tem
+ * `manage:users` — abre esse separador. O Super Admin da plataforma não tem Configurações da
+ * Empresa: continua a editar aqui os perfis de sistema.
+ */
+function PaginaDasPermissoes() {
+  const { hasRole } = useAuth();
+  if (hasRole(['SUPER_ADMIN'])) return <PermissionsPage />;
+  return <Navigate to="/configuracoes-empresa?tab=permissoes" replace />;
 }
 
 export const router = createBrowserRouter([
@@ -245,15 +257,21 @@ export const router = createBrowserRouter([
             children: [{ index: true, element: <AdesoesPage /> }]
           },
           soComPermissao('/utilizadores', [{ path: '/utilizadores', element: <UsersPage /> }]),
-          soComPermissao('/permissoes', [{ path: '/permissoes', element: <PermissionsPage /> }]),
+          soComPermissao('/permissoes', [{ path: '/permissoes', element: <PaginaDasPermissoes /> }]),
           {
             // As configurações da própria empresa (não a lista de clientes da
             // plataforma, essa é `/empresas`, Super Admin). EDITAR_EMPRESA no backend
             // já aceita o ADMIN da própria empresa — aqui só se condiciona o menu/rota.
             // Continua também pelo cargo: o gestor escolhe aqui o seu relatório diário,
-            // que o servidor aceita pelo cargo (`RolesGuard`).
+            // que o servidor aceita pelo cargo (`RolesGuard`). As Permissões são um
+            // separador desta página, e a permissão delas também a abre.
             path: '/configuracoes-empresa',
-            element: <ProtectedRoute roles={['ADMIN', 'MANAGER']} permissaoAlternativa="manage:empresa" />,
+            element: (
+              <ProtectedRoute
+                roles={[...ACESSO_AS_CONFIGURACOES.cargos]}
+                permissaoAlternativa={[ACESSO_AS_CONFIGURACOES.geral, ACESSO_AS_CONFIGURACOES.permissoes]}
+              />
+            ),
             children: [{ index: true, element: <ConfiguracoesEmpresaPage /> }]
           },
 

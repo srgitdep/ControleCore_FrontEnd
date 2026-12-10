@@ -41,7 +41,7 @@ import { definirIdiomaApi } from '@/features/auth/api/auth.api';
 import { SelectorIdioma } from '@/shared/ui';
 import { caminhoActivo } from './caminhoActivo';
 import { entradaVisivel } from './entradaVisivel';
-import { PERMISSAO_DA_PAGINA } from '@/router/permissaoDaPagina';
+import { ACESSO_AS_CONFIGURACOES, PERMISSAO_DA_PAGINA } from '@/router/permissaoDaPagina';
 
 type ChaveItem =
   | 'dashboard' | 'empresas' | 'adesoes' | 'modulos' | 'utilizadores' | 'permissoes' | 'configuracoesEmpresa'
@@ -127,11 +127,21 @@ const navGroups: NavGroup[] = [
       // O catálogo global do que uma empresa pode contratar — plataforma, não operação.
       { chave: 'modulos', icon: Blocks, path: '/modulos', roles: ['SUPER_ADMIN'] },
       { chave: 'utilizadores', icon: Users, path: '/utilizadores', permissao: PERMISSAO_DA_PAGINA['/utilizadores'], soPelaPermissao: true },
-      { chave: 'permissoes', icon: Settings, path: '/permissoes', permissao: PERMISSAO_DA_PAGINA['/permissoes'], soPelaPermissao: true },
+      // Só o Super Admin da plataforma, que edita lá os perfis de sistema e não tem
+      // Configurações da Empresa. Numa empresa, as Permissões são um separador das
+      // Configurações (10/12/2026) e saíram daqui.
+      { chave: 'permissoes', icon: Settings, path: '/permissoes', roles: ['SUPER_ADMIN'] },
       // A própria empresa, não a lista de clientes da plataforma (essa é «empresas», acima).
       // Continua também pelo cargo: o gestor escolhe lá o seu relatório diário de vendas, que
-      // o servidor aceita pelo cargo (`RolesGuard`), sem permissão do perfil.
-      { chave: 'configuracoesEmpresa', icon: Settings, path: '/configuracoes-empresa', roles: ['ADMIN', 'MANAGER'], permissao: 'manage:empresa' },
+      // o servidor aceita pelo cargo (`RolesGuard`), sem permissão do perfil. Aparece também a
+      // quem só pode gerir as Permissões, que vivem lá.
+      {
+        chave: 'configuracoesEmpresa',
+        icon: Settings,
+        path: '/configuracoes-empresa',
+        roles: [...ACESSO_AS_CONFIGURACOES.cargos],
+        permissao: [ACESSO_AS_CONFIGURACOES.geral, ACESSO_AS_CONFIGURACOES.permissoes],
+      },
     ]
   },
   {

@@ -24,6 +24,16 @@ describe('decidirAcesso', () => {
     ).toBe('sem_cargo');
   });
 
+  it('várias permissões alternativas: basta uma (as Configurações abrem com manage:empresa ou manage:users)', () => {
+    const configuracoes = {
+      roles: ['ADMIN', 'MANAGER'],
+      permissaoAlternativa: ['manage:empresa', 'manage:users'],
+    };
+    expect(decidirAcesso(configuracoes, ehUtilizador, com('manage:users'))).toBe('permitido');
+    expect(decidirAcesso(configuracoes, ehUtilizador, com('manage:empresa'))).toBe('permitido');
+    expect(decidirAcesso(configuracoes, ehUtilizador, semPermissoes)).toBe('sem_cargo');
+  });
+
   describe('perfil próprio da empresa', () => {
     it('um «Utilizador» com read:financeiro abre o Financeiro, que é de gerentes', () => {
       expect(
