@@ -1,4 +1,4 @@
-# Plano de Implementação — ControlCore (Front-End + Back-End, unificado)
+# Plano de Implementação — ControlBusiness (Front-End + Back-End, unificado)
 
 > Documento único, replicado tal e qual nos dois repositórios
 > (`ControleCore_BackEnd/Docs/plano_implementacao.md` e
@@ -1772,7 +1772,7 @@ esse merge trouxe.
     *apple-touch*) e *service worker* (`vite-plugin-pwa`, **dependência nova**) com âmbito `/estafeta/`
   - **Sem ligação** há um aviso fixo e os botões ficam desactivados: nada finge ter sido enviado. Se a rede cair a meio, mantém-se a sessão boa em vez de a deitar fora
 
-  > **A PWA é só do estafeta, de propósito.** O ControlCore, a loja e o portal do fornecedor **não** são PWA. Por isso o plugin corre com `manifest: false` e `injectRegister: false`: o
+  > **A PWA é só do estafeta, de propósito.** O ControlBusiness, a loja e o portal do fornecedor **não** são PWA. Por isso o plugin corre com `manifest: false` e `injectRegister: false`: o
   > manifest liga-se (e o *service worker* regista-se, com âmbito `/estafeta/`) só quando a aplicação do estafeta monta, e o `index.html` **não tem** manifest — confirmado no `dist`. Um
   > *worker* de âmbito `/` serviria páginas guardadas ao ERP inteiro. Também **sem precache**: a aplicação é uma só e grande, e só uma parte é do estafeta; guarda-se o que se usa
   > (`runtimeCaching`: ficheiros com *hash* em `/assets/` por `CacheFirst`; páginas `/estafeta` por `NetworkFirst`). **O *service worker* nunca guarda a API** (confirmado no `dist/sw.js`):
@@ -1922,7 +1922,7 @@ esse merge trouxe.
 ### Fase 47 — Notificações dentro da aplicação: cliente, gestão e estafeta (12 Out 2026)
 
 - **2026-10-12 · [BE+FE] · Antonio Mambo** — `feat/notificacoes-na-aplicacao` nos dois repositórios (plano §4.7, aprovado em 2026-10-12 com as recomendações; **uma migração aditiva**)
-  - **Pedido do utilizador:** tudo o que acontece com um pedido e uma entrega — embalado, entregue ao estafeta, a caminho, **o estafeta chegou**, entregue, falhada — tem de aparecer **dentro** do ControlCore a quem está envolvido, sem SMS nem WhatsApp. Substitui o ecrã de Webhooks.
+  - **Pedido do utilizador:** tudo o que acontece com um pedido e uma entrega — embalado, entregue ao estafeta, a caminho, **o estafeta chegou**, entregue, falhada — tem de aparecer **dentro** do ControlBusiness a quem está envolvido, sem SMS nem WhatsApp. Substitui o ecrã de Webhooks.
   - feat(dados): tabela `notificacoes` (uma linha por destinatário: `FUNCIONARIO`, `ESTAFETA` ou `CLIENTE`; guarda o **tipo e os parâmetros**, nunca a frase, para o ecrã a dizer na língua de quem lê) e `entregas_pedido.chegouEm`. Migração `20261011170000_notificacoes_na_aplicacao`, só aditiva.
   - feat(notificacao): `NotificacaoService` (criar, listar, contar, marcar lida, retenção: lidas 30 dias, não lidas 90); **cada pessoa só lê as suas** — o destinatário vem sempre do token e está na própria condição de cada consulta. `AvisosDaAplicacaoService` tem a tabela inteira «quem é avisado de quê» num só sítio;
     `DestinatariosDaGestaoService` escolhe a gestão **por permissão** (`VER_ENTREGAS`, `GERIR_PEDIDOS_COMMERCE`) com a mesma regra do `PermissoesGuard`, extraída para `satisfazPermissao` (o guard passou a usá-la).
@@ -2918,10 +2918,10 @@ esse merge trouxe.
 
 Detalhe e valores no guia `migracao_neon_supabase.md`, Fase 4.
 
-- [ ] **Não arrancar o backend local até haver ambiente de desenvolvimento.** O `.env` local e o ambiente `dev` do Infisical apontam para o Neon de produção, que é a cópia de rollback. Um arranque escreveria no Neon, e os crons mandariam mensagens a pessoas reais com dados desactualizados.
+- [ ] **O backend local corre contra a produção.** O ambiente `dev` do Infisical aponta para a produção do Supabase, por decisão do responsável (10/12/2026). Um arranque local escreve em dados reais, e os crons mandam mensagens a pessoas reais. **O `.env` local continua no Neon** (a cópia de rollback): arrancar só com `npm run start:dev:infisical`, nunca com `npm run start:dev`. Fica resolvido com o ambiente de desenvolvimento (abaixo).
 - [ ] **Testar na aplicação:** login, imagens no backoffice, upload de uma imagem nova e uma venda.
-- [ ] **Infisical:** `DATABASE_URL`, `DIRECT_URL` (nova) e `AWS_*` com os valores do Supabase.
-- [ ] **Ambiente de desenvolvimento:** um projecto Supabase próprio, copiado com `pg_dump` (nunca de produção), com o Infisical `dev` a apontar para ele.
+- [x] **Infisical** — feito em 2026-12-10: `DATABASE_URL`, `DIRECT_URL` (nova) e `AWS_*` com os valores do Supabase em `dev` e `prod`, lidas de volta iguais às do Fly. O `prod` tem só estas 7; o resto dos segredos de produção está só no Fly.
+- [ ] **Ambiente de desenvolvimento:** um projecto Supabase próprio, com o Infisical `dev` a apontar para ele. O Neon só tem a branch de produção, por isso não há dados de dev para trazer: schema sem dados e histórico das migrações copiados da produção (`pg_dump --schema-only` e `--data-only --table=public._prisma_migrations`), mais dados de teste. Nunca dados de produção.
 - [ ] **Plano do Supabase:** o gratuito não tem backups automáticos e pausa ao fim de 7 dias sem uso. Decidir o Pro. Enquanto for o gratuito, fazer `pg_dump` de produção antes de cada deploy com migração.
 - [ ] **Desligar o Neon:** ao fim de 1 a 2 semanas sem problemas, e só com o OK do responsável. Antes, um último `pg_dump` de arquivo. Até lá não se apaga nada no Neon, e o `migracao.env` fica (tem os valores para o rollback).
 - [ ] **Comentários do `fly.toml` e do `.env.example`** que ainda falam do Neon: actualizar com o próximo deploy de código. Mudá-los sozinhos dispara um deploy.
@@ -3136,7 +3136,7 @@ no caixa nesse momento — fica como conta a receber do estafeta até ao acerto.
       atribuir → recolhida → em rota → entregue:** ⏳. **E — acerto de contas:** ⏳. **F — entrega falhada e devolução:** ⏳.
       **G — conferir tudo no Histórico do Sistema:** ⏳. **Achados do ensaio:** (1) o checkout com a conta de outra empresa
       dava «Loja não encontrada» — remendado na Fase 34, resolvido de raiz pela §4.4; (2) o e-mail do estafeta cai no spam.
-- [ ] **E-mails do sistema vão para o spam.** O envio é por uma conta Gmail normal ("ControlCore Support", `SMTP_USER`),
+- [ ] **E-mails do sistema vão para o spam.** O envio é por uma conta Gmail normal ("ControlBusiness Support", `SMTP_USER`),
       sem domínio próprio. Afecta todos os e-mails (fornecedor, recuperação de senha, estafeta). Solução: domínio da
       empresa com **SPF e DKIM** ou um serviço de e-mail transaccional. Por decidir e planear.
 - [ ] **Fase 4 — O estafeta na rua.** Plano detalhado em **§4.5** (aprovado em 2026-10-10; **4A e 4B feitas**, falta a 4C — o teste num telemóvel real). Aplicação web (PWA): entrar com o
@@ -3155,7 +3155,7 @@ no caixa nesse momento — fica como conta a receber do estafeta até ao acerto.
   - [x] **5C — Rota prevista e tempo estimado.** Escrita em 2026-10-11 (Fase 43) para o OpenRouteService e **desligada sem `ORS_API_KEY`**. Falta confirmar a cota/termos do plano gratuito e criar a chave.
   - [ ] **5D — Fecho.** Teste real, num telemóvel, de uma entrega seguida do outro lado; documentação.
 - [ ] **Notificações dentro da aplicação (cliente, gestão e estafeta).** *(N1–N3 feitas em 2026-10-12, Fase 47; falta o teste real em telemóvel.)* Pedido do utilizador em 2026-10-11: tudo o que muda num pedido e numa
-      entrega — embalado, entregue ao estafeta, a caminho, **o estafeta chegou**, entregue, falhada — tem de aparecer **dentro** do ControlCore a quem está envolvido,
+      entrega — embalado, entregue ao estafeta, a caminho, **o estafeta chegou**, entregue, falhada — tem de aparecer **dentro** do ControlBusiness a quem está envolvido,
       sem SMS nem WhatsApp. O cliente é quem mais precisa de saber. Plano detalhado em **§4.7** (rascunho, a aguardar aprovação). Substitui o ecrã de Webhooks, que sai do menu.
   - [x] **N1 — Servidor.** Feita em 2026-10-12 (Fase 47). Tabela `notificacoes` (migração), serviço que cria e empurra por WebSocket, três pontos de leitura (um por tipo de utilizador), a operação «Cheguei».
   - [x] **N2 — Os ecrãs.** Feita em 2026-10-12 (Fase 47). Sino com contador e lista no cabeçalho do cliente, da gestão e do estafeta; avisos em tempo real; «Cheguei» na aplicação do estafeta.
@@ -4095,7 +4095,7 @@ cd C:/Documentos/SRG/ControlCore/ControleCore_FrontEnd && npm run lint && npm ru
 #### Backlog da equipa — histórias e sprints
 
 **Épico:** levar as compras do Compra Fácil a casa do cliente.
-**Equipa:** desenvolvimento ControlCore · **Sprints:** 6 × 2 semanas · **Total:** 124 pontos · *revisto em 2026-09-24*
+**Equipa:** desenvolvimento ControlBusiness · **Sprints:** 6 × 2 semanas · **Total:** 124 pontos · *revisto em 2026-09-24*
 
 > **Como usar este documento.** É o que se lê no refinamento e se tem aberto durante o
 > sprint. Cada história diz o que entregar, quando está pronta e que tarefas tem.
@@ -4134,7 +4134,7 @@ stock é reposto e a venda é anulada. Não fica dinheiro nem stock por explicar
 | --- | --- |
 | **Pedido** | O que já existe. O processo entre o checkout e a venda. |
 | **Entrega** (`EntregaPedido`) | A viagem até casa do cliente. Tem vida própria: um pedido pode existir sem entrega (levantamento), uma entrega nunca existe sem pedido. |
-| **Estafeta** | Quem faz a entrega. Não é um `User` do ControlCore — é um tipo de utilizador novo, com login e token próprios. |
+| **Estafeta** | Quem faz a entrega. Não é um `User` do ControlBusiness — é um tipo de utilizador novo, com login e token próprios. |
 | **Zona de entrega** | Onde a loja entrega e por quanto. Definida por bairro/cidade ou por raio em km à volta da loja. |
 | **Cotação** | A pergunta "quanto custa entregar nesta morada?", respondida antes de o cliente confirmar. |
 | **Acerto de contas** | O fecho do turno do estafeta: o dinheiro que ele cobrou na rua entra no caixa. |
@@ -5381,7 +5381,7 @@ pelo `OperarEntregaService`. Diverge do literal do §4.1 em dois pontos, justifi
 | **Estafeta** | Só as **suas** entregas: ver, recolher, iniciar rota, entregar, falhar; mudar o seu estado; sair. Não atribui, não devolve, não vê as dos outros nem nada de gestão |
 | **Gestor** | Como hoje (atribuir, devolver, acertar). Desactivar um estafeta **tira-lhe o acesso no pedido seguinte** |
 
-O estafeta **não tem perfil nem permissões** do ControlCore: é uma identidade própria (D10 do §4.1), como o cliente e o fornecedor.
+O estafeta **não tem perfil nem permissões** do ControlBusiness: é uma identidade própria (D10 do §4.1), como o cliente e o fornecedor.
 
 ##### Regras de negócio
 
@@ -5512,7 +5512,7 @@ O estafeta **não tem perfil nem permissões** do ControlCore: é uma identidade
 2. Uma só sessão por estafeta de cada vez **não** é imposta: um telemóvel perdido resolve-se desactivando ou repondo a senha.
 3. Não há renovação do token: ao fim de 12 h entra-se outra vez, no início do turno.
 4. O volume é pequeno (dezenas de estafetas): a consulta de 30 s e a lista sem paginação chegam.
-5. Os ícones e a cor da aplicação usam a identidade já existente do ControlCore (não há desenho novo).
+5. Os ícones e a cor da aplicação usam a identidade já existente do ControlBusiness (não há desenho novo).
 6. **A fila offline não se faz nesta fase.** Se houver prazo, é a primeira coisa a acrescentar (uma entrega marcada sem rede é o pior caso na rua).
 
 #### 8. Perguntas em aberto
@@ -5736,7 +5736,7 @@ Manual: o guião da 5D.
 
 #### 2. Interpretação
 
-Um **centro de notificações** dentro do ControlCore, igual para os três tipos de utilizador: cada mudança relevante gera uma notificação **guardada** para quem deve saber, **empurrada em tempo real** se essa pessoa tiver a aplicação aberta, e **visível depois** num sino com contador e numa lista — para quem abre a aplicação mais tarde. O cliente é o destinatário prioritário. O texto não se guarda pronto: guarda-se o tipo e os parâmetros, e o ecrã traduz na língua de quem lê (pt/en).
+Um **centro de notificações** dentro do ControlBusiness, igual para os três tipos de utilizador: cada mudança relevante gera uma notificação **guardada** para quem deve saber, **empurrada em tempo real** se essa pessoa tiver a aplicação aberta, e **visível depois** num sino com contador e numa lista — para quem abre a aplicação mais tarde. O cliente é o destinatário prioritário. O texto não se guarda pronto: guarda-se o tipo e os parâmetros, e o ecrã traduz na língua de quem lê (pt/en).
 
 #### 3. Decisões de arquitectura
 
@@ -6547,7 +6547,7 @@ Acrescentar o mandarim às línguas da interface, das mensagens do servidor, dos
 
 #### 1. Objectivo
 
-O Super Admin é quem opera a plataforma ControlCore: aprova clientes, decide o que cada um contrata, presta suporte e responde quando algo corre mal. Hoje tem poucos poderes próprios, e vários dos que tem **não lhe são exclusivos**: o ADMIN de qualquer empresa também os tem. Este plano fecha primeiro esses furos e depois dá ao Super Admin o que lhe falta para operar o negócio.
+O Super Admin é quem opera a plataforma ControlBusiness: aprova clientes, decide o que cada um contrata, presta suporte e responde quando algo corre mal. Hoje tem poucos poderes próprios, e vários dos que tem **não lhe são exclusivos**: o ADMIN de qualquer empresa também os tem. Este plano fecha primeiro esses furos e depois dá ao Super Admin o que lhe falta para operar o negócio.
 
 #### 2. O que o Super Admin pode fazer hoje (levantado do código em 2026-10-26)
 
