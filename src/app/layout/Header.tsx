@@ -17,7 +17,7 @@ import { useFonteDaGestao } from '@/shared/notificacoes/useFonteDaGestao';
  *
  * `/configuracoes` e `/fornecedores` saíram — a primeira era um placeholder, a segunda
  * passou a separador das Compras. `/armazens`, `/lojas`, `/financeiro` e `/permissoes`
- * estavam a faltar e mostravam «ControlCore».
+ * estavam a faltar e mostravam «ControlBusiness».
  */
 const PAGE_TITLES = {
   '/dashboard':     'dashboard',

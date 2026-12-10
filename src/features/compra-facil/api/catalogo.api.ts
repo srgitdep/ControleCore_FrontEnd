@@ -6,7 +6,7 @@ import { api, enviarLinguaActiva } from '@/shared/config';
  *
  * Mesmo padrão de `mercado.api.ts` — um visitante sem conta tem de conseguir folhear a
  * loja antes de decidir criar conta, e a instância `api` partilhada atiraria qualquer
- * 401 para o fluxo de sessão do ControlCore, que não existe aqui.
+ * 401 para o fluxo de sessão do ControlBusiness, que não existe aqui.
  */
 const catalogoApi = axios.create({
   baseURL: api.defaults.baseURL,

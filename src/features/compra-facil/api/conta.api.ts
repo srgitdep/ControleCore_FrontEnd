@@ -9,7 +9,7 @@ import type { PushDoAparelho } from '@/shared/notificacoes/push';
  * NÃO USAR A INSTÂNCIA `api` PARTILHADA NAS ROTAS DA CONTA DE CLIENTE.
  * ═══════════════════════════════════════════════════════════════════════════════
  *
- * A instância `api` tenta renovar a sessão do ControlCore em cada 401 e, ao falhar,
+ * A instância `api` tenta renovar a sessão do ControlBusiness em cada 401 e, ao falhar,
  * atira para `/login` — o formulário de código de funcionário. Um cliente final não
  * tem código nenhum e nunca vai ter; acabaria diante de um ecrã onde não consegue
  * entrar, sem nada que lho explique. Mesma separação que `portal.api.ts` faz para o

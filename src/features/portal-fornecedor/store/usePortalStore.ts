@@ -12,7 +12,7 @@ import type { Conformidade, UtilizadorPortal } from '../api/portal.api';
  * pelo `ProtectedRoute`, pelo `usePermissions` e pelo widget da Mayra. Um fornecedor não tem
  * nenhuma das duas coisas: tem uma organização.
  *
- * Reaproveitar o store faria o `Sidebar` do ControlCore tentar desenhar o menu de um
+ * Reaproveitar o store faria o `Sidebar` do ControlBusiness tentar desenhar o menu de um
  * utilizador sem `role`, e o `usePermissions` avaliar permissões que não existem. É a mesma
  * razão pela qual o backend não pôs `UtilizadorFornecedor` na tabela `users`.
  *

@@ -12,7 +12,7 @@ import { api, enviarLinguaActiva } from '@/shared/config';
  * de um erro de rede seria o pior fim possível para a única página que existe para o atrair.
  *
  * `withCredentials` fica **falso**: o mercado não usa cookies, e enviá-los faria os pedidos
- * anónimos carregarem a sessão de quem tem o ControlCore aberto no mesmo browser — sem
+ * anónimos carregarem a sessão de quem tem o ControlBusiness aberto no mesmo browser — sem
  * necessidade, e a expor a sessão a uma rota que não precisa dela.
  */
 const mercadoApi = axios.create({

@@ -29,7 +29,7 @@ import type {
  * NÃO USAR A INSTÂNCIA `api` PARTILHADA NAS ROTAS DO ESTAFETA.
  * ═══════════════════════════════════════════════════════════════════════════════
  *
- * A instância `api` tenta renovar a sessão do ControlCore em cada 401 e, ao falhar, atira para `/login`.
+ * A instância `api` tenta renovar a sessão do ControlBusiness em cada 401 e, ao falhar, atira para `/login`.
  * Aqui um 401 quer dizer «a sessão do estafeta acabou» e tem o seu próprio tratamento (limpar e voltar
  * à entrada). Mesma separação de `contaApi` (cliente) e `portalApi` (fornecedor).
  */
