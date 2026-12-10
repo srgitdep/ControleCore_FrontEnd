@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0a1628; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden;
+    background: linear-gradient(160deg, #0a1628 0%, #12233d 100%); }
+  .pontos { position: absolute; inset: 0; opacity: .14;
+    background-image: radial-gradient(circle at 1px 1px, #93c5fd 1px, transparent 0); background-size: 30px 30px; }
+  .mancha { position: absolute; border-radius: 999px; filter: blur(100px); }
+  #m1 { width: 560px; height: 560px; top: -220px; right: -160px; background: rgb(37 99 235 / .30); }
+  #m2 { width: 520px; height: 520px; bottom: -260px; left: -180px; background: rgb(96 165 250 / .16); }
+
+  /* ── Marca ─────────────────────────────────────────────── */
+  #marca { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+  .linha-marca { display: flex; align-items: center; gap: 24px; }
+  .simbolo { width: 92px; height: 92px; border-radius: 26px; background: #1d4ed8; display: grid; place-items: center;
+    box-shadow: 0 18px 50px -12px rgb(29 78 216 / .7), inset 0 1px 0 rgb(255 255 255 / .18); }
+  .simbolo svg { width: 52px; height: 52px; overflow: visible; }
+  .nome { font-size: 80px; font-weight: 800; letter-spacing: -0.035em; color: #f4f8ff; line-height: 1; }
+  .nome .b { color: #60a5fa; }
+  .promessa { font-size: 27px; font-weight: 500; color: #a9bcd8; letter-spacing: -0.01em; }
+
+  /* ── Legendas ──────────────────────────────────────────── */
+  .legenda { position: absolute; left: 80px; top: 0; width: 400px; height: 720px; display: flex; flex-direction: column; justify-content: center; }
+  .legenda h2 { font-size: 54px; line-height: 1.06; font-weight: 800; letter-spacing: -0.035em; color: #f4f8ff; }
+  .legenda p { margin-top: 18px; font-size: 22px; line-height: 1.4; font-weight: 500; color: #a9bcd8; max-width: 22ch; }
+
+  /* ── Janela da aplicação ───────────────────────────────── */
+  #janela { position: absolute; left: 522px; top: 76px; width: 696px; height: 568px; border-radius: 20px; background: #fff; overflow: hidden; box-shadow: 0 50px 90px -30px rgb(0 0 0 / .75), 0 0 0 1px rgb(255 255 255 / .07); }
+  #camara { position: absolute; left: 0; top: 0; width: 696px; height: 568px; display: flex; transform-origin: 0 0; }
+  aside { width: 182px; flex-shrink: 0; border-right: 1px solid #e2e8f0; padding: 22px 14px; display: flex; flex-direction: column; position: relative; }
+  .cab { display: flex; align-items: center; gap: 9px; padding: 0 4px 22px; }
+  .mono { width: 28px; height: 28px; border-radius: 8px; background: #0f172a; color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+  .cab b { font-size: 14.5px; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
+  nav { position: relative; }
+  #realce { position: absolute; left: 0; right: 0; height: 34px; border-radius: 9px; background: #eff6ff; }
+  nav div { position: relative; height: 34px; margin-bottom: 4px; padding: 0 12px; display: flex; align-items: center; font-size: 13.5px; font-weight: 600; color: #64748b; }
+  nav div.on { color: #1d4ed8; }
+  .pe { margin-top: auto; display: flex; align-items: center; gap: 9px; padding: 0 4px; }
+  .avatar { width: 30px; height: 30px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  .pe b { display: block; font-size: 12.5px; color: #0f172a; } .pe span { font-size: 11px; color: #94a3b8; }
+
+  main { position: relative; flex: 1; background: #f8fafc; }
+  section { position: absolute; inset: 0; padding: 24px 24px; }
+  .tit { font-size: 21px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+  .sub { font-size: 12.5px; color: #64748b; margin-top: 3px; }
+
+  /* POS */
+  .pos { display: flex; gap: 14px; margin-top: 18px; }
+  .grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 252px; }
+  .prod { position: relative; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px; height: 184px; }
+  .prod .foto { height: 100px; border-radius: 9px; background: #f8fafc; display: grid; place-items: center; overflow: hidden; }
+  .prod img { height: 94px; }
+  .prod b { display: block; font-size: 12.5px; font-weight: 600; color: #0f172a; margin-top: 8px; }
+  .prod span { display: block; font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+  #toque { position: absolute; width: 56px; height: 56px; border-radius: 999px; border: 3px solid #2563eb; left: 50%; top: 46px; margin-left: -28px; }
+  .carrinho { flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; height: 380px; }
+  .carrinho h4 { font-size: 14px; font-weight: 800; color: #0f172a; }
+  .vazio { font-size: 12px; color: #94a3b8; margin-top: 14px; }
+  #item { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #eff6ff; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #item b { display: block; font-size: 12.5px; color: #0f172a; } #item span { font-size: 11.5px; color: #475569; }
+  #item i { font-style: normal; font-size: 14px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+  .total { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1px dashed #cbd5e1; }
+  .total span { font-size: 12px; color: #64748b; font-weight: 600; } .total b { font-size: 26px; font-weight: 800; color: #0f172a; white-space: nowrap; letter-spacing: -0.02em; }
+  #botao { position: relative; height: 44px; border-radius: 11px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 700; display: grid; place-items: center; overflow: hidden; }
+  #botao .ok { position: absolute; inset: 0; background: #16a34a; display: flex; align-items: center; justify-content: center; gap: 7px; }
+
+  /* Stock */
+  table { width: 100%; margin-top: 18px; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+  th { text-align: left; font-size: 11.5px; font-weight: 600; color: #64748b; padding: 11px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  td { font-size: 14px; color: #0f172a; padding: 0 16px; height: 58px; border-bottom: 1px solid #f1f5f9; position: relative; }
+  tr:last-child td { border-bottom: 0; }
+  td small { display: block; font-size: 11px; color: #94a3b8; }
+  td.n { text-align: right; font-weight: 800; font-size: 18px; width: 140px; }
+  #linha-arroz td { background: transparent; }
+  .rolo { display: inline-block; height: 26px; overflow: hidden; vertical-align: middle; position: relative; width: 30px; text-align: right; }
+  .rolo span { position: absolute; right: 0; }
+  #menos1 { display: inline-block; font-size: 11px; font-weight: 700; color: #1d4ed8; background: #dbeafe; border-radius: 999px; padding: 2px 8px; margin-right: 10px; vertical-align: middle; }
+
+  /* Painel */
+  .kpis { display: flex; gap: 12px; margin-top: 18px; }
+  .kpi { flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; }
+  .kpi > span { font-size: 12.5px; color: #64748b; font-weight: 600; } .kpi b { display: block; font-size: 30px; white-space: nowrap; font-weight: 800; color: #0f172a; margin-top: 6px; letter-spacing: -0.02em; }
+  .kpi em { font-style: normal; font-size: 15px; color: #64748b; font-weight: 700; margin-left: 4px; }
+  .grafico { margin-top: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; height: 270px; }
+  .grafico span { font-size: 12px; color: #64748b; font-weight: 600; }
+  .barras { display: flex; align-items: flex-end; gap: 10px; height: 180px; margin-top: 14px; border-bottom: 1px solid #e2e8f0; }
+  .barras div { flex: 1; background: #bfdbfe; border-radius: 6px 6px 0 0; }
+  .barras div.agora { background: #2563eb; }
+  .horas { display: flex; gap: 10px; margin-top: 6px; } .horas span { flex: 1; text-align: center; font-size: 10.5px; color: #94a3b8; font-weight: 500; }
+
+  /* Mayra */
+  .mcab { display: flex; align-items: center; gap: 11px; }
+  .orbe { width: 36px; height: 36px; border-radius: 999px; background: radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 60%, #1d4ed8); box-shadow: 0 6px 16px -6px rgb(37 99 235 / .8); }
+  .msgs { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .bolha { max-width: 360px; padding: 12px 15px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; color: #0f172a; background: #fff; border: 1px solid #e2e8f0; border-top-left-radius: 6px; }
+  .bolha.eu { align-self: flex-end; background: #2563eb; color: #fff; border: 0; border-radius: 16px; border-top-right-radius: 6px; }
+  .bolha strong { font-weight: 800; }
+  #pontinhos { display: flex; gap: 5px; padding: 14px 16px; width: 64px; }
+  #pontinhos i { width: 7px; height: 7px; border-radius: 9px; background: #94a3b8; }
+  .entrada { position: absolute; left: 24px; right: 24px; bottom: 22px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; font-size: 13px; color: #94a3b8; display: flex; align-items: center; padding: 0 14px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="pontos"></div>
+  <div class="mancha" id="m1"></div>
+  <div class="mancha" id="m2"></div>
+
+  <!-- Legendas: uma frase por momento da venda -->
+  <div class="legenda" id="c1"><h2>Uma venda na caixa.</h2><p>Arroz Agulha 1kg, 70,00 MT.</p></div>
+  <div class="legenda" id="c2"><h2>O stock baixa sozinho.</h2><p>Sem ninguém copiar nada para outra folha.</p></div>
+  <div class="legenda" id="c3"><h2>O dia fica somado.</h2><p>Faturação e vendas de hoje, à hora.</p></div>
+  <div class="legenda" id="c4"><h2>A Mayra já sabe.</h2><p>Pergunte em português. Ela responde com os números de agora.</p></div>
+
+  <div id="janela"><div id="camara">
+    <aside>
+      <div class="cab"><div class="mono">CB</div><b>ControlBusiness</b></div>
+      <nav>
+        <div id="realce"></div>
+        <div id="n0">Painel</div>
+        <div id="n1">Vendas</div>
+        <div id="n2">Produtos</div>
+        <div id="n3">Stock</div>
+        <div id="n4">Clientes</div>
+        <div id="n5">Mayra</div>
+      </nav>
+      <div class="pe"><div class="avatar">AS</div><div><b>Ana Silva</b><span>Gerente</span></div></div>
+    </aside>
+    <main>
+      <section id="s-pos">
+        <div class="tit">Vendas</div><div class="sub">Caixa 1, Loja Sede</div>
+        <div class="pos">
+          <div class="grelha">
+            <div class="prod" id="arroz"><div class="foto"><img src="img/p1.png"></div><b>Arroz Agulha 1kg</b><span>70,00 MT</span><div id="toque"></div></div>
+            <div class="prod"><div class="foto"><img src="img/p2.png"></div><b>Atum em Óleo 120g</b><span>85,00 MT</span></div>
+            <div class="prod"><div class="foto"><img src="img/p3.png"></div><b>Açúcar Refinado 1kg</b><span>55,00 MT</span></div>
+            <div class="prod"><div class="foto"><img src="img/p4.png"></div><b>Café Solúvel 100g</b><span>200,00 MT</span></div>
+          </div>
+          <div class="carrinho" id="carrinho">
+            <h4>Carrinho</h4>
+            <div class="vazio" id="vazio">Ainda sem artigos.</div>
+            <div id="item"><div><b>Arroz Agulha 1kg</b><span>1 × 70,00 MT</span></div><i>70,00 MT</i></div>
+            <div class="total"><span>Total a pagar</span><b id="total">0,00 MT</b></div>
+            <div id="botao">Finalizar venda<div class="ok" id="ok"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Venda registada</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-stock">
+        <div class="tit">Stock</div><div class="sub">Armazém Central, Loja Sede</div>
+        <table>
+          <tr id="cab-tabela"><th>Produto</th><th style="text-align:right">Em stock</th></tr>
+          <tr id="linha-arroz"><td>Arroz Agulha 1kg<small>Mercearia</small></td><td class="n"><span id="menos1">−1</span><span class="rolo"><span id="r48">48</span><span id="r47">47</span></span></td></tr>
+          <tr><td>Açúcar Refinado 1kg<small>Mercearia</small></td><td class="n">112</td></tr>
+          <tr><td>Atum em Óleo 120g<small>Mercearia</small></td><td class="n">64</td></tr>
+          <tr><td>Café Solúvel 100g<small>Mercearia</small></td><td class="n">36</td></tr>
+          <tr><td>Cerveja 340ml<small>Bebidas</small></td><td class="n">240</td></tr>
+        </table>
+      </section>
+
+      <section id="s-painel">
+        <div class="tit">Painel</div><div class="sub">Hoje, Loja Sede</div>
+        <div class="kpis" id="kpis">
+          <div class="kpi"><span>Faturação de hoje</span><b><span id="fat">12.371,60</span><em>MT</em></b></div>
+          <div class="kpi"><span>Vendas de hoje</span><b id="nvendas">87</b></div>
+        </div>
+        <div class="grafico"><span>Vendas por hora</span>
+          <div class="barras" id="barras"></div>
+          <div class="horas"><span>8h</span><span>9h</span><span>10h</span><span>11h</span><span>12h</span><span>13h</span><span>14h</span><span>15h</span><span>16h</span></div>
+        </div>
+      </section>
+
+      <section id="s-mayra">
+        <div class="mcab"><div class="orbe"></div><div><div class="tit" style="font-size:18px">Mayra</div><div class="sub" style="margin-top:1px">Assistente do ControlBusiness</div></div></div>
+        <div class="msgs" id="msgs">
+          <div class="bolha">Olá! Sou a Mayra, o seu assistente inteligente ControlBusiness. Como posso ajudar?</div>
+          <div class="bolha eu" id="pergunta">Quanto vendemos hoje?</div>
+          <div class="bolha" id="pontinhos"><i></i><i></i><i></i></div>
+          <div class="bolha" id="resposta"></div>
+        </div>
+        <div class="entrada">Pergunte à Mayra…</div>
+      </section>
+    </main>
+  </div></div>
+
+  <div id="marca">
+    <div class="linha-marca" id="linha">
+      <div class="simbolo" id="simbolo"><svg viewBox="0 0 24 24" fill="none">
+        <path id="f1" d="M12 3 L21 8 L12 13 L3 8 Z" fill="#60a5fa"/>
+        <path id="f2" d="M3 8 L12 13 L12 21 L3 16 Z" fill="#fff" opacity="0.5"/>
+        <path id="f3" d="M21 8 L21 16 L12 21 L12 13 Z" fill="#fff" opacity="0.82"/>
+      </svg></div>
+      <div class="nome" id="nome">Control<span class="b">Business</span></div>
+    </div>
+    <div class="promessa" id="promessa">No controlo do seu negócio.</div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const DUR = 15;
+
+// Aparece em [a, b]: entra em `fi` segundos e sai nos últimos `fo`.
+function janelaDe(t, a, b, fi = 0.4, fo = 0.35) {
+  if (t < a || t > b) return 0;
+  return Math.min(eo(prog(t, a, a + fi)), 1 - eio(prog(t, b - fo, b)));
+}
+const mt = (v) => v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+// As barras do gráfico: a última é a hora actual, que cresce com a venda.
+const ALTURAS = [34, 52, 61, 78, 96, 70, 64, 82, 44];
+$('barras').innerHTML = ALTURAS.map((h, i) => `<div style="height:${h}%"${i === ALTURAS.length - 1 ? ' class="agora"' : ''}></div>`).join('');
+const barraAgora = $('barras').lastChild;
+
+const RESPOSTA = 'Hoje vendemos <strong>12.441,60 MT</strong> em <strong>88 vendas</strong>. O mais vendido foi o Arroz Agulha 1kg.';
+const TEXTO_RESPOSTA = RESPOSTA.replace(/<[^>]+>/g, '');
+
+// As cenas: [início, fim, item activo do menu]
+const CENAS = { pos: [2.15, 5.05, 1], stock: [5.0, 7.75, 3], painel: [7.7, 10.45, 0], mayra: [10.4, 13.2, 5] };
+
+function render(t) {
+  // Fundo: as manchas andam devagar e voltam ao mesmo sítio aos 15 s, para o loop não saltar.
+  const w = (2 * Math.PI * t) / DUR;
+  $('m1').style.transform = `translate(${Math.sin(w) * 40}px, ${Math.cos(w) * 24 - 24}px)`;
+  $('m2').style.transform = `translate(${Math.cos(w) * 36 - 36}px, ${Math.sin(w) * 28}px)`;
+
+  // Marca: completa no primeiro fotograma; sai aos 1,5 s; volta a montar-se de 13,4 s a 14,3 s.
+  const sai = eio(prog(t, 1.45, 2.05));
+  const volta = t >= 13.3 ? 1 : 0;
+  const pf = eo(prog(t, 13.4, 14.0));
+  const pn = eo(prog(t, 13.65, 14.15));
+  const pp = eo(prog(t, 13.85, 14.3));
+  if (!volta) {
+    $('marca').style.opacity = 1 - sai;
+    $('marca').style.transform = `translateY(${-14 * sai}px) scale(${1 - 0.03 * sai})`;
+    $('f1').setAttribute('transform', ''); $('f2').setAttribute('transform', ''); $('f3').setAttribute('transform', '');
+    $('simbolo').style.opacity = 1; $('nome').style.opacity = 1; $('nome').style.transform = ''; $('promessa').style.opacity = 1; $('promessa').style.transform = '';
+  } else {
+    $('marca').style.opacity = 1; $('marca').style.transform = '';
+    $('simbolo').style.opacity = eo(prog(t, 13.4, 13.7));
+    $('simbolo').style.transform = `scale(${0.86 + 0.14 * pf})`;
+    const d = 7 * (1 - pf);
+    $('f1').setAttribute('transform', `translate(0 ${-d})`);
+    $('f2').setAttribute('transform', `translate(${-d} ${d * 0.6})`);
+    $('f3').setAttribute('transform', `translate(${d} ${d * 0.6})`);
+    $('nome').style.opacity = pn; $('nome').style.transform = `translateX(${-18 * (1 - pn)}px)`;
+    // O cubo nasce ao centro e desliza para o lado quando o nome aparece.
+    const meio = ($('nome').offsetWidth + 24) / 2;
+    $('linha').style.transform = `translateX(${meio * (1 - pn)}px)`;
+    $('promessa').style.opacity = pp; $('promessa').style.transform = `translateY(${10 * (1 - pp)}px)`;
+  }
+  if (!volta) { $('simbolo').style.transform = ''; $('linha').style.transform = ''; }
+
+  camara(t);
+
+  // Janela da aplicação
+  const entra = eo(prog(t, 1.8, 2.5));
+  const saiJ = eio(prog(t, 13.0, 13.55));
+  $('janela').style.opacity = Math.min(entra, 1 - saiJ);
+  $('janela').style.transform = `translateY(${36 * (1 - entra) + 26 * saiJ}px)`;
+
+  // Legendas
+  [['c1', 2.3, 4.95], ['c2', 5.15, 7.65], ['c3', 7.85, 10.35], ['c4', 10.55, 13.1]].forEach(([id, a, b]) => {
+    const o = janelaDe(t, a, b, 0.45, 0.3);
+    const subida = 1 - eo(prog(t, a, a + 0.5));
+    $(id).style.opacity = o;
+    $(id).style.transform = `translateY(${16 * subida}px)`;
+  });
+
+  // Cenas dentro da janela, com o realce do menu a deslizar para o item da cena.
+  let ativo = 1, anterior = 1, mistura = 1;
+  for (const [nome, [a, b, item]] of Object.entries(CENAS)) {
+    const o = nome === 'pos' ? (t < a ? 1 : janelaDe(t, a, b, 0.01, 0.3)) : janelaDe(t, a, b, 0.35, nome === 'mayra' ? 0.01 : 0.3);
+    $('s-' + nome).style.opacity = nome === 'mayra' && t > b ? 1 : o;
+    if (t >= a) { anterior = ativo; ativo = item; mistura = eio(prog(t, a, a + 0.4)); }
+  }
+  const y = (i) => i * 38;
+  $('realce').style.top = `${y(anterior) + (y(ativo) - y(anterior)) * mistura}px`;
+  for (let i = 0; i < 6; i++) $('n' + i).className = i === (mistura > 0.5 ? ativo : anterior) ? 'on' : '';
+
+  // POS: toque no arroz, o carrinho enche, a venda fica registada.
+  const toque = prog(t, 2.9, 3.4);
+  $('toque').style.opacity = toque > 0 && toque < 1 ? 1 - toque : 0;
+  $('toque').style.transform = `scale(${0.4 + 1.1 * eo(toque)})`;
+  const aperto = t > 2.9 && t < 3.15 ? 0.965 : 1;
+  $('arroz').style.transform = `scale(${aperto})`;
+  $('arroz').style.borderColor = t > 2.95 ? '#93c5fd' : '#e2e8f0';
+  const pi = eo(prog(t, 3.05, 3.4));
+  $('item').style.opacity = pi; $('item').style.transform = `translateY(${8 * (1 - pi)}px)`;
+  $('vazio').style.display = t < 3.05 ? 'block' : 'none';
+  $('item').style.display = t < 3.05 ? 'none' : 'block';
+  $('total').textContent = mt(70 * eo(prog(t, 3.1, 3.6))) + ' MT';
+  const carregar = t > 3.95 && t < 4.12 ? 0.96 : 1;
+  $('botao').style.transform = `scale(${carregar})`;
+  $('ok').style.opacity = eo(prog(t, 4.1, 4.35));
+
+  // Stock: a linha do arroz acende e o 48 passa a 47.
+  const acende = janelaDe(t, 5.5, 7.6, 0.35, 0.3);
+  document.querySelectorAll('#linha-arroz td').forEach((td) => (td.style.background = `rgb(239 246 255 / ${acende})`));
+  const rola = eio(prog(t, 5.95, 6.4));
+  $('r48').style.transform = `translateY(${-24 * rola}px)`; $('r48').style.opacity = 1 - rola;
+  $('r47').style.transform = `translateY(${24 * (1 - rola)}px)`; $('r47').style.opacity = rola;
+  const m1 = eo(prog(t, 6.15, 6.45));
+  $('menos1').style.opacity = m1; $('menos1').style.transform = `scale(${0.6 + 0.4 * m1})`;
+
+  // Painel: a faturação sobe 70 MT, as vendas passam a 88 e a barra da hora cresce.
+  const soma = eio(prog(t, 8.25, 9.0));
+  $('fat').textContent = mt(12371.6 + 70 * soma);
+  $('nvendas').textContent = t > 8.55 ? '88' : '87';
+  barraAgora.style.height = `${44 + 14 * soma}%`;
+
+  // Mayra: a pergunta, três pontos, a resposta a escrever-se.
+  const pq = eo(prog(t, 10.85, 11.15));
+  $('pergunta').style.opacity = pq; $('pergunta').style.transform = `translateY(${10 * (1 - pq)}px)`;
+  const escrever = t > 11.25 && t < 11.75;
+  $('pontinhos').style.display = escrever ? 'flex' : 'none';
+  [...$('pontinhos').children].forEach((p, i) => (p.style.opacity = 0.35 + 0.65 * Math.max(0, Math.sin((t * 9) - i * 0.9))));
+  const n = Math.round(TEXTO_RESPOSTA.length * prog(t, 11.75, 12.65));
+  $('resposta').style.display = t >= 11.75 ? 'block' : 'none';
+  $('resposta').innerHTML = cortarHtml(RESPOSTA, n);
+}
+
+// A câmara: em cada cena aproxima-se do que muda (o vídeo é visto a metade do tamanho, e os
+// números da venda têm de se ler) e volta a afastar-se antes da cena seguinte.
+const JW = 696, JH = 568;
+const CAM = [
+  [0, 1, null],
+  [2.75, 1, null], [3.2, 1.36, 'pos'], [4.55, 1.36, 'pos'], [4.95, 1, null],
+  [5.35, 1, null], [5.8, 1.38, 'stock'], [7.25, 1.38, 'stock'], [7.65, 1, null],
+  [8.05, 1, null], [8.45, 1.42, 'painel'], [9.95, 1.42, 'painel'], [10.35, 1, null],
+  [10.75, 1, null], [11.2, 1.36, 'mayra'], [99, 1.36, 'mayra'],
+];
+const ALVOS = { pos: ['arroz', 'carrinho'], stock: ['cab-tabela', 'linha-arroz'], painel: ['kpis'], mayra: ['msgs'] };
+const LATERAL = 182;
+// O centro da vista para um alvo e uma escala. Em x centra o alvo mas nunca deixa ver meia barra
+// lateral; em y alinha a vista pelo topo do alvo, para não cortar um título a meio.
+function vista(chave, s) {
+  if (!chave) return [JW / 2, JH / 2];
+  const base = $('camara').getBoundingClientRect();
+  const rs = ALVOS[chave].map((id) => $(id).getBoundingClientRect());
+  const x0 = Math.min(...rs.map((r) => r.left)) - base.left, x1 = Math.max(...rs.map((r) => r.right)) - base.left;
+  const y0 = Math.min(...rs.map((r) => r.top)) - base.top;
+  const vw = JW / s, vh = JH / s;
+  const cx = clamp((x0 + x1) / 2, Math.min(LATERAL + vw / 2, JW - vw / 2), JW - vw / 2);
+  const cy = clamp(y0 - 18 + vh / 2, vh / 2, JH - vh / 2);
+  return [cx, cy];
+}
+function camara(t) {
+  $('camara').style.transform = 'none';
+  let k = CAM.length - 2;
+  for (let i = 0; i < CAM.length - 1; i++) if (t < CAM[i + 1][0]) { k = i; break; }
+  const [ta, sa, fa] = CAM[k], [tb, sb, fb] = CAM[k + 1];
+  const p = eio(prog(t, ta, tb));
+  const ca = vista(fa, sa), cb = vista(fb, sb);
+  const s = sa + (sb - sa) * p;
+  const cx = ca[0] + (cb[0] - ca[0]) * p, cy = ca[1] + (cb[1] - ca[1]) * p;
+  $('camara').style.transform = `translate(${JW / 2 - s * cx}px, ${JH / 2 - s * cy}px) scale(${s})`;
+}
+
+// Os primeiros `n` caracteres visíveis de um HTML com <strong>, sem partir as etiquetas.
+function cortarHtml(html, n) {
+  let out = '', vistos = 0;
+  for (const parte of html.split(/(<[^>]+>)/)) {
+    if (parte.startsWith('<')) { out += parte; continue; }
+    const resto = n - vistos;
+    if (resto <= 0) continue;
+    out += parte.slice(0, resto); vistos += Math.min(resto, parte.length);
+  }
+  return out || '&nbsp;';
+}
+
+window.render = render;
+render(0);
+</script>
+</body>
+</html>
