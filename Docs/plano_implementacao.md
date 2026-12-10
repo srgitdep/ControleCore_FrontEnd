@@ -2922,6 +2922,19 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só frontend; sem variáveis novas.
 
+### Fase 124 — Vídeo do login sem caixa à volta: fundo transparente (10 Dez 2026)
+
+- **2026-12-10 · [FE] · Claude Code** — `fix/video-login-bordas-limpas`
+  - **Pedido do utilizador:** o vídeo tinha sombra nas bordas; devia ter as bordas limpas e encaixar no painel do login.
+  - **Causa:** o `<video>` tinha `boxShadow` e `borderRadius: 16`. E o próprio vídeo trazia um fundo (gradiente, pontos a outra escala e duas manchas azuis cortadas pela borda) que não coincidia com o do painel naquela posição: o rectângulo via-se mesmo sem sombra.
+  - fix(login): sem sombra nem cantos; `mask-image` esbate as bordas (4 % dos lados, 7 % em cima e em baixo — só apanha fundo, o conteúdo do vídeo fica a ≥ 62 px e ≥ 76 px da borda).
+  - feat(login): o vídeo passa a ter fundo transparente (VP9 com canal alfa, 1,26 MB) e o painel vê-se por trás. O Safari e os browsers WebKit não mostram transparência em VP9 (pintariam preto nas sombras): levam `controlbusiness-lancamento-opaco.webm` (0,96 MB), escolhido por `semVideoTransparente()` (user agent WebKit sem `Chrome/`). Só um dos dois é descarregado.
+  - feat(scripts): `video.html` sem fundo próprio (`?fundo` para rever); `gravar.cjs` grava com `omitBackground` e codifica os dois ficheiros.
+
+  > **Verificação.** Capturas do painel a 1900×880, antes e depois, em três momentos (cartão da marca, painel do dia, Mayra). No Chrome (vídeo transparente) já não há caixa: os pontos e as manchas do painel continuam por trás do vídeo. Com o user agent do Safari carrega o opaco; resta uma zona ligeiramente mais escura no canto superior direito, onde o vídeo opaco tapa a mancha do painel. Canal alfa confirmado (`alpha_mode=1`, alfa de 0 a 255); 450 fotogramas em cada ficheiro; loop: SSIM 0,993 (transparente) e 0,994 (opaco) entre o último e o primeiro fotograma. O `<video>` mantém 16:9 de 1024×600 a 2560×1300, por isso a máscara coincide com as bordas da imagem. `tsc -b` e `vite build` limpos, 42 ficheiros, 612 testes. **Não verificado** num Safari ou num Firefox reais.
+  >
+  > **Notas de deploy.** Só frontend; sem variáveis novas.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3376,7 +3389,7 @@ implementação vem **antes** de retomar o ensaio da entrega.
 - [x] **ControlBusiness** — 2026-12-10 (Fase 122), ramo `chore/rebrand-controlbusiness` nos dois repositórios: texto visível, identificadores internos, audiências JWT, cabeçalhos de webhook e enum `ProdutoSaaS`.
 - [ ] **Retirar a transição das audiências JWT** — a partir de 2026-12-17 (7 dias depois do deploy da Fase 122, a validade do token de cliente; confirmar que `JWT_CLIENTE_EXPIRES_IN` no Fly não é maior), `audienciasAceites` passa a devolver só a actual.
 - [ ] **Retirar os cabeçalhos `X-ControlCore-*` dos webhooks** — quando os integradores (de saída e de entrada) confirmarem que usam os `X-ControlBusiness-*`. Exige confirmação do utilizador.
-- [x] **Vídeo do login refeito** — 2026-12-10 (Fase 123): `controlbusiness-lancamento.webm`, gerado de `scripts/video-login/`.
+- [x] **Vídeo do login refeito** — 2026-12-10 (Fase 123): `controlbusiness-lancamento.webm`, gerado de `scripts/video-login/`. Sem caixa à volta, com fundo transparente — 2026-12-10 (Fase 124).
 - [ ] **Infraestrutura com o nome antigo** — app Fly `srg-controlcore-api` (não se renomeia: app nova ou domínio próprio), projecto Vercel, repositórios no GitHub (o GitHub redirecciona os endereços antigos), secret `FLY_CONTROLCORE_ACESS_TOKE`, nomes dos projectos no Infisical (o `workspaceId` não muda), pastas locais. Exige decisão do utilizador.
 - [ ] **Domínio próprio** — `controle-core-front-end.vercel.app` e `srg-controlcore-api.fly.dev` ainda têm o nome ControlCore; um domínio próprio esconde-os de vez. Exige decisão do utilizador; mudar implica `vercel.json`, `VITE_SOCKET_URL`, a lista de CORS e o domínio no Google OAuth.
 - [ ] **Captura do CRM do site** — `src/assets/HeroPages/CRM.png` mostra «NUITâ€¦» (codificação partida) na caixa de pesquisa; refazer a captura.
