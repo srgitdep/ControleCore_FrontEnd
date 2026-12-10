@@ -24,8 +24,11 @@ Fácil") e a assistente de IA "Mayra".
 |---|---|---|---|
 | Frontend | React 19 + Vite + TypeScript + Tailwind v4 + TanStack Query + Zustand + react-hook-form + Zod | Vercel | `ControleCore_FrontEnd` |
 | Backend | NestJS 11 + Prisma 6 + TypeScript | Fly.io, região `fra` (Frankfurt) — app `srg-controlcore-api` | `ControleCore_BackEnd` |
-| Base de dados | PostgreSQL (Neon serverless, `eu-central-1`) + Redis | Neon (gerido) | — |
-| Armazenamento de ficheiros | Neon Object Storage (S3-compatible) | Neon | — |
+| Base de dados | PostgreSQL 17 (Supabase, `eu-central-1`) + Redis | Supabase (gerido), projecto `ControlBusiness` | — |
+| Armazenamento de ficheiros | Supabase Storage (S3-compatible), bucket privado `controlbusiness-storage` | Supabase | — |
+
+Base de dados e ficheiros no Supabase desde **10/12/2026**; até aí no Neon. Ver
+[`migracao_neon_supabase.md`](./migracao_neon_supabase.md).
 
 Dois repositórios git separados, dois deploys independentes, backend sempre
 primeiro (contrato de API muda no backend antes do frontend passar a chamá-lo).
@@ -175,7 +178,7 @@ ao submeter.
 | SMS/WhatsApp/E-mail de campanha | @zavudev/sdk | ^0.56.0 | ver §6 |
 | IA | @google/genai | ^2.12.0 | Gemini (texto) + Gemini Live (voz) — ver §5 |
 | OAuth Google | google-auth-library | ^11.1.0 | verificação do ID token do "Continuar com Google" |
-| Object storage | @aws-sdk/client-s3 + @aws-sdk/s3-request-presigner | ^3.1136.0 | aponta ao Neon Object Storage (S3-compatible), não à AWS |
+| Object storage | @aws-sdk/client-s3 + @aws-sdk/s3-request-presigner | ^3.1136.0 | aponta ao Supabase Storage (S3-compatible), não à AWS — `forcePathStyle` |
 | Processamento de imagem | sharp | ^0.35.4 | compressão/normalização de imagens de produto |
 | Leitura de documentos | mammoth | ^1.12.2 | extracção de `.docx` |
 | Folhas de cálculo | exceljs | ^4.4.0 | exportações |
@@ -320,9 +323,23 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 
 ## 4. Base de dados
 
-- **Motor:** PostgreSQL, servido pelo **Neon** (serverless, região `eu-central-1`,
-  Frankfurt). `pgbouncer=true`, `connect_timeout=15s` de propósito — o compute do
-  Neon suspende ao fim de ~5 min sem consultas.
+- **Motor:** PostgreSQL 17, servido pelo **Supabase** (projecto `ControlBusiness`,
+  região `eu-central-1`, Frankfurt) desde 10/12/2026; antes, Neon serverless na mesma
+  região (guia: [`migracao_neon_supabase.md`](./migracao_neon_supabase.md)). Duas
+  ligações, as duas pelo pooler do Supabase (Supavisor):
+  - `DATABASE_URL`: a da app, pelo *Transaction pooler* (porta 6543), com
+    `pgbouncer=true` (sem ele o Prisma falha com `prepared statement "s0" already
+    exists`), `connection_limit=10`, `connect_timeout=15`, `pool_timeout=30`.
+  - `DIRECT_URL` (`directUrl` no `schema.prisma`): a das migrações, pelo *Session
+    pooler* (porta 5432). **Obrigatória:** sem ela, o `prisma migrate deploy` do
+    arranque falha (P1012) e o contentor não sobe. A *Direct connection* do Supabase
+    (`db.<ref>.supabase.co`) só responde em IPv6 e não se usa.
+- **Segurança no Supabase:** Data API desligada; `anon` e `authenticated` sem nenhuma
+  permissão no `public` (retiradas, incluindo as por omissão do `postgres`); RLS ligado
+  em todas as tabelas pelo event trigger `ensure_rls`. A app liga como `postgres`, dono
+  das tabelas, e o RLS não a bloqueia.
+- **Plano:** gratuito, a 10/12/2026 — sem backups automáticos e com pausa ao fim de 7 dias
+  sem uso. Decidir o Pro (backups diários) está no backlog do plano.
 - **Cache/estruturas efémeras:** Redis via `ioredis`.
 - **Schema:** `prisma/schema.prisma`, **136 modelos** (contados a 2026-12-07), tabelas em `snake_case` via
   `@@map`, campos em `camelCase`. Domínios principais:
@@ -473,8 +490,11 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   não funcionam. O SQL de uma migração nova gera-se com `prisma migrate diff
   --from-schema-datamodel <schema do main> --to-schema-datamodel prisma/schema.prisma
   --script` (sem base de dados), e acrescentam-se à mão o que o Prisma não declara
-  (índices únicos parciais, permissões). Ensaia-se num branch do Neon reposto a
-  partir do principal.
+  (índices únicos parciais, permissões). Até 10/12/2026 ensaiava-se num branch do Neon
+  reposto a partir do principal. No Supabase (o plano gratuito não tem branches):
+  `pg_dump` de produção antes do deploy e, para migrações arriscadas, ensaio do restore
+  num projecto Supabase de ensaio. Uma base nova também só se monta a partir de uma
+  cópia (`pg_dump`/`pg_restore`), nunca com `migrate deploy` numa base vazia.
 
 ---
 
@@ -642,7 +662,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 
 | Serviço | Uso | Pago / gratuito | Configuração |
 |---|---|---|---|
-| **Neon** | PostgreSQL serverless + Object Storage (S3-compatible) | Pago (tem tier gratuito limitado; produção assume plano pago) | `DATABASE_URL`, `AWS_ENDPOINT_URL_S3`/`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`AWS_S3_BUCKET` |
+| **Supabase** | PostgreSQL 17 + Storage (S3-compatible), projecto `ControlBusiness` (Frankfurt), desde 10/12/2026 | Gratuito a 10/12/2026 (500 MB de base, 1 GB de ficheiros, sem backups automáticos); Pro por decidir | `DATABASE_URL`, `DIRECT_URL`, `AWS_ENDPOINT_URL_S3`/`AWS_REGION`/`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`/`AWS_S3_BUCKET` |
+| **Neon** | Antiga base de dados e object storage, até 10/12/2026 | Pago | Mantido intacto como rollback até ser desligado (Fase 4 do guia da migração) |
 | **Fly.io** | Hosting do backend (`fra`, `shared-cpu-1x`, 1 GB) | Pago | `fly.toml`, `FLY_API_TOKEN`/`FLY_CONTROLCORE_ACESS_TOKE` nos GitHub Secrets |
 | **Vercel** | Hosting do frontend (build estático + rewrites) | Gratuito ou pago, consoante o plano da conta | `vercel.json` |
 | **Redis** | Cache de leituras estáveis; confirmações pendentes e limites de uso da Mayra (§5.1) | Depende de onde está alojado (self-hosted ou gerido, não documentado aqui) | `REDIS_URL` |
@@ -672,9 +693,9 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   essencial para Safari/iOS) e SPA fallback para `index.html`.
 - **Região do backend:** Fly.io `fra` (Frankfurt), **não** Joanesburgo, apesar de
   Joanesburgo estar geograficamente mais perto de Maputo — decisão justificada
-  por a base de dados (Neon) estar em `eu-central-1`: a latência ao browser
-  paga-se uma vez por pedido, a latência à base de dados paga-se a cada consulta.
-  Comentado em `fly.toml`.
+  por a base de dados estar em `eu-central-1` (o Neon na altura; o Supabase, desde
+  10/12/2026, na mesma região): a latência ao browser paga-se uma vez por pedido, a
+  latência à base de dados paga-se a cada consulta. Comentado em `fly.toml`.
 - **WebSockets:** exigem endereço absoluto (`VITE_SOCKET_URL`) — os *rewrites* do
   Vercel não encaminham WebSockets. Deliberadamente diferente do REST, que sai
   por caminho relativo.
@@ -797,8 +818,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   quem o usa pelo cargo (`perfilId` nulo, nessa empresa).
 - **Limite de pedidos (Fase 69).** `LimiteDePedidosGuard` (o `ThrottlerGuard`) como `APP_GUARD`, contado pelo IP real do cliente (`src/shared/ip-do-cliente.ts`): o primeiro endereço do `X-Forwarded-For` — o REST chega pela Vercel, que o escreve —, senão `Fly-Client-IP`, senão `req.ip`. Por omissão 300 pedidos/min por cliente; `@Throttle` próprio no `/auth/login` e `/auth/entrar` (20/min), `/auth/mfa/*` (10/min), `/auth/forgot-password` (5/15 min), `/auth/reset-password` (10/15 min) e nas rotas públicas (adesão e registos 5/h, catálogo 60/min…); `@SkipThrottle` no `/health`. Contagem em memória, por máquina. O `X-Forwarded-For` é falsificável por quem fala directamente com o Fly — por isso o login tem também **bloqueio por conta**: 10 falhas seguidas (senha ou código do MFA, o mesmo contador `tentativasLoginFalhadas`) → `bloqueadoAte` +15 min, 429 `auth.conta_bloqueada`; volta a zero só quando a sessão sai (`emitirSessao`). O IP da auditoria (`cls ipAddress`) é o mesmo `ipDoCliente`.
 - Erros de base de dados traduzidos pelo `PrismaExcecaoFilter` global — base
-  inalcançável dá **503 + `Retry-After`**, não 500 (o Neon acorda em alguns
-  segundos).
+  inalcançável dá **503 + `Retry-After`**, não 500 (pensado para o Neon, que acordava em
+  alguns segundos; continua a valer para uma falha passageira do Supabase ou do pooler).
 - Segregação de funções (`src/shared/segregacao-funcoes.ts`) e auditoria
   (`AuditLog`) nos fluxos de dinheiro e stock.
 - **Assistente Mayra:** confirmações guardadas no servidor, ferramentas filtradas pelas

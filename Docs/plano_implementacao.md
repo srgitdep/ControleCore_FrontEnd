@@ -55,8 +55,9 @@
 ## 1. Arquitectura em duas linhas
 
 SaaS ERP/POS multi-empresa para Moçambique. Frontend React 19 + Vite na Vercel,
-backend NestJS 11 + Prisma 6 no Fly.io (Frankfurt), base de dados PostgreSQL Neon
-serverless (`eu-central-1`) + Redis. Dois repositórios git separados
+backend NestJS 11 + Prisma 6 no Fly.io (Frankfurt), base de dados PostgreSQL 17 e
+ficheiros no Supabase (`eu-central-1`; desde 10/12/2026, antes no Neon) + Redis. Dois
+repositórios git separados
 (`ControleCore_FrontEnd`, `ControleCore_BackEnd`), deploy independente, backend
 sempre primeiro. Detalhe completo em [`TRD.md`](./TRD.md).
 
@@ -2879,9 +2880,35 @@ esse merge trouxe.
 
   > **Verificação.** `tsc` limpo; a aplicação compilada arranca e monta os 62 módulos (pára só por não haver base de dados local). Os três workflows são YAML válido, mas **ainda não correram no GitHub**. Auditoria local das dependências de produção: backend 1 crítica, 18 altas e 7 moderadas; frontend 10 altas.
 
+### Fase 121 — Base de dados e ficheiros passam do Neon para o Supabase (10 Dez 2026)
+
+- **2026-12-10 · [BE] · Antonio Mambo** — `chore/migracao-neon-supabase`
+  - chore(prisma): `directUrl = env("DIRECT_URL")`. As migrações vão pela ligação de sessão e a app pelo *Transaction pooler* (`pgbouncer=true`). Sem `DIRECT_URL`, o `prisma migrate`/`validate` falha (P1012) e o contentor não arranca; o cliente em execução não precisa dela. O `.env.example` passa a documentar as duas ligações e o storage do Supabase.
+  - feat(scripts): `npm run migracao:comparar` (`scripts/comparar-bases-dados.ts`). Compara duas bases tabela a tabela: número de linhas e uma impressão digital do conteúdo (md5 de cada linha, ordenado, com `extra_float_digits = 3`) e as sequências. Só lê, numa transacção REPEATABLE READ, e só termina com código 0 se tudo coincidir.
+  - feat(scripts): `npm run storage:testar` (`scripts/testar-storage.ts`). Prova o storage de ponta a ponta com o `S3StorageService`: WebP, upload, URL assinado, leitura e apagar.
+  - docs: `Docs/migracao_neon_supabase.md`, o guia por fases (preparação, ensaio, código, corte, depois), com as regras e os problemas conhecidos.
+  - **Corte a 10/12/2026, das 12:43 às 13:27 (Maputo), com a API parada.** Dump e restore das 138 tabelas; imagens copiadas com `rclone`; no Fly, `DATABASE_URL` e `AWS_*` trocados e `DIRECT_URL` acrescentada; o merge `a781a53` fez de deploy. O Neon ficou intacto, como rollback.
+  - Supabase: Data API desligada; `anon` e `authenticated` sem permissões no `public`; RLS em todas as tabelas (`ensure_rls`). Extensão `unaccent` instalada no schema `extensions` para igualar o Neon (a app não a usa).
+
+  > **Verificação.** 400 suites, 4921 testes; `nest build` limpo. Com a API parada: 138 tabelas iguais em linhas e conteúdo (7 503 linhas), `migrate status` em dia (91 migrações), `migrate diff` sem diferenças, 352 ficheiros iguais (9 490 650 bytes). Depois do deploy: health 200, sem migrações pendentes, a app ligada ao Supabase e nenhuma ligação no Neon. 3 imagens abertas por link assinado com os valores do Fly: HTTP 200, WebP válido. **Não testado na aplicação** (login, imagens no backoffice, upload, uma venda): fica para o responsável. **O deploy sem máquinas criou 2**; voltou-se a 1. Sem frontend: nenhuma rota mudou.
+
 ---
 
 ## 3. Backlog — Por Fazer
+
+### Migração para o Supabase — depois da Fase 121 (2026-12-10)
+
+Detalhe e valores no guia `migracao_neon_supabase.md`, Fase 4.
+
+- [ ] **Não arrancar o backend local até haver ambiente de desenvolvimento.** O `.env` local e o ambiente `dev` do Infisical apontam para o Neon de produção, que é a cópia de rollback. Um arranque escreveria no Neon, e os crons mandariam mensagens a pessoas reais com dados desactualizados.
+- [ ] **Testar na aplicação:** login, imagens no backoffice, upload de uma imagem nova e uma venda.
+- [ ] **Infisical:** `DATABASE_URL`, `DIRECT_URL` (nova) e `AWS_*` com os valores do Supabase.
+- [ ] **Ambiente de desenvolvimento:** um projecto Supabase próprio, copiado com `pg_dump` (nunca de produção), com o Infisical `dev` a apontar para ele.
+- [ ] **Plano do Supabase:** o gratuito não tem backups automáticos e pausa ao fim de 7 dias sem uso. Decidir o Pro. Enquanto for o gratuito, fazer `pg_dump` de produção antes de cada deploy com migração.
+- [ ] **Desligar o Neon:** ao fim de 1 a 2 semanas sem problemas, e só com o OK do responsável. Antes, um último `pg_dump` de arquivo. Até lá não se apaga nada no Neon, e o `migracao.env` fica (tem os valores para o rollback).
+- [ ] **Comentários do `fly.toml` e do `.env.example`** que ainda falam do Neon: actualizar com o próximo deploy de código. Mudá-los sozinhos dispara um deploy.
+- [ ] **O `comparar-bases-dados.ts` não confere extensões, funções, views nem triggers.** A `unaccent` do Neon só apareceu numa verificação à parte. Acrescentar antes de outra migração de base.
+- [ ] **Rotina de migrações sem branches:** onde este plano diz «branch de segurança no Neon», passa a ser `pg_dump` de produção antes do deploy e, para migrações arriscadas, ensaio num projecto Supabase de ensaio (TRD §4).
 
 ### Mayra e relatório diário — encontrados a 2026-12-07 (Fases 115 e 116)
 
