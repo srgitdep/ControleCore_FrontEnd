@@ -19,8 +19,11 @@ interface ProtectedRouteProps {
    * Existe para os perfis próprios das empresas (Permissões, Parte 2): o servidor passou a
    * aceitar um «Utilizador» com um perfil que inclui, por exemplo, o Financeiro, e sem isto
    * a página continuava a recusá-lo pelo cargo. As rotas da plataforma não a usam.
+   *
+   * De várias, basta uma (as Configurações da Empresa abrem com qualquer uma das dos seus
+   * separadores — `ACESSO_AS_CONFIGURACOES`).
    */
-  permissaoAlternativa?: string;
+  permissaoAlternativa?: string | readonly string[];
 }
 
 /** `read:stock` → `hasPermission('read', 'stock')`. */

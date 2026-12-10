@@ -46,6 +46,25 @@ export const PERMISSAO_DA_PAGINA = {
 
 export type PaginaComPermissao = keyof typeof PERMISSAO_DA_PAGINA;
 
+/**
+ * Quem abre as Configurações da Empresa — a mesma regra no menu (`Sidebar.tsx`), na rota
+ * (`router/index.tsx`) e nos separadores (`separadoresDasConfiguracoes.ts`).
+ *
+ * Fica fora de `PERMISSAO_DA_PAGINA` porque também abre pelo cargo: o gestor escolhe lá o seu
+ * relatório diário, que o servidor aceita pelo cargo (`RolesGuard`).
+ *
+ * Desde 10/12/2026 as Permissões são um separador desta página e saíram do menu das empresas;
+ * a permissão delas também abre a página, para quem só tinha essa não perder o acesso.
+ */
+export const ACESSO_AS_CONFIGURACOES = {
+  /** O separador Geral, pelo cargo. */
+  cargos: ['ADMIN', 'MANAGER'],
+  /** O separador Geral, pela permissão do perfil. */
+  geral: 'manage:empresa',
+  /** O separador Permissões: a mesma permissão de quando era uma página do menu. */
+  permissoes: PERMISSAO_DA_PAGINA['/permissoes'],
+} as const;
+
 /** A página aberta a todos, para quem não pode abrir nenhuma das outras. */
 export const PAGINA_SEM_PERMISSAO = '/historico';
 
