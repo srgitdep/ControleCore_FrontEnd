@@ -17,7 +17,7 @@ import { useFonteDaGestao } from '@/shared/notificacoes/useFonteDaGestao';
  *
  * `/configuracoes` e `/fornecedores` saíram — a primeira era um placeholder, a segunda
  * passou a separador das Compras. `/armazens`, `/lojas`, `/financeiro` e `/permissoes`
- * estavam a faltar e mostravam «ControlCore».
+ * estavam a faltar e mostravam «ControlBusiness».
  */
 const PAGE_TITLES = {
   '/dashboard':     'dashboard',
@@ -74,7 +74,7 @@ export function Header({ isCollapsed = false }: HeaderProps) {
   // Resolve o título: verifica o pathname exacto ou usa o segmento raiz
   const chaveTitulo =
     chaveDoTitulo(location.pathname) ?? chaveDoTitulo(`/${location.pathname.split('/')[1]}`);
-  const pageTitle = chaveTitulo ? t(`cabecalho.titulo.${chaveTitulo}`) : 'ControlCore';
+  const pageTitle = chaveTitulo ? t(`cabecalho.titulo.${chaveTitulo}`) : 'ControlBusiness';
 
   if (cabecalhoOculto) return null;
 

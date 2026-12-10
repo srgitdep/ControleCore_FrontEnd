@@ -151,7 +151,7 @@ export const router = createBrowserRouter([
   // ── Mercado público ───────────────────────────────────────────────────────
   //
   // Sem autenticação nenhuma, e é o motor de aquisição: quem entra a comparar
-  // fornecedores sai a experimentar o ControlCore. Nada de nenhuma empresa compradora
+  // fornecedores sai a experimentar o ControlBusiness. Nada de nenhuma empresa compradora
   // aparece aqui — a fronteira está no backend, e estas páginas só conseguem chamar o
   // repositório partilhado.
   { path: '/mercado',                          element: <MercadoPage /> },

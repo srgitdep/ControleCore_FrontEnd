@@ -25,7 +25,7 @@ import { cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
 
 const mt = formatMoeda;
 
-const CHAVE_MODO = 'controlcore.compras.vitrina.modo';
+const CHAVE_MODO = 'controlbusiness.compras.vitrina.modo';
 
 function lerModoGuardado(): 'grelha' | 'lista' {
   try {

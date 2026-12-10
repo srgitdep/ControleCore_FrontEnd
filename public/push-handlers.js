@@ -11,7 +11,7 @@ self.addEventListener('push', (evento) => {
     /* Corpo ilegível: mostra-se um aviso sem texto, porque o navegador exige mostrar sempre algum. */
   }
   evento.waitUntil(
-    self.registration.showNotification(aviso.titulo || 'ControlCore', {
+    self.registration.showNotification(aviso.titulo || 'ControlBusiness', {
       body: aviso.corpo || '',
       tag: aviso.etiqueta,
       icon: '/favicon.svg',

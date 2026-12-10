@@ -22,7 +22,7 @@ import { cn, formatMoeda } from '@/shared/utils';
  * ## Porque esta página existe
  *
  * É o motor de aquisição: quem entra a comparar fornecedores sai a experimentar o
- * ControlCore. Um mercado B2B sem espaço público só cresce à velocidade das vendas do lado
+ * ControlBusiness. Um mercado B2B sem espaço público só cresce à velocidade das vendas do lado
  * comprador — e o efeito de rede, que é o valor todo da funcionalidade, nunca arranca.
  *
  * ## O que não aparece aqui
@@ -74,7 +74,7 @@ export function MercadoPage() {
               <p className="text-sm font-semibold leading-tight text-slate-900">
                 {t('cabecalho.titulo')}
               </p>
-              <p className="text-xs leading-tight text-slate-500">ControlCore</p>
+              <p className="text-xs leading-tight text-slate-500">ControlBusiness</p>
             </div>
           </Link>
 

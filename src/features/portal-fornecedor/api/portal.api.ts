@@ -13,7 +13,7 @@ import { api, enviarLinguaActiva } from '@/shared/config';
  *
  * Nas rotas do portal isso produziria o pior comportamento possível: uma sessão de
  * fornecedor expirada tentaria renovar o token **do lado comprador** (que não existe), e o
- * fornecedor acabaria despejado no ecrã de login do ControlCore — um formulário que pede um
+ * fornecedor acabaria despejado no ecrã de login do ControlBusiness — um formulário que pede um
  * código de funcionário que ele não tem, e onde nunca vai conseguir entrar.
  *
  * A separação é a mesma que o backend faz com o cookie e o segredo: cookie próprio

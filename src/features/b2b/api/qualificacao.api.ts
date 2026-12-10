@@ -5,7 +5,7 @@ import { api } from '@/shared/config';
  *
  * ## Usa a instância `api` partilhada, ao contrário do portal
  *
- * E é correcto: quem verifica é um `User` do lado comprador, com sessão do ControlCore. O
+ * E é correcto: quem verifica é um `User` do lado comprador, com sessão do ControlBusiness. O
  * interceptor que renova o token e redirecciona para `/login` é exactamente o comportamento
  * desejado aqui — é o portal do fornecedor que precisava de instância própria, porque lá o
  * principal é outro.

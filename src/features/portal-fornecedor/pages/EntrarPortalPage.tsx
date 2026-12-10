@@ -10,7 +10,7 @@ import { usePortalStore } from '../store/usePortalStore';
 /**
  * A entrada no portal do fornecedor.
  *
- * ## Porque é um ecrã separado do login do ControlCore
+ * ## Porque é um ecrã separado do login do ControlBusiness
  *
  * O `LoginPage` pede um **código de funcionário** — o identificador interno de quem trabalha
  * numa empresa compradora. Um fornecedor não tem nenhum, e nunca vai ter.
@@ -130,13 +130,13 @@ export function EntrarPortalPage() {
           </Link>
         </p>
 
-        {/* O portal e o ControlCore são dois sistemas para duas pessoas diferentes. Sem esta
+        {/* O portal e o ControlBusiness são dois sistemas para duas pessoas diferentes. Sem esta
             saída, quem chega aqui por engano — um utilizador da empresa compradora que abriu
             o link errado — fica sem forma de voltar. */}
         <p className="mt-2 text-center text-xs text-slate-400">
           {t('entrar.utilizador_comprador')}{' '}
           <Link to="/login" className="hover:underline">
-            {t('entrar.entrar_controlcore')}
+            {t('entrar.entrar_controlbusiness')}
           </Link>
         </p>
       </div>

@@ -10,7 +10,7 @@ import type { ContaCliente } from '../api/conta.api';
  * ## Porque não é o `useAuthStore`
  *
  * `useAuthStore` guarda um utilizador com `role` e `permissions` — lido pelo `Sidebar`,
- * pelo `ProtectedRoute` e pela Mayra do ControlCore. Um cliente final não tem `role` nem
+ * pelo `ProtectedRoute` e pela Mayra do ControlBusiness. Um cliente final não tem `role` nem
  * `empresaId` do seu lado; tem um `Cliente` de CRM. Reaproveitar o store faria esse
  * código tentar avaliar permissões que não existem. Mesma razão de `usePortalStore`.
  *

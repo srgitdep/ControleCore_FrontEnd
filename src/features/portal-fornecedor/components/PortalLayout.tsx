@@ -25,12 +25,12 @@ import { cn } from '@/shared/utils';
  *
  * `AppLayout` monta o `Sidebar`, o `Header` e o widget da Mayra. Os três leem
  * `useAuthStore` — o `Sidebar` desenha o menu a partir do `role`, o `Header` traduz o
- * caminho em títulos do ControlCore, e a Mayra abre uma sessão de copiloto ligada a uma
+ * caminho em títulos do ControlBusiness, e a Mayra abre uma sessão de copiloto ligada a uma
  * empresa.
  *
  * Um fornecedor não tem `role` nem empresa. Reutilizar o layout daria um menu vazio, um
  * título errado e um copiloto sem contexto — três sintomas do mesmo erro de raiz, que é
- * tratar um fornecedor como um utilizador do ControlCore.
+ * tratar um fornecedor como um utilizador do ControlBusiness.
  *
  * ## Quatro entradas e não mais
  *

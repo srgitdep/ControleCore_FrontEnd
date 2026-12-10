@@ -28,7 +28,7 @@ import { PrecosModal } from '../components/PrecosModal';
 import { localeIntl } from '@/i18n';
 import { cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
 
-const CHAVE_MODO = 'controlcore.portal.vitrine.modo';
+const CHAVE_MODO = 'controlbusiness.portal.vitrine.modo';
 
 /** O modo de visualização lembrado por browser — a mesma conveniência que o resto do
  *  sistema dá a filtros e a abas, e sem custar uma coluna na base de dados: é preferência

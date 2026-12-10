@@ -3,7 +3,7 @@
  *
  * ## Só nas rotas `/estafeta`
  *
- * O ControlCore, a loja e o portal do fornecedor **não** são PWA e não podem passar a sê-lo por
+ * O ControlBusiness, a loja e o portal do fornecedor **não** são PWA e não podem passar a sê-lo por
  * arrasto: um *service worker* de âmbito `/` serviria páginas guardadas ao ERP inteiro. Por isso:
  * - o `<link rel="manifest">` é acrescentado aqui, quando a aplicação do estafeta monta, e retirado
  *   quando sai (o `index.html` não o tem);
