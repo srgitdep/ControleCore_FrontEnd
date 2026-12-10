@@ -136,7 +136,7 @@ export function EntrarPortalPage() {
         <p className="mt-2 text-center text-xs text-slate-400">
           {t('entrar.utilizador_comprador')}{' '}
           <Link to="/login" className="hover:underline">
-            {t('entrar.entrar_controlcore')}
+            {t('entrar.entrar_controlbusiness')}
           </Link>
         </p>
       </div>
