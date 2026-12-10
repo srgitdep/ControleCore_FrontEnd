@@ -5,15 +5,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0a1628; }
+  /* Fundo transparente: o vídeo grava-se com canal alfa e o painel do login mostra o
+     seu próprio fundo (gradiente, pontos, manchas) por trás. Assim não há caixa à vista.
+     Para rever a página no browser, `?fundo` pinta o fundo do painel por trás. */
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: transparent; }
+  body.com-fundo { background: linear-gradient(160deg, #0a1628 0%, #12233d 100%); }
   body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden;
-    background: linear-gradient(160deg, #0a1628 0%, #12233d 100%); }
-  .pontos { position: absolute; inset: 0; opacity: .14;
-    background-image: radial-gradient(circle at 1px 1px, #93c5fd 1px, transparent 0); background-size: 30px 30px; }
-  .mancha { position: absolute; border-radius: 999px; filter: blur(100px); }
-  #m1 { width: 560px; height: 560px; top: -220px; right: -160px; background: rgb(37 99 235 / .30); }
-  #m2 { width: 520px; height: 520px; bottom: -260px; left: -180px; background: rgb(96 165 250 / .16); }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
 
   /* ── Marca ─────────────────────────────────────────────── */
   #marca { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
@@ -108,10 +106,6 @@
 </head>
 <body>
 <div id="stage">
-  <div class="pontos"></div>
-  <div class="mancha" id="m1"></div>
-  <div class="mancha" id="m2"></div>
-
   <!-- Legendas: uma frase por momento da venda -->
   <div class="legenda" id="c1"><h2>Uma venda na caixa.</h2><p>Arroz Agulha 1kg, 70,00 MT.</p></div>
   <div class="legenda" id="c2"><h2>O stock baixa sozinho.</h2><p>Sem ninguém copiar nada para outra folha.</p></div>
@@ -208,7 +202,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const eo = (x) => 1 - Math.pow(1 - x, 3);
 const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const DUR = 15;
+if (new URLSearchParams(location.search).has('fundo')) document.body.classList.add('com-fundo');
 
 // Aparece em [a, b]: entra em `fi` segundos e sai nos últimos `fo`.
 function janelaDe(t, a, b, fi = 0.4, fo = 0.35) {
@@ -229,11 +223,6 @@ const TEXTO_RESPOSTA = RESPOSTA.replace(/<[^>]+>/g, '');
 const CENAS = { pos: [2.15, 5.05, 1], stock: [5.0, 7.75, 3], painel: [7.7, 10.45, 0], mayra: [10.4, 13.2, 5] };
 
 function render(t) {
-  // Fundo: as manchas andam devagar e voltam ao mesmo sítio aos 15 s, para o loop não saltar.
-  const w = (2 * Math.PI * t) / DUR;
-  $('m1').style.transform = `translate(${Math.sin(w) * 40}px, ${Math.cos(w) * 24 - 24}px)`;
-  $('m2').style.transform = `translate(${Math.cos(w) * 36 - 36}px, ${Math.sin(w) * 28}px)`;
-
   // Marca: completa no primeiro fotograma; sai aos 1,5 s; volta a montar-se de 13,4 s a 14,3 s.
   const sai = eio(prog(t, 1.45, 2.05));
   const volta = t >= 13.3 ? 1 : 0;

@@ -19,6 +19,7 @@ import { SelectorIdioma } from '@/shared/ui';
 import { useCopy } from '@/shared/hooks/useCopy';
 import { Marca } from '@/features/landing';
 import videoLancamento from '@/assets/videos/controlbusiness-lancamento.webm';
+import videoLancamentoOpaco from '@/assets/videos/controlbusiness-lancamento-opaco.webm';
 
 import '@/features/landing/site.css';
 
@@ -406,7 +407,13 @@ function PainelDaMarca() {
           a uma fatia e o texto do próprio vídeo chocava com os slides. Aqui mostra-se
           inteiro (`contain`), entre a marca e os slides, a ocupar a altura que sobra.
           Só é montado quando o painel é visível (acima de 960px, ver `site.css`) — em
-          telemóvel o painel está escondido e o ficheiro nem se descarrega. */}
+          telemóvel o painel está escondido e o ficheiro nem se descarrega.
+          Sem sombra nem cantos, para não parecer uma caixa: o vídeo tem fundo
+          transparente e o deste painel vê-se por trás. Onde a transparência não existe
+          (WebKit, ver `semVideoTransparente`) vai a versão opaca, já com o fundo do
+          painel, e a máscara esbate-lhe as bordas. Os 4%/7% só apanham fundo — o
+          conteúdo do vídeo fica a ≥62px da borda dos lados e ≥76px em cima e em baixo
+          (ver `scripts/video-login`). */}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', alignItems: 'center' }}>
         {painelVisivel && (
           <video
@@ -421,11 +428,10 @@ function PainelDaMarca() {
               maxHeight: '100%',
               aspectRatio: '16 / 9',
               objectFit: 'contain',
-              borderRadius: 16,
-              boxShadow: '0 24px 60px -20px rgb(0 0 0 / 0.6)',
+              ...bordasEsbatidas,
             }}
           >
-            <source src={videoLancamento} type="video/webm" />
+            <source src={semVideoTransparente() ? videoLancamentoOpaco : videoLancamento} type="video/webm" />
           </video>
         )}
       </div>
@@ -671,4 +677,24 @@ const erroCampo: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 500,
   color: '#dc2626',
+};
+
+/** O Safari, e todos os browsers do iPad e do iPhone (por baixo são WebKit), não
+ *  mostram a transparência de um vídeo VP9: onde há sombra apareceria preto. Esses
+ *  levam a versão opaca do vídeo; o Chrome, o Edge e o Firefox, a transparente. */
+function semVideoTransparente(): boolean {
+  const ua = navigator.userAgent;
+  return /AppleWebKit/.test(ua) && !/Chrome\/|Chromium\//.test(ua);
+}
+
+/** Duas rampas (horizontal e vertical) cruzadas: o vídeo fica opaco ao centro e
+ *  transparente nas quatro bordas, sem linha nem canto à vista. O prefixo
+ *  `-webkit-` é para o Safari anterior ao 15.4. */
+const rampaHorizontal = 'linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)';
+const rampaVertical = 'linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent)';
+const bordasEsbatidas: React.CSSProperties = {
+  maskImage: `${rampaHorizontal}, ${rampaVertical}`,
+  maskComposite: 'intersect',
+  WebkitMaskImage: `${rampaHorizontal}, ${rampaVertical}`,
+  WebkitMaskComposite: 'source-in',
 };
