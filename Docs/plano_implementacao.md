@@ -2910,6 +2910,18 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Backend primeiro (traz a migração, as audiências e os cabeçalhos), frontend depois. Sem variáveis novas. Quem tem o MFA configurado continua a ver «ControlCore» na app de autenticação até voltar a ler o QR; os códigos não mudam. Cada utilizador perde uma vez a escolha grelha/lista nas vitrines.
 
+### Fase 123 — Vídeo do login refeito com o nome ControlBusiness (10 Dez 2026)
+
+- **2026-12-10 · [FE] · Claude Code** — `feat/video-login-controlbusiness`
+  - **Pedido do utilizador:** analisar o vídeo do login e fazer um melhor, onde esteja escrito ControlBusiness.
+  - **O que o vídeo antigo tinha:** «ControlCore» no cartão final e dentro dos telemóveis; roxo e um logótipo que não eram os da marca (o site e o painel do login são azul-noite, com o cubo isométrico); legendas e etiquetas pequenas demais para os ~600 px a que é mostrado; o ponto de venda em inglês com as legendas em português; transições desfocadas, com o primeiro fotograma (o que fica parado com `prefers-reduced-motion`) um borrão escuro, e um salto no loop.
+  - feat(login): `src/assets/videos/controlbusiness-lancamento.webm` (substitui `controlcore-lancamento.webm`; VP9, 1280×720, 15 s, sem áudio, 1,04 MB). Uma venda atravessa o sistema: «Uma venda na caixa» (Arroz Agulha 1kg, 70,00 MT), «O stock baixa sozinho» (48 → 47), «O dia fica somado» (faturação 12.371,60 → 12.441,60 MT, 87 → 88 vendas) e «A Mayra já sabe» (responde com os mesmos números). Janela da aplicação com a barra lateral «CB ControlBusiness»; em cada cena a câmara aproxima-se do número que muda. Começa e acaba no cartão da marca (cubo, Control**Business**, «No controlo do seu negócio.»).
+  - feat(scripts): `scripts/video-login/` — `video.html` (a animação, com as fotografias de produto recortadas de `HeroPages/POS.png`) e `gravar.cjs` (grava e codifica; `amostra` para rever). Refazer o vídeo é editar o HTML e correr o script.
+
+  > **Verificação.** Loop: SSIM 0,9998 entre o último e o primeiro fotograma. O script do repositório regenera o mesmo vídeo (SSIM 1,000 com o revisto). No `vite preview`, em Chrome a 1440×900: `/login` carrega o ficheiro novo, toca sem erro, a 608 px de largura, e os números de cada cena lêem-se a esse tamanho. `tsc -b` e `vite build` limpos, 42 ficheiros, 612 testes. **Não verificado** noutros browsers além do Chrome.
+  >
+  > **Notas de deploy.** Só frontend; sem variáveis novas.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3364,7 +3376,7 @@ implementação vem **antes** de retomar o ensaio da entrega.
 - [x] **ControlBusiness** — 2026-12-10 (Fase 122), ramo `chore/rebrand-controlbusiness` nos dois repositórios: texto visível, identificadores internos, audiências JWT, cabeçalhos de webhook e enum `ProdutoSaaS`.
 - [ ] **Retirar a transição das audiências JWT** — a partir de 2026-12-17 (7 dias depois do deploy da Fase 122, a validade do token de cliente; confirmar que `JWT_CLIENTE_EXPIRES_IN` no Fly não é maior), `audienciasAceites` passa a devolver só a actual.
 - [ ] **Retirar os cabeçalhos `X-ControlCore-*` dos webhooks** — quando os integradores (de saída e de entrada) confirmarem que usam os `X-ControlBusiness-*`. Exige confirmação do utilizador.
-- [ ] **Vídeo do login** — `src/assets/videos/controlcore-lancamento.webm` mostra «ControlCore» no ecrã final e nos telemóveis. Precisa de vídeo novo (ou cortar o final, ou tirá-lo); só depois renomear o ficheiro.
+- [x] **Vídeo do login refeito** — 2026-12-10 (Fase 123): `controlbusiness-lancamento.webm`, gerado de `scripts/video-login/`.
 - [ ] **Infraestrutura com o nome antigo** — app Fly `srg-controlcore-api` (não se renomeia: app nova ou domínio próprio), projecto Vercel, repositórios no GitHub (o GitHub redirecciona os endereços antigos), secret `FLY_CONTROLCORE_ACESS_TOKE`, nomes dos projectos no Infisical (o `workspaceId` não muda), pastas locais. Exige decisão do utilizador.
 - [ ] **Domínio próprio** — `controle-core-front-end.vercel.app` e `srg-controlcore-api.fly.dev` ainda têm o nome ControlCore; um domínio próprio esconde-os de vez. Exige decisão do utilizador; mudar implica `vercel.json`, `VITE_SOCKET_URL`, a lista de CORS e o domínio no Google OAuth.
 - [ ] **Captura do CRM do site** — `src/assets/HeroPages/CRM.png` mostra «NUITâ€¦» (codificação partida) na caixa de pesquisa; refazer a captura.

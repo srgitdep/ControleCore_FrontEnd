@@ -52,8 +52,7 @@ integradores com o nome antigo.
 `src/shared/mfa.ts` (mudá-los torna ilegíveis todos os segredos MFA gravados); a
 infraestrutura — app Fly `srg-controlcore-api`, projecto Vercel
 `controle-core-front-end`, repositórios `SRGControleCore` e `ControleCore_FrontEnd`,
-secret `FLY_CONTROLCORE_ACESS_TOKE`, projectos do Infisical; e o vídeo do login, que
-ainda mostra «ControlCore». A importação de catálogos aceita as colunas «Código
+secret `FLY_CONTROLCORE_ACESS_TOKE`, projectos do Infisical. A importação de catálogos aceita as colunas «Código
 ControlBusiness», «Código ControlCore» e «Código CoreBusiness».
 
 ---
@@ -166,7 +165,7 @@ ao submeter.
 
 ### 2.z Vídeo no painel do login (Fase 59, 15/10/2026)
 
-- **Asset:** `src/assets/videos/controlcore-lancamento.webm` — WebM/VP9, 1280×720, 15 s, sem áudio, 1,15 MB. Gerado do MP4 original com `ffmpeg -vf scale=1280:-2 -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -an`. O conteúdo ainda mostra «ControlCore» (ecrã final e telemóveis): precisa de vídeo novo. Importado em `LoginPage.tsx` como URL pelo Vite (asset com *hash*; nenhuma dependência nova).
+- **Asset:** `src/assets/videos/controlbusiness-lancamento.webm` — WebM/VP9, 1280×720, 30 fps, 15 s, sem áudio, 1,04 MB. Desde 2026-12-10 é gerado a partir de `scripts/video-login/video.html` (uma função `render(t)` desenha cada instante) com `node scripts/video-login/gravar.cjs`, que grava os 450 fotogramas no Chrome headless (`playwright-core`) e codifica com `ffmpeg -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -an`; `amostra` grava só 16 momentos-chave para rever. Conta uma venda a atravessar o sistema (caixa → stock → painel do dia → Mayra), com as cores do painel do login; o primeiro e o último fotograma são o cartão da marca, por isso o loop não salta e é esse o fotograma parado com `prefers-reduced-motion`. Importado em `LoginPage.tsx` como URL pelo Vite (asset com *hash*; nenhuma dependência nova).
 - **Comportamento:** `PainelDaMarca` renderiza `<video autoPlay loop muted playsInline>` com `object-fit: contain` (o vídeo é 16:9, o painel quase quadrado — `cover` cortava-o). Só é montado com `(min-width: 961px)`, o mesmo limite a partir do qual `site.css` mostra o painel, para não descarregar o ficheiro onde o painel está escondido; com `prefers-reduced-motion: reduce` não arranca sozinho.
 - **Browsers:** WebM/VP9 corre em Chrome, Firefox, Edge e Safari 14.1+ (macOS) / iOS 17.4+. Em Safari/iOS mais antigos o `<video>` fica vazio sobre o gradiente do painel (degrada sem erro); não há *fallback* MP4.
 

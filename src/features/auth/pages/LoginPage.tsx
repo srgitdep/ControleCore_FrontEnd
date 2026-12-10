@@ -18,7 +18,7 @@ import { useBreakpoint } from '@/shared/hooks';
 import { SelectorIdioma } from '@/shared/ui';
 import { useCopy } from '@/shared/hooks/useCopy';
 import { Marca } from '@/features/landing';
-import videoLancamento from '@/assets/videos/controlcore-lancamento.webm';
+import videoLancamento from '@/assets/videos/controlbusiness-lancamento.webm';
 
 import '@/features/landing/site.css';
 
