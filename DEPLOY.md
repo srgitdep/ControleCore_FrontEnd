@@ -80,8 +80,9 @@ guardadas na CDN — sem ele, a resposta de um utilizador poderia ser servida a 
 
 Cada pedido passa a dar um salto extra (browser → Vercel → Fly): mais latência, e o
 tráfego da API conta para a quota do Vercel. Vale a pena notar que isto trabalha
-contra a escolha de pôr o backend em Frankfurt, ao lado do Neon, feita justamente
-para cortar latência (ver `fly.toml` no repositório do servidor).
+contra a escolha de pôr o backend em Frankfurt, ao lado da base de dados (o Neon na
+altura; o Supabase, também em Frankfurt, desde 10/12/2026), feita justamente para
+cortar latência (ver `fly.toml` no repositório do servidor).
 
 A solução definitiva é servir frontend e API em subdomínios do mesmo domínio
 (`app.srg.co.mz` e `api.srg.co.mz`). Sendo o domínio registável o mesmo, os cookies
