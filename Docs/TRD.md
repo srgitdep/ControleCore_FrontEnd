@@ -1,4 +1,4 @@
-# TRD — Technical Reference Document — ControlCore
+# TRD — Technical Reference Document — ControlBusiness
 
 > Documento único, replicado tal e qual nos dois repositórios
 > (`ControleCore_BackEnd/Docs/TRD.md` e `ControleCore_FrontEnd/Docs/TRD.md`).
@@ -33,17 +33,28 @@ Base de dados e ficheiros no Supabase desde **10/12/2026**; até aí no Neon. Ve
 Dois repositórios git separados, dois deploys independentes, backend sempre
 primeiro (contrato de API muda no backend antes do frontend passar a chamá-lo).
 
-**Nome do produto: ControlCore.** Chamou-se «SRG ControlCore» até 2026-10-23,
-«CoreBusiness» de 2026-10-23 a 2026-11-21, e voltou a ControlCore a pedido do
-utilizador. «SRG» designa a empresa dona (© SRG, «Super Administrador (SRG)»,
-«Mercado SRG»), não o produto. Os identificadores técnicos sempre ficaram com
-«controlcore» (app Fly `srg-controlcore-api`, cabeçalhos `X-ControlCore-*` dos
-webhooks (§8), audiências JWT `controlcore-*`, chaves `controlcore.*` do
-`localStorage`, `userAgent` da auditoria) e agora coincidem com o nome. **Excepção
-que fica com «corebusiness», de propósito:** os rótulos HKDF `corebusiness-mfa-*`
-em `src/shared/mfa.ts` — mudá-los torna ilegíveis todos os segredos MFA gravados.
-A importação de catálogos aceita a coluna «Código CoreBusiness» além de «Código
-ControlCore».
+**Nome do produto: ControlBusiness** (desde 2026-12-10). Chamou-se «SRG ControlCore»
+até 2026-10-23, «CoreBusiness» de 2026-10-23 a 2026-11-21 e «ControlCore» de
+2026-11-21 a 2026-12-10. «SRG» designa a empresa dona (© SRG, «Super Administrador
+(SRG)», «Mercado SRG»), não o produto. Os identificadores técnicos passaram a
+`controlbusiness`: audiências JWT `controlbusiness-*`, cabeçalhos
+`X-ControlBusiness-*` dos webhooks (§8), eventos `controlbusiness:*` e chaves
+`controlbusiness.*` do `localStorage` no frontend, `userAgent` da auditoria,
+`ProdutoSaaS.CONTROLBUSINESS` e `sistemaOrigem = 'controlbusiness'`.
+
+**Transição, a retirar depois:** a validação aceita também as audiências
+`controlcore-*` (`src/shared/audiencias-jwt.ts`) até os tokens antigos expirarem (o
+mais longo, o do cliente, 7 dias); os webhooks de saída levam também os cabeçalhos
+`X-ControlCore-*` e o de entrada aceita `X-ControlCore-Assinatura`, enquanto houver
+integradores com o nome antigo.
+
+**Ficam com o nome antigo, de propósito:** os rótulos HKDF `corebusiness-mfa-*` em
+`src/shared/mfa.ts` (mudá-los torna ilegíveis todos os segredos MFA gravados); a
+infraestrutura — app Fly `srg-controlcore-api`, projecto Vercel
+`controle-core-front-end`, repositórios `SRGControleCore` e `ControleCore_FrontEnd`,
+secret `FLY_CONTROLCORE_ACESS_TOKE`, projectos do Infisical; e o vídeo do login, que
+ainda mostra «ControlCore». A importação de catálogos aceita as colunas «Código
+ControlBusiness», «Código ControlCore» e «Código CoreBusiness».
 
 ---
 
@@ -155,7 +166,7 @@ ao submeter.
 
 ### 2.z Vídeo no painel do login (Fase 59, 15/10/2026)
 
-- **Asset:** `src/assets/videos/controlcore-lancamento.webm` — WebM/VP9, 1280×720, 15 s, sem áudio, 1,15 MB. Gerado do MP4 original com `ffmpeg -vf scale=1280:-2 -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -an`. Importado em `LoginPage.tsx` como URL pelo Vite (asset com *hash*; nenhuma dependência nova).
+- **Asset:** `src/assets/videos/controlcore-lancamento.webm` — WebM/VP9, 1280×720, 15 s, sem áudio, 1,15 MB. Gerado do MP4 original com `ffmpeg -vf scale=1280:-2 -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -an`. O conteúdo ainda mostra «ControlCore» (ecrã final e telemóveis): precisa de vídeo novo. Importado em `LoginPage.tsx` como URL pelo Vite (asset com *hash*; nenhuma dependência nova).
 - **Comportamento:** `PainelDaMarca` renderiza `<video autoPlay loop muted playsInline>` com `object-fit: contain` (o vídeo é 16:9, o painel quase quadrado — `cover` cortava-o). Só é montado com `(min-width: 961px)`, o mesmo limite a partir do qual `site.css` mostra o painel, para não descarregar o ficheiro onde o painel está escondido; com `prefers-reduced-motion: reduce` não arranca sozinho.
 - **Browsers:** WebM/VP9 corre em Chrome, Firefox, Edge e Safari 14.1+ (macOS) / iOS 17.4+. Em Safari/iOS mais antigos o `<video>` fica vazio sobre o gradiente do painel (degrada sem erro); não há *fallback* MP4.
 
@@ -639,7 +650,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   mensagens dos erros falam de «inteligência artificial», não só da Mayra. O spec
   `limite-da-mayra.rotas.spec.ts` prova, rota a rota, que o limite vem antes do serviço pago.
 - **Transparência (LLM09).** A persona base e a de voz dizem que a Mayra é a assistente virtual
-  (uma IA) do ControlCore e nunca se faz passar por pessoa.
+  (uma IA) do ControlBusiness e nunca se faz passar por pessoa.
 - **Logs.** O erro de uma ferramenta regista só os nomes dos argumentos (`Object.keys(args)`),
   não os valores.
 - **Dependências (LLM03 — *Supply Chain*, Fase 120).** `.github/workflows/auditoria-dependencias.yml`
@@ -701,7 +712,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   por caminho relativo.
 - **Canal `/entregas` (rastreio ao vivo, Fase 42, 11/10/2026):** namespace socket.io próprio (`EntregasGateway`; a raiz `EventsGateway` fica intacta). A ligação usa um token de socket de
   15 min pedido por REST (`GET /entregas/socket-token`, `GET /commerce/conta/socket-token`, `GET /estafeta/socket-token`), assinado com um segredo **derivado** de
-  `JWT_ACCESS_SECRET` / `JWT_CLIENTE_SECRET` / `JWT_ESTAFETA_SECRET` (`HMAC(segredo, 'entregas-socket:<tipo>')`) e audience `controlcore-entregas-socket`; o cookie não é lido. Salas:
+  `JWT_ACCESS_SECRET` / `JWT_CLIENTE_SECRET` / `JWT_ESTAFETA_SECRET` (`HMAC(segredo, 'entregas-socket:<tipo>')`) e audience `controlbusiness-entregas-socket` (aceita também `controlcore-entregas-socket`); o cookie não é lido. Salas:
   `empresa_<id>` (funcionário), `estafeta_<id>`, `pedido_<id>` (cliente, só após `seguir` com verificação de posse). Eventos: `posicao` (estafeta→servidor), `seguir`
   (cliente), `entrega.posicao` e `entrega.estado` (servidor→salas; o cliente nunca recebe o id do estafeta). A posição só é aceite com uma entrega `EM_ROTA` e é validada no servidor
   (dentro de Moçambique, precisão ≤ 100 m, ≥ 2 s entre pontos, ≤ 150 km/h); guarda-se **só a última** (`Estafeta.ultima*`), apagada quando o estafeta deixa de ter entregas em rota.
@@ -747,7 +758,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
     recentemente); registar recusa um e-mail com conta em qualquer empresa. Moradas, «os meus pedidos» e cancelar filtram pela
     **conta**; favoritos ficam no `Cliente` de origem e `GET /commerce/favoritos?lojaId=` filtra pela empresa da loja (a página de favoritos de uma loja mostra o que se compra nela). `ContaCliente.empresaId/clienteId` são a empresa e o `Cliente` **de origem**.
   - `JWT_ESTAFETA_SECRET` — estafeta (entrega ao domicílio, **lido desde a Fase 4A, 10/10/2026**): `estafeta-token.ts`, audience
-    `controlcore-estafeta`, cookie `tokenEstafeta`, **12 h** (`JWT_ESTAFETA_EXPIRES_IN`, sem renovação). O `EstafetaGuard` confirma na base de dados, a cada pedido,
+    `controlbusiness-estafeta` (aceita também `controlcore-estafeta`), cookie `tokenEstafeta`, **12 h** (`JWT_ESTAFETA_EXPIRES_IN`, sem renovação). O `EstafetaGuard` confirma na base de dados, a cada pedido,
     que o estafeta existe e está activo; a empresa vem da BD. Entra-se no ecrã único (`POST /auth/entrar`, 3.º ramo) com o código `E####`. Sem o segredo (ou com
     menos de 16 caracteres) **entrar como estafeta falha** — o resto do sistema não. Pôr nos `fly secrets` antes do deploy.
   Se um destes segredos faltar, a autenticação correspondente **falha** — não há
@@ -830,8 +841,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Saída (*outbox*).** `EmitirWebhookService.registar(tx, …)` grava uma linha de `webhook_envios` por subscrição **activa** da empresa que escute o evento, **na transacção** de quem muda o estado
   (`OperarEntregaService`, `DevolverEntregaUseCase`, `CriarPedidoUseCase`, `ExpedirPedidoUseCase`). Eventos: `pedido.criado`, `pedido.expedido`, `entrega.atribuida`, `.recolhida`, `.em_rota`, `.entregue`,
   `.falhada`, `.devolvida`. Corpo: `{ id, evento, versao: 1, criadoEm, empresaId, dados }`, sem dados pessoais.
-- **Envio.** `EnviarWebhooksTask` (`@Cron` a cada minuto) reserva cada linha por `updateMany` condicional (reserva de 2 min) e faz `POST` com `X-ControlCore-Evento`, `X-ControlCore-Id` (idempotência do receptor) e
-  `X-ControlCore-Assinatura: t=<segundos>,v1=HMAC-SHA256(segredo, "<t>.<corpo cru>")`. Tempo-limite 10 s; **sem redirecções**; resposta guardada só até 500 caracteres. Recuo 1 min · 5 · 15 · 60 · 6 h · 24 h;
+- **Envio.** `EnviarWebhooksTask` (`@Cron` a cada minuto) reserva cada linha por `updateMany` condicional (reserva de 2 min) e faz `POST` com `X-ControlBusiness-Evento`, `X-ControlBusiness-Id` (idempotência do receptor) e
+  `X-ControlBusiness-Assinatura: t=<segundos>,v1=HMAC-SHA256(segredo, "<t>.<corpo cru>")`, e os mesmos três com o nome anterior `X-ControlCore-*`. Tempo-limite 10 s; **sem redirecções**; resposta guardada só até 500 caracteres. Recuo 1 min · 5 · 15 · 60 · 6 h · 24 h;
   à 7.ª falha `DESISTIDO`. Limpeza às 4 h: enviados > 30 dias, desistidos > 90.
 - **SSRF.** URL https, sem credenciais, nome que não resolva para loopback/rede privada/*link-local*/CGNAT/multicast (incluindo `169.254.169.254` e IPv6 mapeado); verificado ao gravar, antes de enviar e **no `lookup` do
   socket** (contra *DNS rebinding*); IP literal privado recusado antes de ligar. `WEBHOOKS_PERMITIR_REDE_PRIVADA=true` (**só desenvolvimento**) levanta estas restrições.
@@ -879,7 +890,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Roles reservados.** `SUPER_ADMIN` e os roles técnicos só são atribuídos por um Super Admin, e só ele muda o `empresaId` de um utilizador (`garantirAlteracaoDeUtilizadorPermitida`, `src/shared/roles-reservados.ts`, em `CreateUserUseCase` e `UpdateUserUseCase`).
 - **Rotas.** `GET /super-admins` (lista: `id`, `code`, `name`, `email`, `isActive`, `createdAt`) e `POST /super-admins` (`{ name, email }`). `SuperAdminsController` no módulo `users`, com `RolesGuard` + `@Roles(SUPER_ADMIN)`: o `PermissoesGuard` sozinho deixaria passar o ADMIN de qualquer empresa (bypass). `@Permissao('GERIR_SUPER_ADMINS')` fica declarada para um futuro role de operador.
 - **Criação.** `CriarSuperAdminUseCase`: e-mail normalizado (minúsculas) e único; código `SA###` a continuar a série a partir de **todos** os códigos começados por `SA` (o `code` é único na tabela inteira); senha de 12 caracteres `base64url` (72 bits); `role: SUPER_ADMIN`, sem `empresaId`. Funções puras em `src/shared/super-admin.ts` (`proximoCodigoSuperAdmin`, `gerarSenhaSuperAdmin`). Duas criações simultâneas com o mesmo código: a segunda bate no `@unique` e dá 409.
-- **Entrega das credenciais.** E-mail de boas-vindas (`sendWelcomeEmail`, empresa «ControlCore»). A resposta traz `senhaInicial` **uma vez** e `emailEnviado`; uma falha de SMTP regista-se e não desfaz a conta. O frontend (`features/dashboard`: `SuperAdminsCard`, `NovoSuperAdminDialog`) mostra-as num diálogo que só fecha por acção de quem criou.
+- **Entrega das credenciais.** E-mail de boas-vindas (`sendWelcomeEmail`, empresa «ControlBusiness»). A resposta traz `senhaInicial` **uma vez** e `emailEnviado`; uma falha de SMTP regista-se e não desfaz a conta. O frontend (`features/dashboard`: `SuperAdminsCard`, `NovoSuperAdminDialog`) mostra-as num diálogo que só fecha por acção de quem criou.
 - **MFA (Fase 66).** Obrigatório para o Super Admin; para os outros, só com `mfaActivo`. Interruptor geral `MFA_ACTIVO` (`false`/`0` desliga para todos; em falta, ligado). `MFA_CHAVE_CIFRA` (32 bytes base64) dá por HKDF a chave AES-256-GCM do segredo TOTP (`users.mfaSegredoEncriptado`, formato `v1:iv:tag:texto`) e a chave que assina o desafio. Fluxo: senha certa → `{ mfa: { etapa: CONFIGURAR | PEDIR_CODIGO, desafio } }` sem cookies (`/auth/login` e `/auth/entrar`) → `POST /auth/mfa/configurar` (QR + segredo; reaproveita um pendente) → `POST /auth/mfa/verificar` (emite a sessão; liga o MFA na primeira vez; o LOGIN só se audita aqui). O desafio (5 min, audiência `corebusiness-desafio-mfa`) não é aceite pelo `JwtStrategy` porque não conhece a chave. Janela TOTP ±30 s. 5 códigos errados → `bloqueadoAte` = +15 min (429). Ligado e sem chave → 503 `auth.mfa.indisponivel`. Trocar a chave invalida todos os segredos: repor com `npm run super-admin:repor-mfa -- --codigo SA### --aplicar`.
 - **Gestão das contas (Fase 66).** `PATCH /super-admins/:id/estado` (`{ activo, motivo }`, no `UserStatusLog`), `POST /super-admins/:id/repor-senha` (senha nova por e-mail e uma vez na resposta) e `POST /super-admins/:id/repor-mfa`. Nunca sobre a própria conta (403); nunca deixa a plataforma sem Super Admin activo (409), com `SELECT … FOR UPDATE` sobre as linhas dos activos. `PATCH /users/:id/status` filtra pela empresa de quem pede e recusa Super Admins.
 - **Assinaturas (Fase 67).** Módulo `assinatura`, `@Roles(SUPER_ADMIN)`. A assinatura «actual» de uma empresa é a mais recente não cancelada (ou, não havendo, a mais recente). `GET /plataforma/empresas/:id/assinatura` → `{ empresa, assinatura, fimDoAcesso, situacao }`; `PATCH` (motivo obrigatório; `modulos` substitui a lista; sem `valorTotal`, a soma dos `precoAcordado`; `SUSPENSA` grava `suspensaEm`/`motivoSuspensao`); `POST …/pagamentos` (`Pagamento` `PAGO` com `dataVencimento` = fim anterior; estende `dataFim` um ciclo a partir de `max(fim, hoje)` — `TRIAL` conta de `trialAte ?? dataFim` —, repõe `ATIVA` de `TRIAL`/`EM_ATRASO`/`EXPIRADA`/`EM_RENOVACAO`; cancelada → 409; data futura → 400). `GET /plataforma/assinaturas/relatorio-expiracao`: por empresa, a assinatura `ATIVA`/`TRIAL` que acaba mais tarde; `fimDoAcesso` = `TRIAL` → `trialAte ?? dataFim`, `ATIVA` → `dataFim` + `diasToleranciaPagamento`. O `ModuloAccessGuard` decide pelo estado (`ESTADOS_COM_ACESSO`); as datas mudam o estado pela expiração automática (Fase 68). Alterações e pagamentos com `SELECT … FOR UPDATE` e auditados por `audit.plataforma.event`, com o `empresaId` da empresa.

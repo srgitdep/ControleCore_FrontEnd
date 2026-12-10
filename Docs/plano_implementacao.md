@@ -2892,6 +2892,24 @@ esse merge trouxe.
 
   > **Verificação.** 400 suites, 4921 testes; `nest build` limpo. Com a API parada: 138 tabelas iguais em linhas e conteúdo (7 503 linhas), `migrate status` em dia (91 migrações), `migrate diff` sem diferenças, 352 ficheiros iguais (9 490 650 bytes). Depois do deploy: health 200, sem migrações pendentes, a app ligada ao Supabase e nenhuma ligação no Neon. 3 imagens abertas por link assinado com os valores do Fly: HTTP 200, WebP válido. **Não testado na aplicação** (login, imagens no backoffice, upload, uma venda): fica para o responsável. **O deploy sem máquinas criou 2**; voltou-se a 1. Sem frontend: nenhuma rota mudou.
 
+### Fase 122 — O sistema passa a chamar-se ControlBusiness (10 Dez 2026)
+
+- **2026-12-10 · [BE+FE] · Claude Code** — `chore/rebrand-controlbusiness` nos dois repositórios
+  - **Pedido do utilizador:** o nome do sistema passa a ser ControlBusiness; tudo o que mencionava ControlCore tem de mudar.
+  - chore(marca) [BE]: texto visível — e-mails (pt/en/zh) e o remetente «ControlBusiness Support», rodapé do relatório diário, personas e prompts da Mayra (texto, voz, excepções do inventário, necessidades) e a descrição da tool de assinatura, título do Swagger, emissor do QR do MFA, nomes por omissão (organização no login, plataforma do estafeta, Super Admin, empresa no recibo), criador do Excel exportado, mensagem do teste de webhook.
+  - chore(marca) [FE]: todos os textos de `src/locales/{pt,en,zh}`; o site escreve Control**Business** (`NOME_DESTAQUE` «Business»); título da página, Sidebar, Header, mercado, registo do estafeta, manifesto e notificações da PWA do estafeta; a chave `entrar_controlcore` do portal passa a `entrar_controlbusiness`. O monograma «CB» já servia.
+  - chore(marca): identificadores internos — `userAgent` da auditoria, `User-Agent: ControlBusiness-Webhooks/1`, eventos `controlbusiness:*` e chaves `controlbusiness.*.modo` do `localStorage`, e-mail técnico `@controlbusiness.internal` (só contas novas), remetente de reserva `support@controlbusiness.com` (só sem `SMTP_USER`), pacotes `controlbusiness-backend` e `controlbusiness-frontend`. Acrescentados sem tirar os antigos: `controlbusiness1/123` nas senhas proibidas (BE e FE) e a coluna «codigo controlbusiness» na importação do catálogo do fornecedor.
+  - feat(auth): audiências JWT `controlbusiness-*` (conta de cliente, estafeta, socket de entregas, desafio MFA). A validação aceita também as `controlcore-*` (`audienciasAceites`, `src/shared/audiencias-jwt.ts`), para a mudança não terminar as sessões abertas.
+  - feat(entrega): os webhooks de saída levam `X-ControlBusiness-Evento`, `-Id` e `-Assinatura` **e**, com os mesmos valores, os `X-ControlCore-*`. O webhook de entrada lê `X-ControlBusiness-Assinatura` e, na falta dele, `X-ControlCore-Assinatura`.
+  - chore(prisma): migração `20261210140000_marca_controlbusiness` — `ProdutoSaaS.CONTROLCORE` → `CONTROLBUSINESS` (`RENAME VALUE`, sem reescrever linhas) e o valor por omissão de `planos.produto`; `cliente_eventos.sistemaOrigem` passa a `'controlbusiness'` por omissão e nas linhas que tinham `'controlcore'`. Nenhum código lê estes valores além do schema.
+  - docs: comentários do código, README, CONTRIBUTING, `.env.example` (o bucket passa a `controlbusiness-storage`, o real desde a Fase 121), TRD §1 e a skill `feature-planner`. As fases anteriores deste plano e o guia da migração para o Supabase ficam como estão: são registo do que aconteceu.
+
+  > **Ficam com o nome antigo, de propósito.** Os rótulos HKDF `corebusiness-mfa-*` de `src/shared/mfa.ts`. A infraestrutura, que exige acções fora do código: app Fly `srg-controlcore-api` (o Fly não renomeia apps), projecto Vercel `controle-core-front-end`, repositórios `SRGControleCore` e `ControleCore_FrontEnd`, secret `FLY_CONTROLCORE_ACESS_TOKE`, projectos do Infisical, pastas locais. O vídeo do login, cujo conteúdo mostra «ControlCore» (ecrã final e telemóveis). Os relatórios antigos em `testsprite_tests/`.
+  >
+  > **Verificação.** Backend: 401 suites, 4927 testes, `nest build` e `tsc --noEmit` limpos, `prisma validate` válido. Frontend: `tsc -b` e `vite build` limpos, 42 ficheiros, 612 testes. A largura de «ControlBusiness» na Sidebar foi medida no Chrome headless com a Plus Jakarta Sans: 128 px dos 132 disponíveis, numa linha. **Não verificado:** os ecrãs no browser, um e-mail real, e a migração contra uma base de dados (não há Postgres local, e o `.env` local aponta para o Neon).
+  >
+  > **Notas de deploy.** Backend primeiro (traz a migração, as audiências e os cabeçalhos), frontend depois. Sem variáveis novas. Quem tem o MFA configurado continua a ver «ControlCore» na app de autenticação até voltar a ler o QR; os códigos não mudam. Cada utilizador perde uma vez a escolha grelha/lista nas vitrines.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3338,12 +3356,17 @@ implementação vem **antes** de retomar o ensaio da entrega.
       (`/procura/sistema`). **Em teste:** a página não foi aberta num browser, e as zonas só se confirmam com um pedido de entrega real.
 - [ ] **Fase 5 — Descoberta.** Escolher a loja por distância, preço e histórico (plano próprio).
 
-### Marca ControlCore
+### Marca ControlBusiness
 
 - [x] **Rebrand do texto visível** — concluído em 2026-10-23 (Fase 63): ControlCore → CoreBusiness no frontend, nos e-mails, na Mayra e no Swagger.
 - [x] **Regresso a ControlCore** — 2026-11-21 (Fase 76), ramo `claude/dois-projetos-lfvrja` nos dois repositórios: CoreBusiness → ControlCore em todo o texto visível (pt/en/zh, e-mails, Mayra, Swagger, PWA do estafeta, emissor do MFA) e nos restantes «SRG Controle» dos e-mails de boas-vindas; eventos `controlcore:*` do frontend; audiência JWT `controlcore-desafio-mfa`. Ficam de propósito os rótulos HKDF `corebusiness-mfa-*` (TRD). *Fundido em `main` a 2026-11-21.*
 - [x] **Vídeo do login** — `src/assets/videos/controlcore-lancamento.webm` volta a ter o nome certo com o regresso a ControlCore.
-- [ ] **Domínio próprio** — `controle-core-front-end.vercel.app` e `srg-controlcore-api.fly.dev` já coincidem com o nome ControlCore; um domínio próprio continua opcional. Exige decisão do utilizador; mudar implica `vercel.json`, `VITE_SOCKET_URL`, a lista de CORS e o domínio no Google OAuth.
+- [x] **ControlBusiness** — 2026-12-10 (Fase 122), ramo `chore/rebrand-controlbusiness` nos dois repositórios: texto visível, identificadores internos, audiências JWT, cabeçalhos de webhook e enum `ProdutoSaaS`.
+- [ ] **Retirar a transição das audiências JWT** — a partir de 2026-12-17 (7 dias depois do deploy da Fase 122, a validade do token de cliente; confirmar que `JWT_CLIENTE_EXPIRES_IN` no Fly não é maior), `audienciasAceites` passa a devolver só a actual.
+- [ ] **Retirar os cabeçalhos `X-ControlCore-*` dos webhooks** — quando os integradores (de saída e de entrada) confirmarem que usam os `X-ControlBusiness-*`. Exige confirmação do utilizador.
+- [ ] **Vídeo do login** — `src/assets/videos/controlcore-lancamento.webm` mostra «ControlCore» no ecrã final e nos telemóveis. Precisa de vídeo novo (ou cortar o final, ou tirá-lo); só depois renomear o ficheiro.
+- [ ] **Infraestrutura com o nome antigo** — app Fly `srg-controlcore-api` (não se renomeia: app nova ou domínio próprio), projecto Vercel, repositórios no GitHub (o GitHub redirecciona os endereços antigos), secret `FLY_CONTROLCORE_ACESS_TOKE`, nomes dos projectos no Infisical (o `workspaceId` não muda), pastas locais. Exige decisão do utilizador.
+- [ ] **Domínio próprio** — `controle-core-front-end.vercel.app` e `srg-controlcore-api.fly.dev` ainda têm o nome ControlCore; um domínio próprio esconde-os de vez. Exige decisão do utilizador; mudar implica `vercel.json`, `VITE_SOCKET_URL`, a lista de CORS e o domínio no Google OAuth.
 - [ ] **Captura do CRM do site** — `src/assets/HeroPages/CRM.png` mostra «NUITâ€¦» (codificação partida) na caixa de pesquisa; refazer a captura.
 
 ### Plataforma (Super Admin)
