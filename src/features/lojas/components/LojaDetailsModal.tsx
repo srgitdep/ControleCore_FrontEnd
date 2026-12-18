@@ -5,6 +5,7 @@ import { createArmazem, deleteArmazem, updateLoja, TIPOS_ARMAZEM } from '@/featu
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { mensagemDeErro } from '@/shared/utils';
 import { MapaEntregaLazy } from '@/shared/ui/mapa/MapaEntregaLazy';
 import type { PontoNoMapa } from '@/shared/ui/mapa/MapaEntrega';
 import { NomeDoLocal } from '@/shared/ui/mapa/NomeDoLocal';
@@ -91,8 +92,9 @@ export function LojaDetailsModal({ loja, users, onClose, onUpdate, abaInicial = 
       toast.success(t('detalhes.caixa_adicionado'));
       setNovoCaixa('');
       onUpdate();
-    } catch {
-      toast.error(t('detalhes.erro_adicionar_caixa'));
+    } catch (error) {
+      // O backend diz porquê (ex.: já há um caixa com este nome na loja).
+      toast.error(mensagemDeErro(error, t('detalhes.erro_adicionar_caixa')));
     } finally {
       setIsCreatingCaixa(false);
     }
@@ -125,8 +127,9 @@ export function LojaDetailsModal({ loja, users, onClose, onUpdate, abaInicial = 
       await removerCaixa(id);
       toast.success(t('detalhes.caixa_removido'));
       onUpdate();
-    } catch {
-      toast.error(t('detalhes.erro_remover_caixa'));
+    } catch (error) {
+      // O backend diz porquê (ex.: o caixa está aberto por alguém, e quem).
+      toast.error(mensagemDeErro(error, t('detalhes.erro_remover_caixa')));
     }
   };
 

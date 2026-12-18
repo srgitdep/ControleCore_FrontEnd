@@ -13,3 +13,4 @@ export * from './store/posStore';
 export * from './pages/POSPage';
 export * from './pages/CaixasHistoricoPage';
 export * from './components/ReceiptModal';
+export * from './components/FecharSessaoPeloGestorModal';

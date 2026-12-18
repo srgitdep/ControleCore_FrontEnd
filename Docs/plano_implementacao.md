@@ -2950,6 +2950,23 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Backend primeiro (traz as rotas), frontend depois. Sem migrações e sem variáveis novas.
 
+### Fase 126 — Caixas: sessões consistentes e fecho pelo gestor (18 Dez 2026)
+
+- **2026-12-18 · [BE+FE] · Claude Code** — `fix/caixas` nos dois repositórios
+  - **Pedido do utilizador:** analisar a lógica de criar, abrir, fechar e gerir caixas (ponto de partida: «Este caixa já está a ser operado por outro utilizador» sem forma de o libertar) e corrigir todos os problemas encontrados.
+  - fix(caixa) [BE]: fecho pelo gestor (`POST /caixas/gestao/sessao/:id/fechar`, `GERIR_CAIXA`, motivo obrigatório) e `SessaoCaixa.fechadoPorId`; a mensagem de caixa ocupado diz quem e desde quando; a lista de caixas traz a sessão aberta de cada um. Recusa desactivar ou apagar um utilizador com caixa aberto, e desactivar um caixa aberto.
+  - fix(caixa) [BE]: o fecho tranca a sessão e apura dentro da transacção; venda, anulação, sangria, reforço e acerto do estafeta só gravam com a sessão aberta. Dois fechos simultâneos não lançam a quebra duas vezes; uma venda a meio do fecho entra nas contas ou é recusada.
+  - fix(caixa) [BE]: apuramento em decimal arredondado ao cêntimo — acabam as quebras de 0,0000000000009 MT (metade das sessões com contagem certa); a quebra leva a loja do caixa.
+  - fix(caixa) [BE]: no máximo uma sessão aberta por caixa e por operador (índices únicos parciais, criados só se não houver duplicados); a empresa da sessão gravada na abertura (e preenchida nas antigas), o assistente volta a ver os caixas abertos.
+  - perf(caixa) [BE]: histórico por páginas, sem as vendas; as vendas de uma sessão numa rota própria. Sem `pagina` nem `limite`, o formato antigo (limitado a 50 sessões) para os PDV em cache.
+  - fix(caixa) [BE]: nomes de caixa sem espaços nas pontas e únicos sem distinguir maiúsculas, também ao reactivar.
+  - fix(caixa) [FE]: PDV — caixas ocupados marcados, falha de rede já não pede para abrir caixa, confirmação ao fechar com 0, «Vendas em numerário» em vez de um «Total facturado» que não o era. Histórico — páginas, vendas ao abrir, anuladas visíveis, «Fechada por», fecho pelo gestor. Lojas › Caixas — quem tem cada caixa aberto, fechar sessão, mudar nome, reactivar (antes dava erro de propósito); o modal da loja mostra a razão das recusas.
+  - test: apuramento do fecho (incl. ruído binário), fecho pelo operador/gestor/Super Admin, outra empresa, fecho concorrente, venda/anulação/acerto com a sessão fechada entretanto, desactivação com caixa aberto, nome em branco; frontend: só o 404 quer dizer «sem sessão».
+
+  > **Verificação.** Backend: 406 suites, 4 989 testes, `tsc --noEmit` limpo; `prisma migrate diff` contra a main coincide com a migração. Frontend: `tsc -b`, `oxlint` e `vite build` limpos, 43 ficheiros, 621 testes. **Não verificado:** os ecrãs no browser e o comportamento concorrente contra uma base de dados real (os testes simulam a transacção).
+  >
+  > **Notas de deploy.** Backend primeiro: traz a migração `20261218120000_caixas_sessoes_consistentes` (coluna `fechadoPorId`, empresa das sessões, índices) e as rotas novas; o histórico passa a `{ itens, total, … }` quando se pede `pagina`/`limite`, e sem eles mantém a lista antiga (50 sessões, com vendas), para um PDV em cache não rebentar. Se o registo do arranque tiver o aviso «há caixas com mais de uma sessão ABERTA», fechar as duplicadas pela gestão e criar o índice à mão. Sem variáveis novas.
+
 ---
 
 ## 3. Backlog — Por Fazer

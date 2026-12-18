@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Store, Plus, MapPin, Search, Edit2, Box, MonitorSmartphone, X, Ban, CheckCircle2 } from 'lucide-react';
+import { Store, Plus, MapPin, Search, Edit2, Box, MonitorSmartphone, X, Ban, CheckCircle2, Lock } from 'lucide-react';
 import { getLojas, createLoja, updateLoja, deleteLoja } from '@/features/lojas';
-import { getAllCaixas, removerCaixa } from '@/features/vendas';
+import { getAllCaixas, removerCaixa, atualizarCaixa, FecharSessaoPeloGestorModal } from '@/features/vendas';
+import type { SessaoAFechar } from '@/features/vendas';
+import { usePermissions } from '@/features/auth';
 import { getUsers } from '@/features/users';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +12,7 @@ import type { AbaLoja } from '../components/LojaDetailsModal';
 import { ConfirmDialog } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
 import { ExportarStockDaLoja } from '../components/ExportarStockDaLoja';
-import { mensagemDeErro } from '@/shared/utils';
+import { formatDataHora, mensagemDeErro } from '@/shared/utils';
 
 export function LojasPage() {
   const { t } = useTranslation('lojas');
@@ -34,6 +36,11 @@ export function LojasPage() {
   const [abaDoModal, setAbaDoModal] = useState<AbaLoja>('CAIXAS');
   const [lojaADesactivar, setLojaADesactivar] = useState<any | null>(null);
   const [aDesactivar, setADesactivar] = useState(false);
+  // Fechar a sessão de outro operador é da gestão de caixas (`GERIR_CAIXA` → `manage:caixas`).
+  const podeGerirCaixas = usePermissions().hasPermission('manage', 'caixas');
+  const [sessaoAFechar, setSessaoAFechar] = useState<SessaoAFechar | null>(null);
+  const [caixaAEditar, setCaixaAEditar] = useState<{ id: string; nome: string } | null>(null);
+  const [aGuardarCaixa, setAGuardarCaixa] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -150,14 +157,33 @@ export function LojasPage() {
     if (!confirm(caixa.isActive ? t('pagina.confirmar_desativar_caixa') : t('pagina.confirmar_reativar_caixa'))) return;
     try {
       if (caixa.isActive) {
+        // O backend recusa se o caixa estiver aberto, dizendo por quem.
         await removerCaixa(caixa.id);
         toast.success(t('pagina.caixa_desativado'));
       } else {
-        toast.error(t('pagina.reativacao_pendente')); // Caso precise de um updateCaixa só para estado
+        // Recusado se, entretanto, outro caixa activo da loja ficou com o mesmo nome.
+        await atualizarCaixa(caixa.id, { isActive: true });
+        toast.success(t('pagina.caixa_reativado'));
       }
       fetchData();
     } catch (error) {
       toast.error(mensagemDeErro(error, t('pagina.erro_estado_caixa')));
+    }
+  };
+
+  const guardarNomeDoCaixa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!caixaAEditar || !caixaAEditar.nome.trim()) return;
+    setAGuardarCaixa(true);
+    try {
+      await atualizarCaixa(caixaAEditar.id, { nome: caixaAEditar.nome.trim() });
+      toast.success(t('pagina.caixa_renomeado'));
+      setCaixaAEditar(null);
+      fetchData();
+    } catch (error) {
+      toast.error(mensagemDeErro(error, t('pagina.erro_renomear_caixa')));
+    } finally {
+      setAGuardarCaixa(false);
     }
   };
 
@@ -366,16 +392,56 @@ export function LojasPage() {
                       <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${caixa.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                         {caixa.isActive ? t('pagina.ativo') : t('pagina.inativo')}
                       </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      {caixa.isActive && (
-                        <button 
-                          onClick={() => handleToggleCaixaStatus(caixa)}
-                          className="text-rose-600 hover:text-rose-800 font-medium text-xs px-3 py-1.5 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors"
-                        >
-                          {t('pagina.desativar')}
-                        </button>
+                      {/* Quem o tem aberto: é o que o caixeiro precisa de saber quando o PDV diz
+                          que o caixa «está aberto por outra pessoa». */}
+                      {caixa.sessaoAberta && (
+                        <p className="mt-1.5 text-xs text-blue-700">
+                          {t('pagina.aberto_por', {
+                            operador: caixa.sessaoAberta.operadorNome,
+                            desde: formatDataHora(caixa.sessaoAberta.desde),
+                          })}
+                        </p>
                       )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {caixa.sessaoAberta && podeGerirCaixas && (
+                          <button
+                            onClick={() =>
+                              setSessaoAFechar({
+                                sessaoId: caixa.sessaoAberta.sessaoId,
+                                caixaNome: caixa.nome,
+                                operadorNome: caixa.sessaoAberta.operadorNome,
+                                desde: caixa.sessaoAberta.desde,
+                              })
+                            }
+                            className="flex items-center gap-1.5 text-rose-600 hover:text-rose-800 font-medium text-xs px-3 py-1.5 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors"
+                          >
+                            <Lock size={14} /> {t('pagina.fechar_sessao')}
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setCaixaAEditar({ id: caixa.id, nome: caixa.nome })}
+                          className="text-slate-600 hover:text-slate-900 font-medium text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                        >
+                          {t('pagina.renomear')}
+                        </button>
+                        {caixa.isActive ? (
+                          <button 
+                            onClick={() => handleToggleCaixaStatus(caixa)}
+                            className="text-rose-600 hover:text-rose-800 font-medium text-xs px-3 py-1.5 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors"
+                          >
+                            {t('pagina.desativar')}
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleToggleCaixaStatus(caixa)}
+                            className="text-emerald-700 hover:text-emerald-900 font-medium text-xs px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
+                          >
+                            {t('pagina.reativar')}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -526,6 +592,50 @@ export function LojasPage() {
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-md shadow-blue-500/20"
                 >
                   {t('acoes.adicionar')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {sessaoAFechar && (
+        <FecharSessaoPeloGestorModal
+          sessao={sessaoAFechar}
+          onClose={() => setSessaoAFechar(null)}
+          onFechada={fetchData}
+        />
+      )}
+
+      {caixaAEditar && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="renomear-caixa-titulo">
+            <div className="flex justify-between items-center p-6 border-b border-gray-100">
+              <h2 id="renomear-caixa-titulo" className="text-xl font-bold text-gray-800">{t('pagina.renomear_caixa_titulo')}</h2>
+              <button onClick={() => setCaixaAEditar(null)} className="text-gray-400 hover:text-gray-600 transition-colors" aria-label={t('acoes.cancelar')}>
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={guardarNomeDoCaixa} className="p-6 space-y-4">
+              <div>
+                <label htmlFor="renomear-caixa-nome" className="block text-sm font-medium text-gray-700 mb-1">{t('pagina.nome_caixa')}</label>
+                <input
+                  id="renomear-caixa-nome"
+                  type="text"
+                  required
+                  maxLength={60}
+                  autoFocus
+                  className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                  value={caixaAEditar.nome}
+                  onChange={e => setCaixaAEditar({ ...caixaAEditar, nome: e.target.value })}
+                />
+              </div>
+              <div className="pt-4 flex gap-3">
+                <button type="button" onClick={() => setCaixaAEditar(null)} className="flex-1 px-4 py-2 border border-gray-200 text-gray-600 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                  {t('acoes.cancelar')}
+                </button>
+                <button type="submit" disabled={aGuardarCaixa || !caixaAEditar.nome.trim()} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50">
+                  {t('acoes.guardar')}
                 </button>
               </div>
             </form>
