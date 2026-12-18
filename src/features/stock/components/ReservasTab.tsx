@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useReactTable, getCoreRowModel, createColumnHelper } from '@tanstack/react-table';
 import { AlarmClockOff, AlertTriangle, Timer } from 'lucide-react';
 import { ResponsiveTable, KpiCard } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { formatData, formatDataHora } from '@/shared/utils';
 import { useReservas } from '../hooks/useReservas';
 import type { EstadoReserva, ReservaStock } from '../types/stock.types';
@@ -194,6 +195,11 @@ export function ReservasTab() {
             {t('reservas_tab.todas')}
           </button>
         </div>
+        <MenuExportar
+          lista="stock-reservas"
+          titulo={t('reservas_tab.titulo_exportar')}
+          filtros={{ estado: estado === 'TODAS' ? undefined : estado }}
+        />
 
       </div>
 

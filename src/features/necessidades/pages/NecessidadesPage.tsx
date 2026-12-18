@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { getLojas } from '@/features/lojas/api/lojas.api';
 import { BarraDaPagina } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { KpisNecessidades } from '../components/KpisNecessidades';
 import { ChipsRecomendacao } from '../components/ChipsRecomendacao';
 import { TabelaNecessidades } from '../components/TabelaNecessidades';
@@ -85,7 +86,12 @@ export function NecessidadesPage() {
       <BarraDaPagina
         resumo={lista ? t('pagina.resumo', { count: lista.total }) : undefined}
         acoes={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <MenuExportar
+              lista="necessidades"
+              titulo={t('pagina.titulo_exportar')}
+              filtros={{ lojaId, pesquisa, recomendacao: recomendacoes }}
+            />
             <button
               type="button"
               disabled={!lojaId || recalcular.isPending}

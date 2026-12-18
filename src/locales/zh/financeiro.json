@@ -179,6 +179,7 @@
       "TRANSPORTE_COMBUSTIVEL": "交通/燃料",
       "IMPOSTOS_TAXAS": "税费",
       "OUTRAS": "其他"
-    }
+    },
+    "titulo_exportar": "门店费用"
   }
 }

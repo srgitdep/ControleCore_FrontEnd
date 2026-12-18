@@ -99,7 +99,8 @@
     "historico_movimentos": "Movement History",
     "nenhum_movimento": "No movements recorded.",
     "transferencia": "Transfer",
-    "redefinir_minimos": "Reset minimums"
+    "redefinir_minimos": "Reset minimums",
+    "titulo_stock_actual": "Current stock"
   },
   "movimento_tipo": {
     "IN": "In",
@@ -183,7 +184,8 @@
     "contagem_nao_iniciada": "Count not started",
     "nenhum_ciclo_activo": "No Active Cycle",
     "ciclo_em_estado": "The cycle \"{{nome}}\" is {{estado}}. Wait for the manager to start the count.",
-    "sem_ciclo_em_andamento": "There is no stock count cycle in progress. Wait for the manager to open a cycle."
+    "sem_ciclo_em_andamento": "There is no stock count cycle in progress. Wait for the manager to open a cycle.",
+    "folha_contagem": "Count sheet"
   },
   "novo_ciclo": {
     "titulo": "New Stock Count Cycle",
@@ -621,7 +623,8 @@
     "vazio_estado": "No reservations in this status.",
     "nota": "Reserving is not selling: the goods stay in the warehouse and still count in the stock count, but leave available stock and cannot be sold at the POS. None of these operations generates a stock movement, because the physical stock never changes.",
     "erro": "The reservations could not be loaded.",
-    "tentar_outra_vez": "Try again"
+    "tentar_outra_vez": "Try again",
+    "titulo_exportar": "Stock reservations"
   },
   "validade": {
     "produto": "Product",

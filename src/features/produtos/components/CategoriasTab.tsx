@@ -11,6 +11,7 @@ import {
 } from '../hooks/useCatalog';
 import type { Category } from '../types';
 import { ConfirmDialog } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 
 /**
  * As categorias do catálogo — o que agrupa os produtos no POS e nos filtros.
@@ -34,12 +35,15 @@ export function CategoriasTab() {
         <p className="text-sm text-slate-500">
           {t('categorias.intro')}
         </p>
-        <button
-          onClick={() => setACriar(true)}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-        >
-          <Plus size={16} /> {t('categorias.nova')}
-        </button>
+        <div className="flex items-center gap-2">
+          <MenuExportar lista="categorias" titulo={t('categorias.titulo_exportar')} />
+          <button
+            onClick={() => setACriar(true)}
+            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            <Plus size={16} /> {t('categorias.nova')}
+          </button>
+        </div>
       </div>
 
       {isLoading ? (

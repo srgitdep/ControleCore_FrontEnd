@@ -191,7 +191,8 @@
     "imagem": "Imagem",
     "imagem_dica": "(URL, opcional)",
     "imagem_ajuda": "Usada no botão da categoria no POS.",
-    "indicar_nome": "Indique o nome da categoria."
+    "indicar_nome": "Indique o nome da categoria.",
+    "titulo_exportar": "Categorias"
   },
   "mensagens": {
     "produto_actualizado": "Produto actualizado com sucesso!",

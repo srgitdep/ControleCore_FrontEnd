@@ -99,7 +99,8 @@
     "historico_movimentos": "Histórico de Movimentos",
     "nenhum_movimento": "Nenhum movimento registado.",
     "transferencia": "Transferência",
-    "redefinir_minimos": "Redefinir mínimos"
+    "redefinir_minimos": "Redefinir mínimos",
+    "titulo_stock_actual": "Stock actual"
   },
   "movimento_tipo": {
     "IN": "Entrada",
@@ -183,7 +184,8 @@
     "contagem_nao_iniciada": "Contagem não iniciada",
     "nenhum_ciclo_activo": "Nenhum Ciclo Activo",
     "ciclo_em_estado": "O ciclo \"{{nome}}\" está em {{estado}}. Aguarde o gestor iniciar a contagem.",
-    "sem_ciclo_em_andamento": "Não há um ciclo de inventário em andamento. Aguarde o gestor abrir um ciclo."
+    "sem_ciclo_em_andamento": "Não há um ciclo de inventário em andamento. Aguarde o gestor abrir um ciclo.",
+    "folha_contagem": "Folha de contagem"
   },
   "novo_ciclo": {
     "titulo": "Novo Ciclo de Inventário",
@@ -621,7 +623,8 @@
     "vazio_estado": "Nenhuma reserva neste estado.",
     "nota": "Reservar não é vender: a mercadoria continua no armazém e continua a valer no inventário, mas sai do stock disponível e não pode ser vendida no POS. Nenhuma destas operações gera movimento de stock, porque a existência física nunca muda.",
     "erro": "Não foi possível carregar as reservas.",
-    "tentar_outra_vez": "Tentar outra vez"
+    "tentar_outra_vez": "Tentar outra vez",
+    "titulo_exportar": "Reservas de stock"
   },
   "validade": {
     "produto": "Produto",

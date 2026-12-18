@@ -72,7 +72,8 @@
     "selecionar_loja": "Seleccione uma loja...",
     "desactivar_mensagem": "Desactivar \"{{nome}}\"? Deixa de aparecer nas escolhas de venda e requisição, mas o histórico mantém-se.",
     "definir_localizacao": "Definir localização no mapa",
-    "localizacao_definida": "Localização definida · alterar"
+    "localizacao_definida": "Localização definida · alterar",
+    "titulo_exportar": "Lojas"
   },
   "detalhes": {
     "caixa_adicionado": "Caixa adicionado",

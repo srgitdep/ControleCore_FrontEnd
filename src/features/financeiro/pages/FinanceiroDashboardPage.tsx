@@ -39,6 +39,7 @@ import type { EstadoLancamento, RegistroFinanceiro } from '@/features/financeiro
 import { CardCarousel, KpiCard as SharedKpiCard, TableScroll } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { formatData, formatMoeda } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { NovoRegistroModal } from '../components/NovoRegistroModal';
 import { DespesasLojaTab } from '../components/DespesasLojaTab';
 
@@ -602,6 +603,11 @@ function RegistrosTable({
         <h2 className="text-base font-bold text-slate-900 dark:text-white">
           {tipo === 'RECEITA' ? t('registos.titulo_receber') : t('registos.titulo_pagar')}
         </h2>
+        <div className="flex items-center gap-2">
+        <MenuExportar
+          lista={tipo === 'RECEITA' ? 'contas-receber' : 'contas-pagar'}
+          titulo={tipo === 'RECEITA' ? t('registos.titulo_receber') : t('registos.titulo_pagar')}
+        />
         <button
           id={`btn-novo-${tipo.toLowerCase()}`}
           onClick={() => setACriar(true)}
@@ -610,6 +616,7 @@ function RegistrosTable({
           <PlusCircle className="h-4 w-4" />
           {t('registos.novo')}
         </button>
+        </div>
       </div>
 
       {aCriar && <NovoRegistroModal tipo={tipo} onClose={() => setACriar(false)} />}

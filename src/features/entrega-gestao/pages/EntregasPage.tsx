@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Loader2, PackageOpen, RefreshCw } from 'lucide-react';
 import { cn } from '@/shared/utils';
 import { BarraDaPagina } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { useConfiguracaoEntrega } from '../hooks/useEntregaGestao';
 import {
   useAtribuirEntrega,
@@ -125,6 +126,11 @@ export function EntregasPage() {
             >
               <RefreshCw size={16} className={cn(entregas.isFetching && 'animate-spin')} />
             </button>
+            <MenuExportar
+              lista="entregas"
+              titulo={t('painel.titulo_exportar')}
+              filtros={{ lojaId, estafetaId, fechadas: fechadas || undefined }}
+            />
           </>
         }
       />

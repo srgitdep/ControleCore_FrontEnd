@@ -19,7 +19,9 @@
     "fornecedor_nd": "Fornecedor n/d",
     "cancelar_aviso": "Um pedido cancelado não pode voltar atrás — se ainda for preciso comprar, cria-se um pedido novo.",
     "voltar": "Voltar",
-    "cancelar_pedido": "Cancelar pedido"
+    "cancelar_pedido": "Cancelar pedido",
+    "titulo_exportar": "Pedidos de compra",
+    "pedido_exportar": "Pedido de compra #{{id}}"
   },
   "lista": {
     "a_carregar": "A carregar pedidos...",
@@ -41,7 +43,8 @@
     "acao_alterar": "Alterar linhas",
     "acao_versoes": "Ver histórico de versões",
     "acao_cancelar": "Cancelar pedido",
-    "sod_excepcao": "Aprovada por quem a criou — excepção de segregação de funções"
+    "sod_excepcao": "Aprovada por quem a criou — excepção de segregação de funções",
+    "acao_exportar": "Imprimir ou partilhar o pedido"
   },
   "estado": {
     "cancelada": "Cancelada",
@@ -237,7 +240,8 @@
     "motivo_exemplo": "Fornecedor cancelou a expedição.",
     "confirmar_cancelamento": "Confirmar cancelamento",
     "cancelar_aviso": "Cancelar aviso",
-    "marcar_como": "Marcar como {{estado}}"
+    "marcar_como": "Marcar como {{estado}}",
+    "titulo_exportar": "Avisos de expedição"
   },
   "conf": {
     "tipo_recusa": "Recusa",

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { MenuExportar } from '@/shared/exportacao';
 import { cn, formatData, formatDataHora, mensagemDeErro } from '@/shared/utils';
 import { avisosApi, TRANSICOES_AVISO } from '../api/avisos.api';
 import type { AvisoExpedicao, EstadoAviso } from '../api/avisos.api';
@@ -64,7 +65,7 @@ export function AvisosExpedicaoTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {(['A_CAMINHO', 'TODOS', 'RECEPCIONADO', 'CANCELADO'] as const).map((f) => (
           <button
             key={f}
@@ -83,6 +84,12 @@ export function AvisosExpedicaoTab() {
                 : t(`avisos.estado.${f}`)}
           </button>
         ))}
+        <MenuExportar
+          lista="avisos-expedicao"
+          titulo={t('avisos.titulo_exportar')}
+          filtros={{ estado: filtro === 'TODOS' ? undefined : filtro === 'A_CAMINHO' ? A_CAMINHO : filtro }}
+          className="ml-auto"
+        />
       </div>
 
       {visiveis.length === 0 ? (

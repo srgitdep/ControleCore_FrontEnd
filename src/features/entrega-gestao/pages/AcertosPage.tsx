@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Can } from '@/features/auth';
 import { cn, formatDataHora, formatMoeda } from '@/shared/utils';
 import { BarraDaPagina } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { useAcertarContas, useAcertos, useAcertosPendentes } from '../hooks/useOperacao';
 import { AcertarDialog } from '../components/AcertarDialog';
 import type { AcertoPendente } from '../types/operacao';
@@ -36,7 +37,10 @@ export function AcertosPage() {
       />
 
       <section>
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">{t('acertos.por_acertar')}</h2>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">{t('acertos.por_acertar')}</h2>
+          <MenuExportar lista="entregas-acertos-pendentes" titulo={t('acertos.por_acertar')} />
+        </div>
 
         {pendentes.isLoading ? (
           <div className="space-y-2">
@@ -89,7 +93,10 @@ export function AcertosPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">{t('acertos.historico')}</h2>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">{t('acertos.historico')}</h2>
+          <MenuExportar lista="entregas-acertos" titulo={t('acertos.historico')} />
+        </div>
 
         {historico.isLoading ? (
           <div className="flex justify-center py-6">

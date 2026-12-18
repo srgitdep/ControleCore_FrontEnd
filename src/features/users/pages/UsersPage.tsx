@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BarraDaPagina } from '@/shared/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Edit2, Trash2, Ban, CheckCircle2, Search, Calendar, Download, SlidersHorizontal, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, History, KeyRound, LockOpen } from 'lucide-react';
+import { Edit2, Trash2, Ban, CheckCircle2, Search, Calendar, SlidersHorizontal, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, History, KeyRound, LockOpen } from 'lucide-react';
 import { getUsers, deleteUser, deactivateUser, activateUser, unlockUser } from '@/features/users';
 import { mensagemDeErro } from '@/shared/utils';
 import type { UserDetail } from '@/features/users';
@@ -14,8 +14,7 @@ import { UserDetailsModal } from '../components/UserDetailsModal';
 import { UserAuditLogModal } from '../components/UserAuditLogModal';
 import { ResetPinModal } from '../components/ResetPinModal';
 import { useAuth } from '@/features/auth';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { MenuExportar } from '@/shared/exportacao';
 
 export function UsersPage() {
   const { t } = useTranslation('utilizadores');
@@ -112,38 +111,6 @@ export function UsersPage() {
     );
   });
 
-  const exportToPDF = () => {
-    if (!filteredUsers || filteredUsers.length === 0) {
-      toast.error(t('pagina.sem_dados_exportar'));
-      return;
-    }
-    const doc = new jsPDF();
-
-    doc.setFontSize(16);
-    doc.text(t('pagina.pdf_titulo'), 14, 20);
-    doc.setFontSize(10);
-    doc.setTextColor(100);
-    const dateStr = new Date().toLocaleString('pt-PT');
-    doc.text(t('pagina.pdf_gerado', { data: dateStr }), 14, 28);
-
-    autoTable(doc, {
-      startY: 35,
-      head: [[t('pagina.pdf_codigo'), t('pagina.pdf_nome'), t('pagina.pdf_email'), t('pagina.pdf_perfil'), t('pagina.pdf_empresa'), t('pagina.pdf_estado')]],
-      body: filteredUsers.map(u => [
-        u.code,
-        u.name,
-        u.email,
-        ROLE_LABELS[u.role],
-        u.empresa?.nome || t('global'),
-        u.isActive ? t('estado.ativo') : t('estado.suspenso')
-      ]),
-      theme: 'grid',
-      headStyles: { fillColor: [16, 185, 129] }, // Verde do tailwind (emerald-500)
-    });
-
-    doc.save(`utilizadores_${Date.now()}.pdf`);
-  };
-
   const handleEdit = (u: UserDetail) => {
     setUserToEdit(u);
     setIsDialogOpen(true);
@@ -220,13 +187,11 @@ export function UsersPage() {
             >
               {t('pagina.adicionar')}
             </button>
-            <button
-              onClick={exportToPDF}
-              className="flex items-center gap-2 px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-md text-sm hover:bg-slate-100 transition-colors"
-            >
-              <Download size={16} />
-              <span>{t('pagina.exportar_pdf')}</span>
-            </button>
+            <MenuExportar
+              lista="utilizadores"
+              titulo={t('pagina.pdf_titulo')}
+              filtros={{ search: searchTerm }}
+            />
           </div>
         </div>
 

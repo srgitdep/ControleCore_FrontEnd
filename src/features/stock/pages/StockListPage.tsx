@@ -48,6 +48,8 @@ import { FefoModal } from '../components/FefoModal';
 import { LocalizacaoStockModal } from '../components/LocalizacaoStockModal';
 import { RedefinirMinimosModal } from '../components/RedefinirMinimosModal';
 import { usePodeGerirStock } from '../hooks/usePodeGerirStock';
+import { MenuExportar } from '@/shared/exportacao';
+import { ExportarStockDaLoja } from '@/features/lojas/components/ExportarStockDaLoja';
 import { ProductsTab } from '@/features/produtos/components/ProductsTab';
 import { CategoriasTab } from '@/features/produtos/components/CategoriasTab';
 import { PedidosClienteTab } from '@/features/pedidos-cliente';
@@ -566,6 +568,12 @@ function StockCurrentTab() {
               {t('lista.zero_escondidas')}
             </p>
           )}
+          <ExportarStockDaLoja compacto />
+          <MenuExportar
+            lista="stock"
+            titulo={t('lista.titulo_stock_actual')}
+            filtros={{ incluirSemSaldo: incluirSemSaldo || undefined, apenasStockBaixo: apenasStockBaixo || undefined }}
+          />
           {podeGerirStock && (
             <button
               type="button"
@@ -815,6 +823,11 @@ function MovementsTab() {
       <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
         <Clock className="h-4 w-4 text-slate-400" />
         <span className="text-sm font-medium text-slate-600">{t('lista.historico_movimentos')}</span>
+        <MenuExportar
+          lista="stock-movimentos"
+          titulo={t('lista.historico_movimentos')}
+          className="ml-auto"
+        />
       </div>
       <ResponsiveTable
         table={table}

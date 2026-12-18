@@ -2935,6 +2935,21 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só frontend; sem variáveis novas.
 
+### Fase 125 — Descarregar, imprimir e partilhar todas as listas (18 Dez 2026)
+
+- **2026-12-18 · [BE+FE] · Claude Code** — `feat/exportar-partilhar-listas` nos dois repositórios
+  - **Pedido do utilizador:** em todos os ecrãs com listas ou tabelas (produtos, funcionários, histórico, transferências…), descarregar, imprimir e partilhar por WhatsApp ou e-mail; e, em cada loja, no inventário ou na transferência, imprimir a lista de produtos que a loja tem naquele momento. Primeiro as rotas no backend, com a lógica de cada lista; depois os caminhos no frontend.
+  - feat(exportacao) [BE]: `GET /exportacoes/:lista` (PDF, Excel, CSV) e `POST /exportacoes/:lista/email`, com a autorização da listagem (perfil, permissões, módulo), limites em constantes (5 000 linhas, 20 e-mails por hora) e registo no Histórico. 50 listas, cada uma no módulo da sua consulta (TRD §3.2m). `stock-da-loja` é a lista de produtos de uma loja (ou de um armazém) naquele momento, com folha de contagem; `inventario-contagem` respeita o inventário cego.
+  - refactor(auditoria) [BE]: a regra de quem vê o histórico de quem passa para `alvo-do-historico.ts`, usada pela listagem e pela exportação.
+  - feat(i18n) [BE]: `src/i18n/{pt,en,zh}/exportacoes.json` (títulos, colunas, valores); o PDF em mandarim sai em inglês.
+  - feat(exportacao) [FE]: `shared/exportacao/` — `MenuExportar` (PDF, Excel, CSV, Imprimir, Partilhar, WhatsApp, E-mail) e `EnviarPorEmailModal`; `ExportarStockDaLoja` em `features/lojas`. O menu está em todas as listas, com os filtros do ecrã: catálogo, categorias, stock e os seus separadores, detalhe de uma posição, inventário (ciclos e folha de contagem, também para o operador), transferências e a guia de cada pedido em massa, necessidades, RH, utilizadores, perfis, histórico, lojas, armazéns, empresas, clientes e CRM, fornecedores, compras e cada pedido, conferência, avisos de expedição, caixas, financeiro, promoções, precificação, entregas, pedidos online, pedidos de clientes, requisições, módulos e adesões.
+  - refactor [FE]: saem o `BotaoExportarPDF`, o `exportarTabelaPDF` e os PDF feitos à mão com jsPDF (produtos, empresas, utilizadores, histórico). O recibo de venda fica.
+  - test: `ExportarListaUseCase` (404, perfil, permissões, ADMIN, módulo, filtros, corte), `EnviarListaPorEmailUseCase` (limite, falha de envio), e-mail em mandarim, catálogo `exportacoes` em três línguas, inscrição das 50 listas no arranque, permissões dos exportadores na matriz; frontend: filtros, nome do ficheiro, ligação do WhatsApp.
+
+  > **Verificação.** Backend: 405 suites, 4 975 testes, `tsc --noEmit` limpo. Frontend: `tsc -b`, `oxlint` e `vite build` limpos, 42 ficheiros, 618 testes; as 50 listas do servidor têm um ecrã que as chama. **Não verificado:** os ecrãs no browser, a impressão e a folha de partilha num telemóvel real, e um e-mail real com anexo.
+  >
+  > **Notas de deploy.** Backend primeiro (traz as rotas), frontend depois. Sem migrações e sem variáveis novas.
+
 ---
 
 ## 3. Backlog — Por Fazer

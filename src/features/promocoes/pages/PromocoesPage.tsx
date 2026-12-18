@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Loader2, Percent, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatData } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { useCategories, useProducts } from '@/features/produtos';
 import { usePromocoes, useCriarPromocao, useCancelarPromocao } from '../hooks/usePromocoes';
 import type { TipoPromocao, RiscoStockPromocao } from '../types';
@@ -192,6 +193,8 @@ export function PromocoesPage() {
     <div className="space-y-6 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-bold text-slate-900">{t('titulo')}</h1>
+        <div className="flex items-center gap-2">
+        <MenuExportar lista="promocoes" titulo={t('titulo')} />
         {!aCriar && (
           <button
             type="button"
@@ -202,6 +205,7 @@ export function PromocoesPage() {
             {t('nova')}
           </button>
         )}
+        </div>
       </div>
 
       {aCriar && <FormularioNovaPromocao onFechar={() => setACriar(false)} />}

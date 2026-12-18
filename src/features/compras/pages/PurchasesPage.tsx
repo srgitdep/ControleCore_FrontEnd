@@ -37,6 +37,7 @@ import {
 import type { PurchaseOrder, SugestaoCompra } from '../api/purchases.api';
 import { FornecedoresTab } from '@/features/fornecedores';
 import { Tabs, type TabDefinition } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { usePermissions, useAuth } from '@/features/auth';
 import { cn, formatData, formatMoeda, mensagemDeErro } from '@/shared/utils';
 import { RecebimentoModal } from '../components/RecebimentoModal';
@@ -252,6 +253,7 @@ export function PurchasesPage() {
       <div className="flex flex-wrap items-center justify-end gap-2">
         {aba === 'pedidos' && (
           <div className="flex flex-wrap gap-2">
+            <MenuExportar lista="compras-pedidos" titulo={t('pagina.titulo_exportar')} />
             <button
               onClick={() => setMostrarSugestao(true)}
               className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -613,6 +615,13 @@ function ListaDePedidos({
                         <FileEdit size={16} />
                       </button>
                     )}
+                    <MenuExportar
+                      lista="compra-pedido"
+                      titulo={t('pagina.pedido_exportar', { id: p.id.slice(0, 8) })}
+                      filtros={{ pedidoId: p.id }}
+                      compacto
+                      rotulo={t('lista.acao_exportar')}
+                    />
                     <button
                       onClick={() => onVerVersoes(p)}
                       title={t('lista.acao_versoes')}

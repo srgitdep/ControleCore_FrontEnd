@@ -4,6 +4,7 @@ import { AlertTriangle, Loader2, ShieldCheck, X, Scale } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { cn, formatData, formatMoeda } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import {
   conferenciaApi,
   EstadoExcepcao,
@@ -78,7 +79,7 @@ export function ExcepcoesTab() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {(['POR_TRATAR', 'TODAS', 'RESOLVIDA', 'DISPENSADA', 'ENCERRADA'] as const).map((f) => (
           <button
             key={f}
@@ -97,6 +98,12 @@ export function ExcepcoesTab() {
                 : t(`estado_excepcao.${f}`)}
           </button>
         ))}
+        <MenuExportar
+          lista="conferencia-excepcoes"
+          titulo={t('excepcoes.titulo_exportar')}
+          filtros={{ estado: filtro === 'TODAS' ? undefined : filtro === 'POR_TRATAR' ? POR_TRATAR : filtro }}
+          className="ml-auto"
+        />
       </div>
 
       {visiveis.length === 0 ? (

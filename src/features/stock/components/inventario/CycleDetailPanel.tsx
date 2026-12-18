@@ -11,6 +11,7 @@ import {
   useRecontagensPendentes,
 } from '@/features/stock';
 import { Button, Tabs, type TabDefinition } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { PainelContagem } from './PainelContagem';
 import { PainelRecontagem } from './PainelRecontagem';
 import { PainelExcecoesGestor } from './PainelExcecoesGestor';
@@ -109,6 +110,12 @@ export function CycleDetailPanel({ cycleId, onBack }: { cycleId: string; onBack:
         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${STATUS_CLASSNAME[cycle.status]}`}>
           {t(`ciclo_estado.${cycle.status}`)}
         </span>
+        <MenuExportar
+          lista="inventario-contagem"
+          titulo={cycle.name}
+          rotulo={t('inventario.folha_contagem')}
+          filtros={{ cycleId, paraContagem: !isTerminal || undefined }}
+        />
       </div>
 
       {!isTerminal && (

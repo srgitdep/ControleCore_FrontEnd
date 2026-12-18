@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-table';
 import { CalendarX2, CalendarClock, CalendarCheck, Info, Lock } from 'lucide-react';
 import { ResponsiveTable, KpiCard } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { formatData, formatMoeda } from '@/shared/utils';
 import { useSaudeResumo, useValidade } from '../hooks/useSaudeStock';
 import {
@@ -266,6 +267,7 @@ export function ValidadeTab() {
               })}
             </span>
           )}
+          <MenuExportar lista="stock-validade" titulo={t('validade.lotes')} filtros={{ estado }} />
         </div>
 
         <ResponsiveTable

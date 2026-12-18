@@ -72,7 +72,8 @@
     "selecionar_loja": "Select a store...",
     "desactivar_mensagem": "Deactivate \"{{nome}}\"? It no longer appears in sale and requisition choices, but the history is kept.",
     "definir_localizacao": "Set location on the map",
-    "localizacao_definida": "Location set · change"
+    "localizacao_definida": "Location set · change",
+    "titulo_exportar": "Stores"
   },
   "detalhes": {
     "caixa_adicionado": "Till added",

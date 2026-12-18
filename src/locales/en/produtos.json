@@ -191,7 +191,8 @@
     "imagem": "Image",
     "imagem_dica": "(URL, optional)",
     "imagem_ajuda": "Used on the category button at the POS.",
-    "indicar_nome": "Enter the category name."
+    "indicar_nome": "Enter the category name.",
+    "titulo_exportar": "Categories"
   },
   "mensagens": {
     "produto_actualizado": "Product updated successfully!",

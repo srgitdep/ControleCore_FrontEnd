@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/utils';
 import { useDebounce } from '@/shared/hooks';
 import { BarraDaPagina } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
+import { ExportarStockDaLoja } from '@/features/lojas/components/ExportarStockDaLoja';
 import { TabelaTransferencias } from '../components/TabelaTransferencias';
 import { MotivoAccaoModal } from '../components/MotivoAccaoModal';
 import { ReceberTransferenciaModal } from '../components/ReceberTransferenciaModal';
@@ -92,13 +94,22 @@ export function TransferenciasPage() {
       <BarraDaPagina
         resumo={lista ? t('pagina.resumo', { count: lista.total }) : undefined}
         acoes={
-          <button
-            type="button"
-            onClick={() => setASolicitar(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            <Plus size={16} /> {t('pagina.nova')}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Antes de transferir: o que a loja de origem tem neste momento. */}
+            <ExportarStockDaLoja armazemId={armazemId || undefined} />
+            <MenuExportar
+              lista="transferencias"
+              titulo={t('pagina.titulo_exportar')}
+              filtros={{ estado: estados, pesquisa: pesquisaAdiada, armazemId, desde, ate }}
+            />
+            <button
+              type="button"
+              onClick={() => setASolicitar(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              <Plus size={16} /> {t('pagina.nova')}
+            </button>
+          </div>
         }
       />
 

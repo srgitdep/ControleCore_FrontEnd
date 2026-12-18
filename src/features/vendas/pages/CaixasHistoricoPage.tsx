@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import { ReceiptModal } from '../components/ReceiptModal';
 import { TableScroll } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { useTranslation } from 'react-i18next';
 import { formatDataHora, formatMoeda, mensagemDeErro } from '@/shared/utils';
 
@@ -95,13 +96,16 @@ export function CaixasHistoricoPage() {
           </h2>
           <p className="text-slate-500 mt-1">{t('historico.subtitulo')}</p>
         </div>
-        <button 
-          onClick={() => refetch()}
-          className="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm"
-        >
-          <RefreshCcw size={18} className={isLoading ? 'animate-spin' : ''} />
-          {t('historico.atualizar')}
-        </button>
+        <div className="flex items-center gap-2">
+          <MenuExportar lista="caixas-sessoes" titulo={t('historico.titulo')} />
+          <button 
+            onClick={() => refetch()}
+            className="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm"
+          >
+            <RefreshCcw size={18} className={isLoading ? 'animate-spin' : ''} />
+            {t('historico.atualizar')}
+          </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">

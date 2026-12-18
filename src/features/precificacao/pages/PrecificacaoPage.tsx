@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Check, Loader2, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatData, formatMoeda } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { useCategories, useProducts } from '@/features/produtos';
 import {
   useAprovarCandidato,
@@ -173,6 +174,8 @@ function SeparadorPoliticas() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{t('politicas.descricao')}</p>
+        <div className="flex items-center gap-2">
+        <MenuExportar lista="precificacao-politicas" titulo={t('politicas.titulo_exportar')} />
         {!aCriar && (
           <button
             type="button"
@@ -183,6 +186,7 @@ function SeparadorPoliticas() {
             {t('politicas.nova')}
           </button>
         )}
+        </div>
       </div>
 
       {aCriar && <FormularioNovaPolitica onFechar={() => setACriar(false)} />}
@@ -502,7 +506,14 @@ function SeparadorExcecoes() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-500">{t('excecoes.descricao')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-slate-500">{t('excecoes.descricao')}</p>
+        <MenuExportar
+          lista="precificacao-candidatos"
+          titulo={t('excecoes.titulo_exportar')}
+          filtros={{ estado: 'PENDENTE' }}
+        />
+      </div>
       <TabelaDeDecisao candidatos={candidatos} isLoading={isLoading} vazio={t('excecoes.vazio')} />
     </div>
   );
@@ -518,7 +529,14 @@ function SeparadorReprecificacao() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-500">{t('reprecificacao.descricao')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-slate-500">{t('reprecificacao.descricao')}</p>
+        <MenuExportar
+          lista="precificacao-candidatos"
+          titulo={t('reprecificacao.titulo_exportar')}
+          filtros={{ estado: 'PENDENTE', origem: 'POLITICA' }}
+        />
+      </div>
       <TabelaDeDecisao candidatos={candidatos} isLoading={isLoading} vazio={t('reprecificacao.vazio')} />
     </div>
   );

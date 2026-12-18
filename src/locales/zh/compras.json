@@ -19,7 +19,9 @@
     "fornecedor_nd": "供应商不详",
     "cancelar_aviso": "已取消的订单无法恢复——如果仍需采购，请新建一个订单。",
     "voltar": "返回",
-    "cancelar_pedido": "取消订单"
+    "cancelar_pedido": "取消订单",
+    "titulo_exportar": "采购订单",
+    "pedido_exportar": "采购订单 #{{id}}"
   },
   "lista": {
     "a_carregar": "正在加载订单……",
@@ -41,7 +43,8 @@
     "acao_alterar": "修改行项目",
     "acao_versoes": "查看版本历史",
     "acao_cancelar": "取消订单",
-    "sod_excepcao": "由创建人自己批准——职责分离的例外"
+    "sod_excepcao": "由创建人自己批准——职责分离的例外",
+    "acao_exportar": "打印或分享订单"
   },
   "estado": {
     "cancelada": "已取消",
@@ -236,7 +239,8 @@
     "motivo_exemplo": "供应商取消了发货。",
     "confirmar_cancelamento": "确认取消",
     "cancelar_aviso": "取消通知",
-    "marcar_como": "标记为{{estado}}"
+    "marcar_como": "标记为{{estado}}",
+    "titulo_exportar": "发货通知"
   },
   "conf": {
     "tipo_recusa": "拒绝",

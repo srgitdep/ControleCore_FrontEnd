@@ -12,6 +12,7 @@ import {
 import type { Modulo } from '../api/modulos.api';
 import { ConfirmDialog } from '@/shared/ui';
 import { cn, formatMoeda } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 
 /**
  * O catálogo global de módulos: o que existe para uma empresa contratar.
@@ -46,12 +47,19 @@ export function ModulosPage() {
           </div>
         </div>
 
-        <button
-          onClick={() => setACriar(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          <Plus size={16} /> {t('pagina.novo')}
-        </button>
+        <div className="flex items-center gap-2">
+          <MenuExportar
+            lista="modulos"
+            titulo={t('pagina.titulo')}
+            filtros={{ inativos: incluirInativos || undefined }}
+          />
+          <button
+            onClick={() => setACriar(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            <Plus size={16} /> {t('pagina.novo')}
+          </button>
+        </div>
       </div>
 
       <label className="flex w-fit items-center gap-2 text-sm text-slate-600">

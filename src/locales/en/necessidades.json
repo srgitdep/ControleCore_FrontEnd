@@ -39,7 +39,8 @@
     "a_mostrar_produtos": "Showing {{n}} of {{total}} products",
     "aviso_transferencia_zero": "{{count}} products can be resolved by transfer between stores before making new purchases.",
     "aviso_transferencia_one": "{{count}} product can be resolved by transfer between stores before making new purchases.",
-    "aviso_transferencia_other": "{{count}} products can be resolved by transfer between stores before making new purchases."
+    "aviso_transferencia_other": "{{count}} products can be resolved by transfer between stores before making new purchases.",
+    "titulo_exportar": "Replenishment needs"
   },
   "chips": {
     "todos": "All ({{total}})"
@@ -145,7 +146,8 @@
     "resumo_one": "{{count}} active alert",
     "resumo_other": "{{count}} active alerts",
     "a_carregar": "Loading alerts...",
-    "vazio": "No active alerts. Everything is as expected."
+    "vazio": "No active alerts. Everything is as expected.",
+    "titulo_exportar": "Needs alerts"
   },
   "historico": {
     "quando": "When",
@@ -158,7 +160,8 @@
     "resumo_zero": "{{count}} records",
     "resumo_one": "{{count}} record",
     "resumo_other": "{{count}} records",
-    "vazio": "No needs history has been recorded yet."
+    "vazio": "No needs history has been recorded yet.",
+    "titulo_exportar": "Needs history"
   },
   "hooks": {
     "requisicao_ja_existia": "Requisition {{numero}} already existed. Need redirected to it.",

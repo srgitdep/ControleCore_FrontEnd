@@ -27,7 +27,8 @@
     "erro_carregar": "Não foi possível carregar os pedidos do Compra Fácil.",
     "resumo_historico_zero": "{{count}} vendas online · {{total}}",
     "resumo_historico_one": "{{count}} venda online · {{total}}",
-    "resumo_historico_other": "{{count}} vendas online · {{total}}"
+    "resumo_historico_other": "{{count}} vendas online · {{total}}",
+    "titulo_exportar": "Pedidos online"
   },
   "tabela": {
     "col_pedido": "Pedido",

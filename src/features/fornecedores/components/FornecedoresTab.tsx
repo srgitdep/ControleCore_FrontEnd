@@ -13,6 +13,7 @@ import { FornecedorFormModal } from './FornecedorFormModal';
 import { FornecedorDetailsModal } from './FornecedorDetailsModal';
 import { ContasBancariasModal } from './ContasBancariasModal';
 import { ConfirmDialog } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { cn, mensagemDeErro } from '@/shared/utils';
 
 /**
@@ -127,6 +128,7 @@ export function FornecedoresTab() {
             {t('lista.resumo', { relacao: comRelacao.length, activos })}
             {semRelacao > 0 && ` · ${t('lista.resumo_plataforma', { n: semRelacao })}`}
           </span>
+          <MenuExportar lista="fornecedores" titulo={t('lista.titulo_exportar')} filtros={{ search: pesquisa }} />
           <button
             onClick={() => setAEditar({})}
             className="flex items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"

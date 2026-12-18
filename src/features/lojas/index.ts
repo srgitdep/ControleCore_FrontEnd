@@ -10,3 +10,4 @@ export * from './api/relatorioDiario.api';
 export * from './pages/LojasPage';
 export * from './components/LojaDetailsModal';
 export * from './components/RelatorioDiarioPreferencias';
+export * from './components/ExportarStockDaLoja';

@@ -48,7 +48,8 @@
     "editar": "编辑",
     "reactivar": "重新启用",
     "desactivar": "停用",
-    "novo_armazem": "新建仓库"
+    "novo_armazem": "新建仓库",
+    "titulo_exportar": "仓库"
   },
   "nota": {
     "o": "",

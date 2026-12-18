@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { LojaDetailsModal } from '../components/LojaDetailsModal';
 import type { AbaLoja } from '../components/LojaDetailsModal';
 import { ConfirmDialog } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
+import { ExportarStockDaLoja } from '../components/ExportarStockDaLoja';
 import { mensagemDeErro } from '@/shared/utils';
 
 export function LojasPage() {
@@ -164,7 +166,13 @@ export function LojasPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         {/* O nome e a descrição saíram: o cabeçalho da aplicação já diz «Lojas &
             Caixas», e os separadores abaixo dizem o resto melhor do que uma frase. */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {activeTab === 'LOJAS' && (
+            <>
+              <ExportarStockDaLoja />
+              <MenuExportar lista="lojas" titulo={t('pagina.titulo_exportar')} filtros={{ search: searchTerm }} />
+            </>
+          )}
           {activeTab === 'LOJAS' && (
             <button 
               onClick={() => setShowCreateModal(true)}
@@ -285,6 +293,7 @@ export function LojasPage() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <ExportarStockDaLoja lojaId={loja.id} compacto />
                         <button 
                           onClick={() => openEditModal(loja)}
                           className="text-slate-400 hover:text-blue-600 p-2 hover:bg-blue-50 rounded-lg transition-colors"

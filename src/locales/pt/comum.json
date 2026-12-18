@@ -17,9 +17,56 @@
     "a_menos": "O NUIT tem {{digitos}} dígitos e escreveu {{escritos}} — faltam {{faltam}}. Confirme o número no cartão de contribuinte."
   },
   "exportar": {
-    "pdf": "Exportar PDF",
+    "menu": "Exportar",
     "a_gerar": "A gerar...",
-    "sem_dados": "Não há dados para exportar."
+    "sem_dados": "Não há dados para exportar.",
+    "descarregar": "Descarregar",
+    "formatos": {
+      "pdf": "PDF",
+      "xlsx": "Excel",
+      "csv": "CSV"
+    },
+    "imprimir": "Imprimir",
+    "partilhar_titulo": "Partilhar",
+    "partilhar": "Partilhar…",
+    "whatsapp": "WhatsApp",
+    "descarregado": "{{nome}} descarregado.",
+    "erro": "Não foi possível gerar o ficheiro.",
+    "erro_partilha": "Não foi possível partilhar o ficheiro.",
+    "partilha_texto": "Lista «{{titulo}}» — ControlBusiness",
+    "whatsapp_texto": "Segue a lista «{{titulo}}» ({{nome}}).",
+    "whatsapp_anexar": "O WhatsApp abriu com a mensagem. Anexe o ficheiro {{nome}}, que ficou nas transferências.",
+    "pronto": "O ficheiro está pronto.",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "fechar": "Fechar",
+    "email": {
+      "menu": "Enviar por e-mail…",
+      "titulo": "Enviar por e-mail",
+      "para": "Para",
+      "para_exemplo": "nome@empresa.co.mz",
+      "formato": "Formato do anexo",
+      "mensagem": "Mensagem (opcional)",
+      "mensagem_exemplo": "Uma nota para quem recebe.",
+      "aviso": "A lista segue em anexo, com os filtros deste ecrã. A resposta vem para o seu e-mail.",
+      "enviar": "Enviar",
+      "a_enviar": "A enviar...",
+      "enviado": "Lista enviada para {{para}} ({{linhas}} linhas).",
+      "erro": "Não foi possível enviar o e-mail."
+    },
+    "stock_loja": {
+      "botao": "Imprimir stock da loja",
+      "titulo": "Lista de produtos da loja",
+      "descricao": "O stock da loja neste momento, produto a produto, para imprimir, descarregar ou partilhar.",
+      "loja": "Loja",
+      "armazem": "Armazém",
+      "todos_armazens": "Todos os armazéns da loja",
+      "escolher_loja": "Escolha a loja",
+      "para_contagem": "Folha de contagem (com coluna para escrever a quantidade contada)",
+      "sem_saldo": "Incluir produtos sem stock",
+      "a_carregar": "A carregar lojas...",
+      "sem_lojas": "Não há lojas."
+    }
   },
   "senha": {
     "curta": "A senha deve ter pelo menos 8 caracteres.",

@@ -36,7 +36,8 @@
       "margem_piso": "Minimum margin",
       "limite_autoaprovacao": "Auto-approval limit",
       "vigente_desde": "In effect since"
-    }
+    },
+    "titulo_exportar": "Pricing policies"
   },
   "simulacao": {
     "descricao": "Calculates the suggested price for a product, without changing the price in effect.",
@@ -87,7 +88,8 @@
       "margem_efectiva": "Effective margin",
       "origem": "Origin",
       "motivo": "Reason"
-    }
+    },
+    "titulo_exportar": "Prices awaiting decision"
   },
   "historico": {
     "escolha_produto": "Choose a product to see its price history.",
@@ -103,7 +105,8 @@
   },
   "reprecificacao": {
     "descricao": "Prices recalculated after a cost change (goods receipt). Nobody asked for this specific price — the engine proposes it, and it waits for a decision.",
-    "vazio": "No cost-driven repricing pending."
+    "vazio": "No cost-driven repricing pending.",
+    "titulo_exportar": "Cost-based repricing"
   },
   "simulacaoEmLote": {
     "descricao": "\"What if this category's margin were this?\" — over many products at once, without saving anything.",

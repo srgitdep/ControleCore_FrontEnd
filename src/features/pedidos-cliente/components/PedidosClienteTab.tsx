@@ -3,6 +3,7 @@ import { useReactTable, getCoreRowModel, createColumnHelper, type ColumnDef } fr
 import { useTranslation } from 'react-i18next';
 import { ResponsiveTable } from '@/shared/ui';
 import { formatDataHora } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { useRankingPedidosCliente } from '../hooks/usePedidosCliente';
 import type { RankingPedidoCliente } from '../api/pedidosCliente.api';
 
@@ -50,9 +51,12 @@ export function PedidosClienteTab() {
 
   return (
     <div>
-      <div className="mb-4">
-        <h3 className="text-base font-bold text-slate-900">{t('pedidosCliente.titulo')}</h3>
-        <p className="text-sm text-slate-500">{t('pedidosCliente.subtitulo')}</p>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-bold text-slate-900">{t('pedidosCliente.titulo')}</h3>
+          <p className="text-sm text-slate-500">{t('pedidosCliente.subtitulo')}</p>
+        </div>
+        <MenuExportar lista="pedidos-cliente" titulo={t('pedidosCliente.titulo')} />
       </div>
       <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
         <ResponsiveTable

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MenuExportar } from '@/shared/exportacao';
 import { AlertTriangle, CheckCircle2, Loader2, MapPinOff, Pencil, Plus } from 'lucide-react';
 import { cn, formatMoeda } from '@/shared/utils';
 import {
@@ -237,6 +238,7 @@ function SeccaoZonas({ configuracao }: { configuracao: ConfiguracaoEntrega }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-bold text-slate-900">{t('zonas.titulo')}</h2>
         <div className="flex items-center gap-2">
+          <MenuExportar lista="entregas-zonas" titulo={t('zonas.titulo')} filtros={{ lojaId }} />
           <select
             value={lojaId}
             onChange={(e) => {

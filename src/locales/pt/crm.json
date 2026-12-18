@@ -95,7 +95,8 @@
     "pedidos_online_one": "{{count}} pedido",
     "pedidos_online_other": "{{count}} pedidos",
     "pedidos_online_resumo_one": "{{count}} pedido online · {{total}}",
-    "pedidos_online_resumo_other": "{{count}} pedidos online · {{total}}"
+    "pedidos_online_resumo_other": "{{count}} pedidos online · {{total}}",
+    "titulo_exportar": "Clientes"
   },
   "analise": {
     "urgencia_urgente": "Agir agora",
@@ -263,7 +264,8 @@
     "audiencias_fixadas": "Audiências fixadas",
     "audiencias_explicacao": "Composição guardada de um segmento, num dia",
     "segmento_removido": "segmento removido",
-    "fixada_em": "fixada em {{data}}"
+    "fixada_em": "fixada em {{data}}",
+    "titulo_exportar": "Segmentos de clientes"
   },
   "campanhas": {
     "estado_rascunho": "Rascunho",
@@ -360,7 +362,8 @@
     "intro": "Mensagens a um segmento de clientes, com consentimento verificado antes de cada envio.",
     "vazio_titulo": "Ainda não há campanhas.",
     "vazio_explicacao": "Uma campanha envia a mesma mensagem a todos os clientes de um segmento — só a quem aceitou ser contactado.",
-    "de_enviadas": "de {{n}} enviadas"
+    "de_enviadas": "de {{n}} enviadas",
+    "titulo_exportar": "Campanhas"
   },
   "visao": {
     "estado_activo": "Activo",

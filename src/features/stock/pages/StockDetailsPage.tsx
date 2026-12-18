@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useStockDetails, useStockMovements } from '@/features/stock';
 import { useSocket } from '@/shared/hooks';
 import { formatDataHora } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { ArrowLeft, Package, Clock, TrendingUp, TrendingDown, RefreshCcw } from 'lucide-react';
 
 export function StockDetailsPage() {
@@ -96,6 +97,14 @@ export function StockDetailsPage() {
         <div className="p-4 border-b border-gray-100 bg-gray-50 flex items-center gap-2">
           <Clock className="h-5 w-5 text-gray-400" />
           <h2 className="font-bold text-gray-800">{t('detalhe.titulo_ledger')}</h2>
+          {id && (
+            <MenuExportar
+              lista="stock-movimentos"
+              titulo={t('detalhe.titulo_ledger')}
+              filtros={{ stockId: id }}
+              className="ml-auto"
+            />
+          )}
         </div>
         
         <div className="overflow-x-auto">

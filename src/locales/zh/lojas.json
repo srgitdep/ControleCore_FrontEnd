@@ -72,7 +72,8 @@
     "selecionar_loja": "请选择一家门店……",
     "desactivar_mensagem": "停用“{{nome}}”？它将不再出现在销售和采购申请的选项中，但历史记录会保留。",
     "definir_localizacao": "在地图上设置位置",
-    "localizacao_definida": "位置已设置 · 点击修改"
+    "localizacao_definida": "位置已设置 · 点击修改",
+    "titulo_exportar": "门店"
   },
   "detalhes": {
     "caixa_adicionado": "收银台已添加",

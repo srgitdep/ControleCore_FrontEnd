@@ -15,6 +15,7 @@ import {
 import { Plus } from 'lucide-react';
 import { api } from '@/shared/config';
 import { mensagemDeErro } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 
 /**
@@ -216,7 +217,10 @@ export function PermissionsPage({
           <label htmlFor="perfil" className="block text-sm font-medium text-slate-700">
             {t('permissoes.perfil_acesso')}
           </label>
-          {botaoNovoPerfil}
+          <div className="flex items-center gap-2">
+            <MenuExportar lista="perfis" titulo={t('permissoes.perfis_titulo')} compacto />
+            {botaoNovoPerfil}
+          </div>
         </div>
         {formNovoPerfil}
         <select
@@ -243,7 +247,10 @@ export function PermissionsPage({
             {t('permissoes.perfis_titulo')}
           </h2>
           <p className="text-xs text-slate-500 mt-1">{t('permissoes.perfis_ajuda')}</p>
-          {botaoNovoPerfil && <div className="mt-3">{botaoNovoPerfil}</div>}
+          <div className="mt-3 flex items-center gap-2">
+            <MenuExportar lista="perfis" titulo={t('permissoes.perfis_titulo')} compacto />
+            {botaoNovoPerfil}
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1">

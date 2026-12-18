@@ -39,7 +39,8 @@
     "a_mostrar_produtos": "A mostrar {{n}} de {{total}} produtos",
     "aviso_transferencia_zero": "Existem {{count}} produtos que podem ser resolvidos com transferência entre lojas antes de realizar novas compras.",
     "aviso_transferencia_one": "Existe {{count}} produto que pode ser resolvido com transferência entre lojas antes de realizar novas compras.",
-    "aviso_transferencia_other": "Existem {{count}} produtos que podem ser resolvidos com transferência entre lojas antes de realizar novas compras."
+    "aviso_transferencia_other": "Existem {{count}} produtos que podem ser resolvidos com transferência entre lojas antes de realizar novas compras.",
+    "titulo_exportar": "Necessidades de abastecimento"
   },
   "chips": {
     "todos": "Todos ({{total}})"
@@ -145,7 +146,8 @@
     "resumo_one": "{{count}} alertas activos",
     "resumo_other": "{{count}} alertas activos",
     "a_carregar": "A carregar alertas...",
-    "vazio": "Sem alertas activos. Tudo dentro do esperado."
+    "vazio": "Sem alertas activos. Tudo dentro do esperado.",
+    "titulo_exportar": "Alertas de necessidades"
   },
   "historico": {
     "quando": "Quando",
@@ -158,7 +160,8 @@
     "resumo_zero": "{{count}} registos",
     "resumo_one": "{{count}} registos",
     "resumo_other": "{{count}} registos",
-    "vazio": "Ainda não há histórico de necessidades registado."
+    "vazio": "Ainda não há histórico de necessidades registado.",
+    "titulo_exportar": "Histórico de necessidades"
   },
   "hooks": {
     "requisicao_ja_existia": "Já existia a requisição {{numero}}. Necessidade encaminhada para lá.",

@@ -36,7 +36,8 @@
     "pesquisa_placeholder": "搜索商品、类别或代码……",
     "a_mostrar_produtos": "显示 {{n}} / {{total}} 件商品",
     "aviso_transferencia_zero": "有 {{count}} 件商品可通过门店间调拨解决，无需新增采购。",
-    "aviso_transferencia_other": "有 {{count}} 件商品可通过门店间调拨解决，无需新增采购。"
+    "aviso_transferencia_other": "有 {{count}} 件商品可通过门店间调拨解决，无需新增采购。",
+    "titulo_exportar": "补货需求"
   },
   "chips": {
     "todos": "全部（{{total}}）"
@@ -139,7 +140,8 @@
     "resumo_zero": "{{count}} 条有效提醒",
     "resumo_other": "{{count}} 条有效提醒",
     "a_carregar": "正在加载提醒……",
-    "vazio": "没有有效的提醒。一切如常。"
+    "vazio": "没有有效的提醒。一切如常。",
+    "titulo_exportar": "需求提醒"
   },
   "historico": {
     "quando": "时间",
@@ -151,7 +153,8 @@
     "sistema": "系统（自动）",
     "resumo_zero": "{{count}} 条记录",
     "resumo_other": "{{count}} 条记录",
-    "vazio": "还没有补货需求的历史记录。"
+    "vazio": "还没有补货需求的历史记录。",
+    "titulo_exportar": "需求历史"
   },
   "hooks": {
     "requisicao_ja_existia": "采购申请 {{numero}} 已存在。补货需求已转到那里。",

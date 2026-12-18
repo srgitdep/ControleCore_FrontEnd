@@ -24,6 +24,7 @@ import type { DimensaoSegmento, Segmento } from '../api/clientes.api';
 import { useTranslation } from 'react-i18next';
 import { cn, formatData, formatMoeda } from '@/shared/utils';
 import { TableScroll } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 
 const moeda = (v: number) => formatMoeda(Number(v));
 
@@ -239,6 +240,8 @@ export function SegmentosPanel({
               <p className="mt-0.5 text-xs text-slate-400">{t('segmentos.ultimo_calculo', { data: data(ultimoCalculo) })}</p>
             )}
           </div>
+          <div className="flex items-center gap-2">
+          <MenuExportar lista="crm-segmentos" titulo={t('segmentos.titulo_exportar')} />
           <button
             onClick={() => recalcular.mutate()}
             disabled={recalcular.isPending}
@@ -247,6 +250,7 @@ export function SegmentosPanel({
             <RefreshCw size={14} className={cn(recalcular.isPending && 'animate-spin')} />
             {recalcular.isPending ? t('segmentos.a_calcular') : t('segmentos.recalcular')}
           </button>
+          </div>
         </div>
 
         {/* Segmentos por dimensão */}
@@ -306,6 +310,12 @@ export function SegmentosPanel({
                 </span>
               </h3>
               <div className="flex gap-2">
+                <MenuExportar
+                  lista="crm-segmento-membros"
+                  titulo={seleccionado.nome}
+                  filtros={{ segmentId: seleccionado.id }}
+                  compacto
+                />
                 <button
                   onClick={() => setAudienciaPara(seleccionado)}
                   className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
