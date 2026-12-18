@@ -223,7 +223,7 @@
     "ajuda_validacao": "A validar cobertura — avance para reconciliar.",
     "ajuda_reconciliacao": "Execute a reconciliação para comparar físico com teórico.",
     "ajuda_recontagem": "Existem itens pendentes de recontagem cega.",
-    "ajuda_ajuste_aprovado": "Todas as excepções foram decididas e os ajustes de stock já foram escritos. Falta encerrar o ciclo.",
+    "ajuda_ajuste_aprovado": "Todas as excepções foram decididas e os ajustes aprovados já foram escritos. Ao encerrar, ajustam-se as diferenças que ficaram dentro da tolerância — veja o resumo antes de confirmar.",
     "distribuir_prateleiras": "Distribuir prateleiras",
     "iniciar_contagem": "Iniciar contagem",
     "pausar": "Pausar",
@@ -317,8 +317,7 @@
     "titulo": "Fechar ciclo directamente",
     "a_calcular": "A calcular o resumo...",
     "sem_previa": "Não foi possível calcular a prévia.",
-    "nao_pode_fechar": "Este ciclo não está em condições de ser fechado directamente (estado actual:",
-    "explicacao": "Este atalho salta a recontagem e a fila de excepções — use-o quando as divergências forem pequenas e não justificarem esse trabalho todo.",
+    "explicacao": "Este atalho salta a recontagem e a fila de excepções — use-o quando as divergências forem pequenas e não justificarem esse trabalho todo. Cada produto é ajustado uma vez, e o que o gestor já aprovou ou rejeitou fica como ele decidiu.",
     "contados": "Contados",
     "sem_divergencia": "Sem divergência",
     "faltas": "Faltas",
@@ -329,7 +328,22 @@
     "produto": "Produto",
     "diferenca": "Diferença",
     "valor": "Valor",
-    "confirmar": "Confirmar fecho"
+    "confirmar": "Confirmar fecho",
+    "titulo_final": "Encerrar ciclo",
+    "explicacao_final": "Os ajustes que o gestor aprovou já foram escritos. Ao encerrar, ajustam-se as diferenças que não foram ao gestor (dentro da tolerância) e cada falta é lançada como despesa.",
+    "nao_pode_fechar_ainda": "Ainda não se pode fechar este ciclo:",
+    "bloqueio_estado": "só se fecha em reconciliação ou com os ajustes aprovados (estado actual: {{estado}});",
+    "bloqueio_por_reconciliar": "há contagens por reconciliar ({{n}}) — corra a reconciliação primeiro.",
+    "aviso_recontagens": "Recontagens por fazer: {{n}}. O fecho usa a contagem que já existe.",
+    "aviso_fila_gestor": "Divergências na fila do gestor sem decisão final: {{n}}. O fecho ajusta-as como foram contadas.",
+    "decididas_pelo_gestor": "Divergências já decididas pelo gestor: {{n}}. Ficam como ele decidiu e não entram nos totais acima.",
+    "no_fecho": "No fecho",
+    "na_fila_do_gestor": "na fila do gestor, sem decisão",
+    "tratamento": {
+      "AJUSTE_NO_FECHO": "Ajustada",
+      "AJUSTADA_PELO_GESTOR": "Já ajustada pelo gestor",
+      "REJEITADA_PELO_GESTOR": "Rejeitada pelo gestor"
+    }
   },
   "historico_contagem": {
     "produto_inesperado": "Produto inesperado",

@@ -2967,9 +2967,34 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Backend primeiro: traz a migração `20261218120000_caixas_sessoes_consistentes` (coluna `fechadoPorId`, empresa das sessões, índices) e as rotas novas; o histórico passa a `{ itens, total, … }` quando se pede `pagina`/`limite`, e sem eles mantém a lista antiga (50 sessões, com vendas), para um PDV em cache não rebentar. Se o registo do arranque tiver o aviso «há caixas com mais de uma sessão ABERTA», fechar as duplicadas pela gestão e criar o índice à mão. Sem variáveis novas.
 
+### Fase 127 — Stock: transferências, reservas, custo, lotes e inventário consistentes (18 Dez 2026)
+
+- **2026-12-18 · [BE+FE] · Claude Code** — `fix/stock-transferencias-inventario` nos dois repositórios
+  - **Pedido do utilizador:** verificar a lógica de transferências de stock, inventário, recepção de stock, abate na origem e aumento no destino, e corrigir todos os problemas encontrados (18 pontos: 6 graves, 7 médios, 5 menores).
+  - fix(inventario) [BE]: um produto em várias prateleiras era ajustado uma vez por prateleira e a perda lançada outras tantas; a recontagem comparava uma prateleira com o teórico do armazém inteiro. A divergência passa a ser do stock em todo o fluxo (reconciliação, recontagem, previsão, fecho), com uma excepção por stock.
+  - fix(inventario) [BE]: o fecho voltava a aplicar o ajuste que o gestor já tinha aprovado, e ajustava o que ele tinha rejeitado; os dois caminhos de fecho davam stocks diferentes. Agora há um só fecho, que respeita as decisões finais do gestor. Recontagens por fazer e divergências na fila sem decisão não impedem o fecho directo (é o atalho), mas aparecem como avisos.
+  - fix(inventario) [BE]: dois cliques em «Fechar» ou em «Aprovar» já não ajustam nem lançam despesas duas vezes (estado reservado primeiro, decisão com condição e na mesma transacção que o ajuste, ciclo trancado); não se decide nem se reconta num ciclo encerrado; o fecho tem 120 s em vez de 5; o motivo do ajuste já não diz «undefined».
+  - fix(inventario) [BE]: teórico no momento da contagem (as vendas entre a contagem e a reconciliação já não aparecem como sobras); valorização ao custo de referência em todo o lado.
+  - fix(transferencias) [BE]: nenhuma transição repete reserva, abate ou entrada; aprovar, propor e listar contam as reservas online; o PDV, o catálogo público e os pedidos online contam as reservas das transferências; reservas e trânsito nunca abaixo de 0.
+  - fix(transferencias) [BE]: o custo e os lotes acompanham a mercadoria (origem → trânsito → destino), também na transferência directa, que passa a recusar produtos diferentes e quantidades acima do livre; a perda em trânsito entra como despesa.
+  - fix(compras) [BE]: o custo médio calcula-se com a posição trancada (duas recepções simultâneas já não o estragam); posições sem custo já não puxam o custo global para baixo.
+  - fix [BE]: auditoria, necessidades, despesas e relatórios só depois do commit (`EventosAposTransacao`).
+  - fix(inventario) [FE]: o modal de fecho serve o fecho directo e o final, com razões de bloqueio, avisos e o tratamento de cada divergência; «Encerrar ciclo» mostra o resumo antes de confirmar.
+  - test: transições repetidas e concorrentes, reservas cruzadas, lotes e custo na expedição e recepção, perda em trânsito, eventos adiados, prateleiras múltiplas, teórico no momento da contagem, recontagem por stock, decisão repetida, ciclo fechado, fecho pelos dois caminhos (incl. o fluxo completo §14 até ao encerramento).
+
+  > **Verificação.** Backend: 411 suites, 5 104 testes, `tsc --noEmit` limpo; `prisma migrate diff` contra a main coincide com a parte estrutural da migração. Frontend: `tsc -b`, `oxlint` e `vite build` limpos, 43 ficheiros, 621 testes. **Não verificado:** os ecrãs no browser e o comportamento concorrente contra uma base de dados real (os testes simulam as transacções).
+  >
+  > **Notas de deploy.** Backend primeiro: traz a migração `20261218180000_stock_transferencias_inventario_consistentes` (coluna `custoUnitario`, tabela `transferencias_loja_lotes`, correcção de reservas/trânsito negativos e do custo médio das posições a 0). A previsão de fecho muda de forma (`bloqueios`, `avisos`, `tratamento`): o frontend antigo continua a funcionar, mas mostra só parte. Sem variáveis novas.
+
 ---
 
 ## 3. Backlog — Por Fazer
+
+### Stock e inventário — depois da Fase 127 (2026-12-18)
+
+- [ ] **Procurar em produção os dados já estragados** antes de os corrigir à mão: transferências com a reserva ou o trânsito em duplicado, inventários fechados com ajustes repetidos (um movimento de fecho por prateleira do mesmo stock) ou com ajustes já aprovados pelo gestor, e despesas de inventário em duplicado. Só leitura; decidir caso a caso com o responsável.
+- [ ] **As vendas não abatem lotes** — só o saldo da posição. Até lá, o stock por lote diverge do saldo depois de cada venda; a transferência tira dos lotes por FEFO até onde há.
+- [ ] **Testar no browser** a transferência com lotes e a perda em trânsito, e o fecho de inventário pelos dois caminhos (directo e «Encerrar ciclo»).
 
 ### Migração para o Supabase — depois da Fase 121 (2026-12-10)
 

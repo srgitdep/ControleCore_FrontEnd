@@ -113,10 +113,11 @@ export const useReconciliar = () => {
 };
 
 /**
- * O que o fecho directo vai fazer, sem o fazer.
+ * O que o fecho vai fazer, sem o fazer.
  *
- * Só se aplica com o ciclo em `EM_RECONCILIACAO` — é o atalho para fechar sem passar por
- * recontagem/exceções, quando as divergências não justificam esse trabalho todo.
+ * Serve os dois caminhos, que desde a Fase 127 são o mesmo fecho: o directo, com o ciclo em
+ * `EM_RECONCILIACAO` (o atalho que salta recontagem e exceções), e o final, com o ciclo em
+ * `AJUSTE_APROVADO`.
  */
 export const usePreverFecho = (cycleId: string, enabled: boolean) => {
   return useQuery({

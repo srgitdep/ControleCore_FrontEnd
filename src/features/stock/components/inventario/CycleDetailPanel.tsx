@@ -180,10 +180,12 @@ export function CycleDetailPanel({ cycleId, onBack }: { cycleId: string; onBack:
                 </Button>
               </>
             )}
+            {/* Encerrar é um fecho como o directo (ajusta o que ficou dentro da tolerância):
+                mostra-se o resumo antes de confirmar. */}
             {cycle.status === 'AJUSTE_APROVADO' && (
-              <Button onClick={() => avancar('ENCERRADO')} disabled={updateStatus.isPending}>
+              <Button onClick={() => setFecharDirectoAberto(true)}>
                 <CheckCircle2 className="h-4 w-4" />
-                {updateStatus.isPending ? t('ciclo.a_encerrar') : t('ciclo.encerrar')}
+                {t('ciclo.encerrar')}
               </Button>
             )}
             <Button variant="destructive" onClick={cancelar} disabled={cancelarCiclo.isPending}>
