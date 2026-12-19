@@ -675,7 +675,9 @@
     "evento_responsavel_alterado": "Account owner changed",
     "responsavel_de_para": "{{de}} → {{para}}",
     "responsavel_ninguem": "nobody",
-    "responsavel_desconhecido": "removed user"
+    "responsavel_desconhecido": "removed user",
+    "evento_procura_registada": "Asked for an item",
+    "procura_causa": "Reason: {{causa}}"
   },
   "compras_online": {
     "titulo": "Online store purchases",
@@ -761,6 +763,26 @@
       "prazo": "Lead time",
       "incompatibilidade": "Incompatibility",
       "desconhecido": "Unknown"
+    }
+  },
+  "procura": {
+    "form": {
+      "artigo": "What item did the customer ask for?",
+      "artigo_exemplo": "Type the name, or pick from the catalogue",
+      "artigo_ajuda": "Pick from the list if the store has the item in its catalogue: the stock is checked and a reason is suggested.",
+      "artigo_obrigatorio": "Enter the item the customer asked for.",
+      "quantidade": "Quantity",
+      "quantidade_invalida": "Enter a quantity greater than zero.",
+      "unidade": "Unit",
+      "causa": "Reason",
+      "causa_automatica": "Suggest from the store's stock",
+      "avisar": "Notify the customer when available",
+      "avisar_sem_cliente": "Identify the customer to be able to notify them.",
+      "aviso_sem_cliente": "To notify when it is available, identify the customer.",
+      "observacao": "Note (optional)",
+      "observacao_exemplo": "E.g. wants the 5 kg pack",
+      "a_registar": "Recording…",
+      "erro_registar": "Could not record the request."
     }
   }
 }

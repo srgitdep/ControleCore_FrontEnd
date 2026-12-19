@@ -216,5 +216,10 @@
     "produto_eliminado": "Produto eliminado com sucesso!",
     "sem_permissao_eliminar": "Não tem permissão para eliminar produtos.",
     "erro_eliminar": "Erro ao eliminar produto."
+  },
+  "escolherArtigo": {
+    "desligar": "Desligar do catálogo (fica como texto livre)",
+    "ligado": "Artigo do catálogo · {{unidade}} · SKU {{sku}}",
+    "a_procurar": "A procurar…"
   }
 }

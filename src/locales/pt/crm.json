@@ -675,7 +675,9 @@
     "evento_responsavel_alterado": "Responsável alterado",
     "responsavel_de_para": "{{de}} → {{para}}",
     "responsavel_ninguem": "ninguém",
-    "responsavel_desconhecido": "utilizador removido"
+    "responsavel_desconhecido": "utilizador removido",
+    "evento_procura_registada": "Procurou um artigo",
+    "procura_causa": "Causa: {{causa}}"
   },
   "compras_online": {
     "titulo": "Compras na loja online",
@@ -761,6 +763,26 @@
       "prazo": "Prazo",
       "incompatibilidade": "Incompatibilidade",
       "desconhecido": "Desconhecido"
+    }
+  },
+  "procura": {
+    "form": {
+      "artigo": "Que artigo o cliente pediu?",
+      "artigo_exemplo": "Escreva o nome, ou escolha do catálogo",
+      "artigo_ajuda": "Escolha da lista se a loja tem o artigo no catálogo: assim vê-se o stock e a causa é sugerida.",
+      "artigo_obrigatorio": "Indique o artigo que o cliente procurou.",
+      "quantidade": "Quantidade",
+      "quantidade_invalida": "Indique uma quantidade maior que zero.",
+      "unidade": "Unidade",
+      "causa": "Causa",
+      "causa_automatica": "Sugerir pelo stock da loja",
+      "avisar": "Avisar o cliente quando houver",
+      "avisar_sem_cliente": "Identifique o cliente para o poder avisar.",
+      "aviso_sem_cliente": "Para avisar quando houver, identifique o cliente.",
+      "observacao": "Observação (opcional)",
+      "observacao_exemplo": "Ex.: quer a embalagem de 5 kg",
+      "a_registar": "A registar…",
+      "erro_registar": "Não foi possível registar o pedido."
     }
   }
 }

@@ -668,7 +668,9 @@
     "evento_responsavel_alterado": "负责人已更改",
     "responsavel_de_para": "{{de}} → {{para}}",
     "responsavel_ninguem": "无",
-    "responsavel_desconhecido": "已删除的用户"
+    "responsavel_desconhecido": "已删除的用户",
+    "evento_procura_registada": "询问了商品",
+    "procura_causa": "原因：{{causa}}"
   },
   "compras_online": {
     "titulo": "网上商店购买",
@@ -754,6 +756,26 @@
       "prazo": "交期",
       "incompatibilidade": "不兼容",
       "desconhecido": "未知"
+    }
+  },
+  "procura": {
+    "form": {
+      "artigo": "客户询问了什么商品？",
+      "artigo_exemplo": "输入名称，或从目录中选择",
+      "artigo_ajuda": "如果门店目录中有该商品，请从列表中选择：这样可以查看库存并自动建议原因。",
+      "artigo_obrigatorio": "请填写客户询问的商品。",
+      "quantidade": "数量",
+      "quantidade_invalida": "请输入大于零的数量。",
+      "unidade": "单位",
+      "causa": "原因",
+      "causa_automatica": "根据门店库存建议",
+      "avisar": "到货时通知客户",
+      "avisar_sem_cliente": "请先识别客户才能通知。",
+      "aviso_sem_cliente": "如需到货通知，请先识别客户。",
+      "observacao": "备注（可选）",
+      "observacao_exemplo": "例如：需要 5 公斤装",
+      "a_registar": "正在登记…",
+      "erro_registar": "无法登记该需求。"
     }
   }
 }

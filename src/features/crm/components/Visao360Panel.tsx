@@ -45,6 +45,8 @@ import { ContactoFormModal } from './ContactoFormModal';
 import { NotasCliente } from './NotasCliente';
 import { PreferenciasDeContacto } from './PreferenciasDeContacto';
 import { resumoDoEventoDeConsentimento } from '../domain/preferencias-contacto';
+import { formatQuantidade, resumoDoEventoDeProcura } from '../domain/procura';
+import { nomeDoMotivo } from '../domain/motivos';
 import {
   resumoDoEventoDeNota,
   resumoDoEventoDeResponsavel,
@@ -167,6 +169,34 @@ function DetalheDoResponsavel({ dados }: { dados: unknown }) {
   );
 }
 
+/** «Omo 1kg · 2 UN · Loja Centro» e, por baixo, a causa. */
+function DetalheDaProcura({ dados }: { dados: unknown }) {
+  const { t, i18n } = useTranslation('crm');
+  const resumo = resumoDoEventoDeProcura(dados);
+  if (!resumo) return null;
+
+  const partes = [
+    resumo.nomeProduto,
+    resumo.quantidade !== null
+      ? `${formatQuantidade(resumo.quantidade, i18n.language)} ${resumo.unidade ?? ''}`.trim()
+      : null,
+    resumo.lojaNome,
+  ].filter(Boolean);
+
+  return (
+    <div className="mt-0.5 text-xs text-slate-500">
+      <p className="break-words">{partes.join(' · ')}</p>
+      {resumo.causa && (
+        <p>
+          {t('visao.procura_causa', {
+            causa: nomeDoMotivo({ tipo: 'PROCURA', ...resumo.causa }, t),
+          })}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // Tipos de evento que o servidor pode acrescentar sem avisar: os que não estão aqui
 // mostram-se com o código tal como vem.
 const ROTULO_EVENTO = {
@@ -181,6 +211,7 @@ const ROTULO_EVENTO = {
   CAMPANHA_ENTRADA: 'visao.evento_campanha_entrada',
   NOTA_ADICIONADA: 'visao.evento_nota_adicionada',
   RESPONSAVEL_ALTERADO: 'visao.evento_responsavel_alterado',
+  PROCURA_REGISTADA: 'visao.evento_procura_registada',
 } as const;
 
 // ──── Peças ───────────────────────────────────────────────────────────────────
@@ -1298,6 +1329,7 @@ function Timeline({ visao }: { visao: Visao360 }) {
               {evento.tipo === 'RESPONSAVEL_ALTERADO' && (
                 <DetalheDoResponsavel dados={evento.dados} />
               )}
+              {evento.tipo === 'PROCURA_REGISTADA' && <DetalheDaProcura dados={evento.dados} />}
               <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
                 <Calendar size={11} />
                 {formatDataHora(evento.ocorridoEm)}
