@@ -189,7 +189,9 @@
       "procura_online": "Online demand",
       "zonas_entrega": "Delivery zones and fees",
       "webhooks": "Delivery webhooks",
-      "documentos_estafeta": "Courier documents"
+      "documentos_estafeta": "Courier documents",
+      "oportunidades": "Opportunities and sales agenda",
+      "crm_regras": "CRM sales rules"
     },
     "gerir": {
       "novo": "New role",

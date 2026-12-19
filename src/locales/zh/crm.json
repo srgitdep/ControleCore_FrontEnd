@@ -511,5 +511,58 @@
       "CONCLUIDO": "已完成",
       "CANCELADO": "已取消"
     }
+  },
+  "motivos": {
+    "titulo": "销售原因",
+    "explicacao": "用于选择机会为何流失、为何暂缓以及需求为何未被满足的列表。固定的列表能让不同人员的流失报告可以相互比较。",
+    "tipos": {
+      "PERDA": "流失",
+      "ESPERA": "暂缓",
+      "PROCURA": "未满足的需求"
+    },
+    "tipos_explicacao": {
+      "PERDA": "将机会关闭为流失时选择。",
+      "ESPERA": "将机会暂缓并设定复查日期时选择。",
+      "PROCURA": "门店未能满足的需求请求的原因。"
+    },
+    "inicial": "默认",
+    "desactivado": "已停用",
+    "renomear": "重命名",
+    "repor_nome": "恢复原名称",
+    "desactivar": "停用（不再提供选择；历史记录保留）",
+    "reactivar": "重新启用",
+    "acrescentar": "添加",
+    "placeholder_novo": "新原因…",
+    "vazio": "暂无此类原因。",
+    "erro_carregar": "无法加载原因。",
+    "so_leitura": "只有管理销售规则的人员可以修改此列表。",
+    "criado": "原因已添加。",
+    "erro_criar": "无法添加原因。",
+    "erro_actualizar": "无法修改原因。",
+    "PERDA": {
+      "preco": "价格",
+      "falta_stock": "缺货",
+      "fora_catalogo": "商品不在目录中",
+      "incompatibilidade": "不兼容",
+      "prazo": "交期",
+      "escolha_fornecedor": "选择了其他供应商",
+      "cliente_desistiu": "客户放弃",
+      "sem_resposta": "无回应",
+      "desconhecido": "未知"
+    },
+    "ESPERA": {
+      "aguarda_stock": "等待库存",
+      "aguarda_aprovacao_cliente": "等待客户批准",
+      "aguarda_prazo": "等待日期",
+      "outro_evento": "其他预期事件"
+    },
+    "PROCURA": {
+      "sem_stock": "缺货",
+      "fora_catalogo": "不在目录中",
+      "preco": "价格",
+      "prazo": "交期",
+      "incompatibilidade": "不兼容",
+      "desconhecido": "未知"
+    }
   }
 }

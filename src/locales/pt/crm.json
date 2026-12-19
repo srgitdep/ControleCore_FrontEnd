@@ -517,5 +517,58 @@
       "CONCLUIDO": "Concluído",
       "CANCELADO": "Cancelado"
     }
+  },
+  "motivos": {
+    "titulo": "Motivos comerciais",
+    "explicacao": "A lista de onde se escolhe porque se perdeu uma oportunidade, porque está em espera e porque a procura não foi atendida. Uma lista fechada é o que torna o relatório de perdas comparável de pessoa para pessoa.",
+    "tipos": {
+      "PERDA": "Perda",
+      "ESPERA": "Espera",
+      "PROCURA": "Procura não atendida"
+    },
+    "tipos_explicacao": {
+      "PERDA": "Escolhido ao fechar uma oportunidade como perdida.",
+      "ESPERA": "Escolhido ao pôr uma oportunidade em espera, com uma data de revisão.",
+      "PROCURA": "A causa de um pedido de procura que a loja não conseguiu atender."
+    },
+    "inicial": "inicial",
+    "desactivado": "desactivado",
+    "renomear": "Renomear",
+    "repor_nome": "Repor o nome original",
+    "desactivar": "Desactivar (deixa de aparecer na escolha; o histórico mantém-se)",
+    "reactivar": "Reactivar",
+    "acrescentar": "Acrescentar",
+    "placeholder_novo": "Novo motivo…",
+    "vazio": "Ainda não há motivos deste tipo.",
+    "erro_carregar": "Não foi possível carregar os motivos.",
+    "so_leitura": "Só quem gere as regras comerciais pode alterar esta lista.",
+    "criado": "Motivo acrescentado.",
+    "erro_criar": "Não foi possível acrescentar o motivo.",
+    "erro_actualizar": "Não foi possível alterar o motivo.",
+    "PERDA": {
+      "preco": "Preço",
+      "falta_stock": "Falta de stock",
+      "fora_catalogo": "Artigo fora do catálogo",
+      "incompatibilidade": "Incompatibilidade",
+      "prazo": "Prazo",
+      "escolha_fornecedor": "Escolheu outro fornecedor",
+      "cliente_desistiu": "Cliente desistiu",
+      "sem_resposta": "Sem resposta",
+      "desconhecido": "Desconhecido"
+    },
+    "ESPERA": {
+      "aguarda_stock": "Aguarda stock",
+      "aguarda_aprovacao_cliente": "Aguarda aprovação do cliente",
+      "aguarda_prazo": "Aguarda prazo",
+      "outro_evento": "Outro evento previsto"
+    },
+    "PROCURA": {
+      "sem_stock": "Sem stock",
+      "fora_catalogo": "Fora do catálogo",
+      "preco": "Preço",
+      "prazo": "Prazo",
+      "incompatibilidade": "Incompatibilidade",
+      "desconhecido": "Desconhecido"
+    }
   }
 }

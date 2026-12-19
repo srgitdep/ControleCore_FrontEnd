@@ -517,5 +517,58 @@
       "CONCLUIDO": "Completed",
       "CANCELADO": "Cancelled"
     }
+  },
+  "motivos": {
+    "titulo": "Sales reasons",
+    "explicacao": "The list people pick from to say why an opportunity was lost, why it is on hold and why demand was not met. A closed list is what makes the loss report comparable from one person to the next.",
+    "tipos": {
+      "PERDA": "Loss",
+      "ESPERA": "On hold",
+      "PROCURA": "Unmet demand"
+    },
+    "tipos_explicacao": {
+      "PERDA": "Picked when closing an opportunity as lost.",
+      "ESPERA": "Picked when putting an opportunity on hold, with a review date.",
+      "PROCURA": "The cause of a demand request the store could not meet."
+    },
+    "inicial": "default",
+    "desactivado": "deactivated",
+    "renomear": "Rename",
+    "repor_nome": "Restore the original name",
+    "desactivar": "Deactivate (no longer offered; history is kept)",
+    "reactivar": "Reactivate",
+    "acrescentar": "Add",
+    "placeholder_novo": "New reason…",
+    "vazio": "There are no reasons of this type yet.",
+    "erro_carregar": "Could not load the reasons.",
+    "so_leitura": "Only whoever manages the sales rules can change this list.",
+    "criado": "Reason added.",
+    "erro_criar": "Could not add the reason.",
+    "erro_actualizar": "Could not change the reason.",
+    "PERDA": {
+      "preco": "Price",
+      "falta_stock": "Out of stock",
+      "fora_catalogo": "Item not in the catalogue",
+      "incompatibilidade": "Incompatibility",
+      "prazo": "Lead time",
+      "escolha_fornecedor": "Chose another supplier",
+      "cliente_desistiu": "Customer gave up",
+      "sem_resposta": "No response",
+      "desconhecido": "Unknown"
+    },
+    "ESPERA": {
+      "aguarda_stock": "Waiting for stock",
+      "aguarda_aprovacao_cliente": "Waiting for customer approval",
+      "aguarda_prazo": "Waiting for a date",
+      "outro_evento": "Other expected event"
+    },
+    "PROCURA": {
+      "sem_stock": "Out of stock",
+      "fora_catalogo": "Not in the catalogue",
+      "preco": "Price",
+      "prazo": "Lead time",
+      "incompatibilidade": "Incompatibility",
+      "desconhecido": "Unknown"
+    }
   }
 }
