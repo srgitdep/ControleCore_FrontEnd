@@ -12,7 +12,6 @@ import {
   MessageSquare,
   Phone,
   Plus,
-  ShieldCheck,
   Smartphone,
   Sparkles,
   Trash2,
@@ -21,7 +20,6 @@ import {
 } from 'lucide-react';
 import {
   useVisao360,
-  useRegistarConsentimento,
   useAdicionarIdentidade,
   useRemoverIdentidade,
   useSaldoPontos,
@@ -30,7 +28,6 @@ import {
   useGuardarPreferencia,
 } from '../hooks/useClientes';
 import type {
-  CanalComunicacao,
   ClienteContacto,
   EstadoRelacionamento,
   TipoIdentidade,
@@ -45,6 +42,8 @@ import { usePermissions } from '@/features/auth';
 import { ClienteFormModal } from './ClienteFormModal';
 import { ContactosCliente } from './ContactosCliente';
 import { ContactoFormModal } from './ContactoFormModal';
+import { PreferenciasDeContacto } from './PreferenciasDeContacto';
+import { resumoDoEventoDeConsentimento } from '../domain/preferencias-contacto';
 
 const moeda = (valor: number) => formatMoeda(Number(valor));
 
@@ -104,14 +103,33 @@ const ROTULO_IDENTIDADE = {
   ECOMMERCE: 'visao.identidade_ecommerce',
 } as const satisfies Record<TipoIdentidade, string>;
 
-const CANAIS: CanalComunicacao[] = ['WHATSAPP', 'SMS', 'EMAIL', 'CHAMADA'];
-
 const ROTULO_MOVIMENTO = {
   GANHO: 'visao.movimento_ganho',
   RESGATE: 'visao.movimento_resgate',
   ESTORNO: 'visao.movimento_estorno',
   AJUSTE: 'visao.movimento_ajuste',
 } as const satisfies Record<TipoMovimentoPontos, string>;
+
+/** «Bloqueado · Promoções · WhatsApp · Rui», e a evidência por baixo, quando a há. */
+function DetalheDoConsentimento({ dados }: { dados: unknown }) {
+  const { t } = useTranslation('crm');
+  const resumo = resumoDoEventoDeConsentimento(dados);
+  if (!resumo) return null;
+
+  const partes = [
+    t(`visao.preferencias.estado.${resumo.concedido ? 'AUTORIZADO' : 'BLOQUEADO'}`),
+    t(`visao.preferencias.finalidade.${resumo.finalidade}`),
+    t(`visao.contactos.canal.${resumo.canal}`),
+    resumo.contactoNome,
+  ].filter(Boolean);
+
+  return (
+    <div className="mt-0.5 text-xs text-slate-500">
+      <p>{partes.join(' · ')}</p>
+      {resumo.evidencia && <p className="italic">«{resumo.evidencia}»</p>}
+    </div>
+  );
+}
 
 // Tipos de evento que o servidor pode acrescentar sem avisar: os que não estão aqui
 // mostram-se com o código tal como vem.
@@ -287,7 +305,6 @@ export function Visao360Panel({
   // projecto já tem um `ConfirmDialog` para isto.
   const [identidadeARemover, setIdentidadeARemover] = useState<string | null>(null);
 
-  const consentimento = useRegistarConsentimento(clienteId);
   const novaIdentidade = useAdicionarIdentidade(clienteId);
   const removerId = useRemoverIdentidade(clienteId);
   const guardarPreferencia = useGuardarPreferencia(clienteId);
@@ -379,12 +396,10 @@ export function Visao360Panel({
         </Seccao>
 
         <Seccao titulo={t('visao.seccao_consentimentos')}>
-          <Consentimentos
-            visao={visao}
-            onAlternar={(canal, concedido) =>
-              consentimento.mutate({ finalidade: 'MARKETING', canal, concedido })
-            }
-            aGuardar={consentimento.isPending}
+          <PreferenciasDeContacto
+            clienteId={clienteId}
+            nome={nomeDeExibicao(visao.cliente)}
+            podeEditar={podeEditar}
           />
         </Seccao>
 
@@ -1011,53 +1026,6 @@ function Identidades({
   );
 }
 
-function Consentimentos({
-  visao,
-  onAlternar,
-  aGuardar,
-}: {
-  visao: Visao360;
-  onAlternar: (canal: CanalComunicacao, concedido: boolean) => void;
-  aGuardar: boolean;
-}) {
-  const { t } = useTranslation('crm');
-  const concedidos = new Set(
-    visao.consentimentos.filter((c) => c.finalidade === 'MARKETING').map((c) => c.canal),
-  );
-
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {CANAIS.map((canal) => {
-          const activo = concedidos.has(canal);
-
-          return (
-            <button
-              key={canal}
-              disabled={aGuardar}
-              onClick={() => onAlternar(canal, !activo)}
-              className={cn(
-                'flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors disabled:opacity-50',
-                activo
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                  : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50',
-              )}
-            >
-              <span className="capitalize">
-                {canal === 'CHAMADA' ? t('visao.canal_chamada') : canal.toLowerCase()}
-              </span>
-              {activo ? <ShieldCheck size={15} /> : <Ban size={15} className="text-slate-300" />}
-            </button>
-          );
-        })}
-      </div>
-      <p className="mt-2 text-xs text-slate-400">
-        {t('visao.consentimentos_nota')}
-      </p>
-    </>
-  );
-}
-
 /** Sugestões de chave — o backend aceita qualquer texto, isto é só para não começar em branco. */
 const CHAVES_SUGERIDAS = ['canal_preferido', 'horario_preferido', 'loja_habitual', 'idioma'];
 
@@ -1281,6 +1249,9 @@ function Timeline({ visao }: { visao: Visao360 }) {
                   </p>
                 )}
               </div>
+              {evento.tipo === 'CONSENTIMENTO_ALTERADO' && (
+                <DetalheDoConsentimento dados={evento.dados} />
+              )}
               <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
                 <Calendar size={11} />
                 {formatDataHora(evento.ocorridoEm)}

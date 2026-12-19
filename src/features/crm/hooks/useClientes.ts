@@ -9,6 +9,7 @@ import {
   buscarClientesCRM,
   obterVisao360,
   registarConsentimento,
+  listarPreferenciasDeContacto,
   adicionarIdentidade,
   removerIdentidade,
   registarClienteNoBalcao,
@@ -45,11 +46,10 @@ import {
   type ActualizarClienteDto,
   type ActualizarContactoDto,
   type CriarContactoDto,
+  type RegistarConsentimentoDto,
   type CampoSugeridoCliente,
-  type CanalComunicacao,
   type OrigemCliente,
   type DimensaoSegmento,
-  type FinalidadeConsentimento,
   type TipoIdentidade,
   type EstadoCandidatoFusao,
 } from '../api/clientes.api';
@@ -180,11 +180,11 @@ export function useRegistarConsentimento(clienteId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: {
-      finalidade: FinalidadeConsentimento;
-      canal: CanalComunicacao;
-      concedido: boolean;
-    }) => registarConsentimento(clienteId, { ...payload, origem: 'ficha do cliente' }),
+    mutationFn: (payload: RegistarConsentimentoDto) =>
+      registarConsentimento(clienteId, {
+        ...payload,
+        origem: payload.origem?.trim() || 'ficha do cliente',
+      }),
     onSuccess: (_, variables) => {
       const canal =
         variables.canal === 'CHAMADA' ? t('hooks.canal_chamada') : variables.canal.toLowerCase();
@@ -194,6 +194,7 @@ export function useRegistarConsentimento(clienteId: string) {
           : t('hooks.consentimento_revogado', { canal }),
       );
       queryClient.invalidateQueries({ queryKey: ['cliente-360', clienteId] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-preferencias-contacto', clienteId] });
       // O campo antigo do cliente é espelhado no backend; a lista mostra-o.
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       queryClient.invalidateQueries({ queryKey: ['cliente', clienteId] });
@@ -201,6 +202,15 @@ export function useRegistarConsentimento(clienteId: string) {
     onError: (error: any) => {
       toast.error(mensagemDeErro(error, t('hooks.erro_consentimento')));
     },
+  });
+}
+
+/** O estado das preferências de contacto do cliente e dos seus contactos (F1.5). */
+export function usePreferenciasDeContacto(clienteId: string) {
+  return useQuery({
+    queryKey: ['cliente-preferencias-contacto', clienteId],
+    queryFn: () => listarPreferenciasDeContacto(clienteId),
+    enabled: !!clienteId,
   });
 }
 

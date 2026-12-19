@@ -5,6 +5,7 @@ import { eIdioma, NOME_DA_LINGUA } from '@/i18n';
 import { cn } from '@/shared/utils';
 import { useActualizarContacto, useContactosCliente } from '../hooks/useClientes';
 import type { ClienteContacto } from '../api/clientes.api';
+import { PreferenciasDeContacto } from './PreferenciasDeContacto';
 
 /**
  * Os contactos do cliente, na ficha (plano §4.17, F1.4): quem pede, quem decide e quem
@@ -55,6 +56,7 @@ export function ContactosCliente({
       {activos.map((contacto) => (
         <CartaoContacto
           key={contacto.id}
+          clienteId={clienteId}
           contacto={contacto}
           onEditar={onEditar}
           onAlternarActivo={onEditar ? () => definirActivo(contacto, false) : undefined}
@@ -77,6 +79,7 @@ export function ContactosCliente({
             inactivos.map((contacto) => (
               <CartaoContacto
                 key={contacto.id}
+                clienteId={clienteId}
                 contacto={contacto}
                 onAlternarActivo={onEditar ? () => definirActivo(contacto, true) : undefined}
                 aGravar={actualizar.isPending}
@@ -89,11 +92,13 @@ export function ContactosCliente({
 }
 
 function CartaoContacto({
+  clienteId,
   contacto,
   onEditar,
   onAlternarActivo,
   aGravar,
 }: {
+  clienteId: string;
   contacto: ClienteContacto;
   onEditar?: (contacto: ClienteContacto) => void;
   /** Desactiva um contacto activo, ou reactiva um desactivado. */
@@ -101,6 +106,7 @@ function CartaoContacto({
   aGravar: boolean;
 }) {
   const { t } = useTranslation('crm');
+  const [verPreferencias, setVerPreferencias] = useState(false);
   const preferencias = [
     contacto.canalPreferido && {
       icone: MessageSquare,
@@ -167,6 +173,25 @@ function CartaoContacto({
                   {texto}
                 </span>
               ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setVerPreferencias((v) => !v)}
+            aria-expanded={verPreferencias}
+            className="mt-2 text-xs font-medium text-slate-500 underline decoration-dotted underline-offset-2 hover:text-slate-700"
+          >
+            {verPreferencias ? t('visao.preferencias.esconder') : t('visao.preferencias.ver')}
+          </button>
+          {verPreferencias && (
+            <div className="mt-2">
+              <PreferenciasDeContacto
+                clienteId={clienteId}
+                contactoId={contacto.id}
+                nome={contacto.nome}
+                podeEditar={!!onAlternarActivo}
+              />
             </div>
           )}
         </div>

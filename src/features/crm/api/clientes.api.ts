@@ -175,6 +175,8 @@ export interface EventoCliente {
   valor?: number | null;
   produtoId?: string | null;
   vendaId?: string | null;
+  /** O detalhe do evento (num `CONSENTIMENTO_ALTERADO`: finalidade, canal, decisão, contacto). */
+  dados?: Record<string, unknown> | null;
 }
 
 // ──── Segmentação ─────────────────────────────────────────────────────────────
@@ -489,16 +491,53 @@ export const obterVisao360 = async (id: string): Promise<Visao360> => {
   return data;
 };
 
+export interface RegistarConsentimentoDto {
+  finalidade: FinalidadeConsentimento;
+  canal: CanalComunicacao;
+  concedido: boolean;
+  origem?: string;
+  /** Uma das pessoas de contacto do cliente. Ausente: a decisão é do próprio cliente. */
+  contactoId?: string;
+  /** Como se sabe: «pediu por WhatsApp a 12/12». */
+  evidencia?: string;
+}
+
 export const registarConsentimento = async (
   clienteId: string,
-  payload: {
-    finalidade: FinalidadeConsentimento;
-    canal: CanalComunicacao;
-    concedido: boolean;
-    origem?: string;
-  },
+  payload: RegistarConsentimentoDto,
 ): Promise<void> => {
   await api.post(`/crm/identidade/clientes/${clienteId}/consentimentos`, payload);
+};
+
+// ──── Preferências de contacto (plano §4.17, F1.5) ─────────────────────────────
+
+export const FINALIDADES_CONSENTIMENTO: FinalidadeConsentimento[] = [
+  'MARKETING',
+  'TRANSACIONAL',
+  'COBRANCA',
+  'INQUERITO',
+];
+
+/** Sem decisão gravada, o estado é «desconhecido»: não aparece na lista. */
+export type EstadoPreferencia = 'AUTORIZADO' | 'BLOQUEADO';
+
+export interface DecisaoDeContacto {
+  /** `null` é o próprio cliente; é só essa que decide as campanhas e os avisos. */
+  contactoId: string | null;
+  finalidade: FinalidadeConsentimento;
+  canal: CanalComunicacao;
+  estado: EstadoPreferencia;
+  origem: string | null;
+  evidencia: string | null;
+  /** Quando a decisão foi tomada. */
+  desde: string;
+}
+
+export const listarPreferenciasDeContacto = async (
+  clienteId: string,
+): Promise<DecisaoDeContacto[]> => {
+  const { data } = await api.get(`/crm/identidade/clientes/${clienteId}/preferencias-contacto`);
+  return data;
 };
 
 export const adicionarIdentidade = async (

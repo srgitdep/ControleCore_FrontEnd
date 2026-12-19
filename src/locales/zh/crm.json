@@ -460,7 +460,7 @@
     "voltar_lista": "返回列表",
     "seccao_segmentos": "分群",
     "seccao_identidades": "身份标识",
-    "seccao_consentimentos": "联系同意",
+    "seccao_consentimentos": "联系偏好",
     "seccao_preferencias": "偏好",
     "seccao_compra_frequencia": "经常购买",
     "seccao_ultimas_compras": "最近购买",
@@ -527,7 +527,6 @@
     "principal": "主要",
     "desligar_valor": "解除 {{valor}}",
     "canal_chamada": "电话",
-    "consentimentos_nota": "按渠道的营销同意。账户和收款通知不取决于这些同意。",
     "sem_preferencias": "没有登记偏好。",
     "chave": "键",
     "chave_exemplo": "例如：canal_preferido",
@@ -611,6 +610,38 @@
       "horario_preferido": "偏好时间",
       "loja_habitual": "常去门店",
       "idioma": "语言"
+    },
+    "preferencias": {
+      "canal": "渠道",
+      "estado": {
+        "DESCONHECIDO": "未知",
+        "AUTORIZADO": "已允许",
+        "BLOQUEADO": "已屏蔽"
+      },
+      "finalidade": {
+        "MARKETING": "促销",
+        "TRANSACIONAL": "订单通知",
+        "COBRANCA": "收款提醒",
+        "INQUERITO": "调查"
+      },
+      "nota_cliente": "只有获得客户允许，才会发送营销活动和通知；“未知”视为未允许。点击状态即可更改。",
+      "nota_contacto": "如何联系此人。不会改变营销活动发给客户的内容。",
+      "erro_carregar": "无法加载联系偏好。",
+      "celula": "{{finalidade}}（{{canal}}）：{{estado}}",
+      "desde": "自 {{data}} 起",
+      "titulo_modal": "联系偏好",
+      "actual": "当前：{{estado}}",
+      "decisao": "决定",
+      "autorizar": "允许",
+      "bloquear": "屏蔽",
+      "escolha_decisao": "请选择允许或屏蔽。",
+      "origem": "来源",
+      "origem_exemplo": "例如：柜台、电话、表格",
+      "evidencia": "依据",
+      "evidencia_exemplo": "例如：12/12 通过 WhatsApp 要求不再接收促销信息",
+      "evidencia_ajuda": "您如何得知。会保留在历史记录和客户时间线中。",
+      "ver": "联系偏好",
+      "esconder": "隐藏偏好"
     }
   },
   "compras_online": {

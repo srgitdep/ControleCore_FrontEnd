@@ -465,7 +465,7 @@
     "voltar_lista": "Back to the list",
     "seccao_segmentos": "Segments",
     "seccao_identidades": "Identities",
-    "seccao_consentimentos": "Contact consents",
+    "seccao_consentimentos": "Contact preferences",
     "seccao_preferencias": "Preferences",
     "seccao_compra_frequencia": "Buys often",
     "seccao_ultimas_compras": "Latest purchases",
@@ -534,7 +534,6 @@
     "principal": "primary",
     "desligar_valor": "Unlink {{valor}}",
     "canal_chamada": "call",
-    "consentimentos_nota": "Marketing by channel. Account and billing notices do not depend on these consents.",
     "sem_preferencias": "No preferences recorded.",
     "chave": "Key",
     "chave_exemplo": "E.g. canal_preferido",
@@ -618,6 +617,38 @@
       "horario_preferido": "Preferred time",
       "loja_habitual": "Usual store",
       "idioma": "Language"
+    },
+    "preferencias": {
+      "canal": "Channel",
+      "estado": {
+        "DESCONHECIDO": "Unknown",
+        "AUTORIZADO": "Allowed",
+        "BLOQUEADO": "Blocked"
+      },
+      "finalidade": {
+        "MARKETING": "Promotions",
+        "TRANSACIONAL": "Order notices",
+        "COBRANCA": "Payment reminders",
+        "INQUERITO": "Surveys"
+      },
+      "nota_cliente": "Campaigns and notices are only sent with the customer's permission; \"Unknown\" counts as not allowed. Tap a status to change it.",
+      "nota_contacto": "How to reach this person. It does not change what campaigns send to the customer.",
+      "erro_carregar": "Could not load the contact preferences.",
+      "celula": "{{finalidade}} by {{canal}}: {{estado}}",
+      "desde": "since {{data}}",
+      "titulo_modal": "Contact preference",
+      "actual": "Now: {{estado}}",
+      "decisao": "Decision",
+      "autorizar": "Allow",
+      "bloquear": "Block",
+      "escolha_decisao": "Choose allow or block.",
+      "origem": "Source",
+      "origem_exemplo": "E.g. counter, phone, form",
+      "evidencia": "Evidence",
+      "evidencia_exemplo": "E.g. asked on WhatsApp on 12/12 not to receive promotions",
+      "evidencia_ajuda": "How you know. It stays in the history and in the customer's timeline.",
+      "ver": "Contact preferences",
+      "esconder": "Hide preferences"
     }
   },
   "compras_online": {

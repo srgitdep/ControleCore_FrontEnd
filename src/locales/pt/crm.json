@@ -465,7 +465,7 @@
     "voltar_lista": "Voltar à lista",
     "seccao_segmentos": "Segmentos",
     "seccao_identidades": "Identidades",
-    "seccao_consentimentos": "Consentimentos de contacto",
+    "seccao_consentimentos": "Preferências de contacto",
     "seccao_preferencias": "Preferências",
     "seccao_compra_frequencia": "Compra com frequência",
     "seccao_ultimas_compras": "Últimas compras",
@@ -534,7 +534,6 @@
     "principal": "principal",
     "desligar_valor": "Desligar {{valor}}",
     "canal_chamada": "chamada",
-    "consentimentos_nota": "Marketing por canal. Avisos de conta e cobrança não dependem destes consentimentos.",
     "sem_preferencias": "Sem preferências registadas.",
     "chave": "Chave",
     "chave_exemplo": "Ex.: canal_preferido",
@@ -618,6 +617,38 @@
       "horario_preferido": "Horário preferido",
       "loja_habitual": "Loja habitual",
       "idioma": "Idioma"
+    },
+    "preferencias": {
+      "canal": "Canal",
+      "estado": {
+        "DESCONHECIDO": "Desconhecido",
+        "AUTORIZADO": "Autorizado",
+        "BLOQUEADO": "Bloqueado"
+      },
+      "finalidade": {
+        "MARKETING": "Promoções",
+        "TRANSACIONAL": "Avisos de compras",
+        "COBRANCA": "Cobranças",
+        "INQUERITO": "Inquéritos"
+      },
+      "nota_cliente": "As campanhas e os avisos só saem com autorização do cliente; «Desconhecido» conta como não autorizado. Toque num estado para o mudar.",
+      "nota_contacto": "Como falar com esta pessoa. Não muda o que as campanhas enviam ao cliente.",
+      "erro_carregar": "Não foi possível carregar as preferências de contacto.",
+      "celula": "{{finalidade}} por {{canal}}: {{estado}}",
+      "desde": "desde {{data}}",
+      "titulo_modal": "Preferência de contacto",
+      "actual": "Agora: {{estado}}",
+      "decisao": "Decisão",
+      "autorizar": "Autorizar",
+      "bloquear": "Bloquear",
+      "escolha_decisao": "Escolha autorizar ou bloquear.",
+      "origem": "Origem",
+      "origem_exemplo": "Ex.: balcão, telefone, formulário",
+      "evidencia": "Evidência",
+      "evidencia_exemplo": "Ex.: pediu por WhatsApp a 12/12 para não receber promoções",
+      "evidencia_ajuda": "Como se sabe. Fica no histórico e na cronologia da ficha.",
+      "ver": "Preferências de contacto",
+      "esconder": "Esconder preferências"
     }
   },
   "compras_online": {
