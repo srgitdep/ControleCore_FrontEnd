@@ -3,7 +3,7 @@ import {
   formularioDoCliente,
   juntarEtiqueta,
   payloadDoFormulario,
-  problemaDoFormulario,
+  problemasDoFormulario,
   temDadosComerciais,
   type ClienteEditavel,
 } from './formulario-cliente';
@@ -37,35 +37,42 @@ describe('formularioDoCliente', () => {
     ).toBe('loja-2');
   });
 
-  it('com dados comerciais, a secção «Mais dados» abre-se', () => {
+  it('com dados comerciais ou NUIT, a secção «Mais dados» abre-se', () => {
     expect(temDadosComerciais(formularioDoCliente(cliente))).toBe(true);
+    expect(temDadosComerciais({ ...formularioDoCliente(), nuit: '400123456' })).toBe(true);
   });
 });
 
-describe('problemaDoFormulario', () => {
+describe('problemasDoFormulario', () => {
   const vazio = formularioDoCliente();
 
-  it('chega o nome, ou o telefone', () => {
-    expect(problemaDoFormulario({ ...vazio, nome: 'Ana' })).toBeNull();
-    expect(problemaDoFormulario({ ...vazio, telefone: '84 123 4567' })).toBeNull();
+  it('aceita nome e telefone válido sem exigir e-mail nem NUIT', () => {
+    expect(
+      problemasDoFormulario({ ...vazio, nome: 'Ana', telefone: '84 123 4567' }),
+    ).toEqual({});
   });
 
-  it('sem nenhum dos dois, pede um', () => {
-    expect(problemaDoFormulario({ ...vazio, nome: '  ' })).toEqual({
-      campo: 'nome',
-      chave: 'nome_ou_telefone',
+  it('exige nome e telefone obrigatórios', () => {
+    expect(problemasDoFormulario({ ...vazio, nome: '  ' })).toEqual({
+      nome: 'nome_obrigatorio',
+      telefone: 'telefone_obrigatorio',
+    });
+    expect(problemasDoFormulario({ ...vazio, nome: 'Ana' })).toEqual({
+      telefone: 'telefone_obrigatorio',
+    });
+    expect(problemasDoFormulario({ ...vazio, telefone: '84 123 4567' })).toEqual({
+      nome: 'nome_obrigatorio',
     });
   });
 
   it('um telefone novo inválido é recusado', () => {
-    expect(problemaDoFormulario({ ...vazio, nome: 'Ana', telefone: '123' })).toEqual({
-      campo: 'telefone',
-      chave: 'telefone_invalido',
+    expect(problemasDoFormulario({ ...vazio, nome: 'Ana', telefone: '123' })).toEqual({
+      telefone: 'telefone_invalido',
     });
   });
 
   it('um telefone antigo que não mudou não se volta a julgar', () => {
-    expect(problemaDoFormulario({ ...vazio, nome: 'Ana', telefone: '123' }, '123')).toBeNull();
+    expect(problemasDoFormulario({ ...vazio, nome: 'Ana', telefone: '123' }, '123')).toEqual({});
   });
 });
 
@@ -79,8 +86,8 @@ describe('juntarEtiqueta', () => {
 
 describe('payloadDoFormulario', () => {
   it('ao criar, só envia o que foi preenchido', () => {
-    const form = { ...formularioDoCliente(), telefone: ' 84 123 4567 ', pais: 'mz' };
-    expect(payloadDoFormulario(form)).toEqual({ telefone: '84 123 4567', pais: 'MZ' });
+    const form = { ...formularioDoCliente(), nome: ' Ana ', telefone: ' 84 123 4567 ', pais: 'mz' };
+    expect(payloadDoFormulario(form)).toEqual({ nome: 'Ana', telefone: '84 123 4567', pais: 'MZ' });
   });
 
   it('ao editar, envia tudo, com null no que ficou vazio, e a versão lida', () => {

@@ -65,9 +65,9 @@ const CAMPOS: CampoFormularioCliente[] = [
 export const eCampoDoFormulario = (v: unknown): v is CampoFormularioCliente =>
   typeof v === 'string' && (CAMPOS as string[]).includes(v);
 
-/** Os dados comerciais (F1.2): os que ficam na secção «Mais dados». */
+/** Os dados secundários (F1.2 + NUIT): ficam na secção recolhida «Mais dados». */
 const COMERCIAIS: CampoFormularioCliente[] = CAMPOS.filter(
-  (c) => !['nome', 'telefone', 'email', 'nuit'].includes(c),
+  (c) => !['nome', 'telefone', 'email'].includes(c),
 );
 
 export function formularioDoCliente(cliente?: ClienteEditavel | null): FormularioCliente {
@@ -97,27 +97,36 @@ export function temDadosComerciais(form: FormularioCliente): boolean {
   });
 }
 
-export type ProblemaFormularioCliente = {
-  campo: 'nome' | 'telefone';
-  chave: 'nome_ou_telefone' | 'telefone_invalido';
-};
+export type ChaveErroFormularioCliente =
+  | 'nome_obrigatorio'
+  | 'telefone_obrigatorio'
+  | 'telefone_invalido';
+
+export type ProblemasFormularioCliente = Partial<
+  Record<'nome' | 'telefone', ChaveErroFormularioCliente>
+>;
 
 /**
- * O que impede de gravar, ou `null`. A mesma regra do servidor (plano §4.17): o nome ou um
- * telefone válido. Um telefone que já estava gravado e não mudou não se volta a julgar — um
- * cliente antigo com um número mal escrito tem de poder corrigir o nome.
+ * Validação do formulário do CRM: nome e telefone são obrigatórios; o resto é opcional.
+ * Um telefone antigo que não mudou não volta a ser bloqueado por formato, para permitir
+ * corrigir o nome sem impedir a gravação.
  */
-export function problemaDoFormulario(
+export function problemasDoFormulario(
   form: FormularioCliente,
   telefoneOriginal?: string | null,
-): ProblemaFormularioCliente | null {
+): ProblemasFormularioCliente {
+  const erros: ProblemasFormularioCliente = {};
+  if (!form.nome.trim()) {
+    erros.nome = 'nome_obrigatorio';
+  }
   const telefone = form.telefone.trim();
   const telefoneMudou = telefone !== (telefoneOriginal ?? '').trim();
-  if (telefone && telefoneMudou && !telefoneValido(telefone)) {
-    return { campo: 'telefone', chave: 'telefone_invalido' };
+  if (!telefone) {
+    erros.telefone = 'telefone_obrigatorio';
+  } else if (telefoneMudou && !telefoneValido(telefone)) {
+    erros.telefone = 'telefone_invalido';
   }
-  if (!form.nome.trim() && !telefone) return { campo: 'nome', chave: 'nome_ou_telefone' };
-  return null;
+  return erros;
 }
 
 /** Etiquetas limpas, sem vazias e sem repetidas (sem olhar a maiúsculas). */

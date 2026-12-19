@@ -99,7 +99,10 @@
     "pedidos_online_resumo_other": "{{count}} pedidos online · {{total}}",
     "form": {
       "nome_ou_telefone": "Basta o nome ou o telefone.",
+      "nome_obrigatorio": "Indique o nome do cliente.",
+      "telefone_obrigatorio": "Indique o telefone do cliente.",
       "telefone_invalido": "O telefone tem de ter entre 7 e 15 algarismos.",
+      "email_opcional": "Email (opcional)",
       "mais_dados": "Mais dados",
       "mais_dados_ajuda": "Opcional. Pode completar depois, na ficha do cliente.",
       "tipo": "Tipo",

@@ -7,12 +7,14 @@ import type { ReactNode } from 'react';
 export function Campo({
   id,
   rotulo,
+  obrigatorio,
   erro,
   ajuda,
   children,
 }: {
   id: string;
   rotulo: string;
+  obrigatorio?: boolean;
   erro?: string;
   ajuda?: string;
   children: ReactNode;
@@ -21,6 +23,11 @@ export function Campo({
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
         {rotulo}
+        {obrigatorio && (
+          <span className="ml-0.5 text-rose-500" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {children}
       {erro ? (
