@@ -50,6 +50,17 @@
 - [x] **M4 — Mayra e servidor.** Prompt de texto e persona de voz por idioma, análises assíncronas, reconhecimento e síntese de voz do browser, `erros`/`validacao`/`notificacoes`, e-mails.
 - [ ] **M5 — Fecho.** *(testes, TRD e plano feitos; revisão do chinês feita.)* **Revisão do chinês: feita pelo utilizador em 2026-10-20** — nenhuma alteração ao texto foi entregue nem commitada. **Por fazer, e é do utilizador:** (1) teste real da voz da Mayra em mandarim (Gemini Live, reconhecimento e síntese do browser); (2) ver os ecrãs em «中文» no browser (estouros de layout). Quando estiverem feitos, este bloco apaga-se.
 
+**Fase 125 — CRM comercial, F0 e F1: fundações e cadastro progressivo** (plano completo em **§4.17**, aprovado em 2026-12-19; branch `feat/crm-comercial-fundacoes` nos dois repositórios, backend primeiro). Pára no fim da F1 para validação antes da F2.
+
+- [ ] **F0.1 — Permissões.** Recursos `oportunidades` (read/write/manage) e `crm_regras` (manage) no catálogo; a migração cria as linhas e dá, perfil a perfil, `X:oportunidades` a quem tem `X:clientes` e `manage:crm_regras` a quem tem `manage:clientes`.
+- [ ] **F0.2 — Motivos comerciais.** Tabela `crm_motivos` (perda, espera, procura), com os motivos iniciais da especificação criados por empresa à primeira leitura; desactivar sem apagar; `GET/POST/PATCH /crm/motivos`; secção «Motivos» nas Definições do CRM.
+- [ ] **F1.1 — Cadastro mínimo.** `clientes.nome` opcional; nome ou telefone obrigatório, validado no servidor nas duas rotas de criação e na edição; `nomeDeExibicao` no backend e no frontend em vez de `cliente.nome` cru.
+- [ ] **F1.2 — Dados do cadastro.** Tipo (pessoa/empresa/por classificar), zona, cidade, país, canal e referência de origem, loja de origem, responsável, etiquetas e perfil comercial; `versao` com 409 `crm.conflito_versao` na edição concorrente.
+- [ ] **F1.3 — Duplicados na criação.** A criação devolve as fichas coincidentes (telefone, e-mail, NUIT) da mesma empresa; criar mesmo assim exige motivo, e o par fica na fila de fusão.
+- [ ] **F1.4 — Contactos da empresa.** `cliente_contactos` (nome, papéis, telefone, e-mail, canal e horário preferidos, idioma); secção na ficha.
+- [ ] **F1.5 — Preferências por contacto.** `contactoId` e `evidencia` em `cliente_consentimentos`; o bloqueio prevalece numa fusão.
+- [ ] **F1.6 — Notas e cronologia.** `cliente_notas`; notas e mudanças de responsável entram na cronologia da ficha.
+
 ---
 
 ## 1. Arquitectura em duas linhas
@@ -3442,6 +3453,22 @@ implementação vem **antes** de retomar o ensaio da entrega.
 - [ ] **Políticas por loja, canal e país** — a D7-1 só cobre empresa, categoria e produto.
 - [ ] **Dinheiro exacto nas colunas existentes (`Float` → `Decimal`)** — fora do caminho da D7; plano em **§4.16, secção 11**. Por fatias, por ordem de risco: **F0** preparação (sem schema, **antes da D7-2**), **F1** desconto de promoções (piloto), **F2** custo e preço do produto, **F3** IVA, **F4** preços de fornecedor, **F5** documentos e totais (projecto próprio).
 
+### CRM comercial (P0) — especificação «ControlCore CRM — Gestão Comercial Multissectorial v0.1»
+
+Plano completo em **§4.17** (aprovado em 2026-12-19). Uma branch por fase nos dois repositórios; cada fase entrega a cadeia endpoint → API → hook → ecrã. O CRM comercial fica desligado por omissão e activa-se loja a loja (F8).
+
+- [ ] **F0 — Fundações.** Permissões `oportunidades` e `crm_regras`; catálogo de motivos (perda, espera, procura).
+- [ ] **F1 — Cadastro progressivo** (AC01, AC02). Nome ou telefone; campos de origem e relação; duplicados na criação; contactos da empresa com papéis; preferências por contacto; notas.
+- [ ] **F2 — Pedidos de procura** (AC03). `pedidos_cliente` com quantidade, canal, estado, causa, pedido de aviso, duplicado e vínculo; restrição por loja (`perfil_lojas`); aba «Procura».
+- [ ] **F3 — Oportunidades e linhas** (AC04). Estados e transições da especificação §4; histórico; lista e quadro.
+- [ ] **F4 — Agenda comercial** (AC04). Tarefas; concluir obriga a definir a seguinte ou a fechar; reagendar, reatribuir, vencidas ao gestor.
+- [ ] **F5 — Propostas** (AC05). Versões, envio pelo canal existente ou registo manual, tarefa de retorno; desconto desligado enquanto não houver aprovação de desconto.
+- [ ] **F6 — Ligação à venda** (AC06, AC07). Por factura e linha, cobertura, fecho parcial autorizado, anulação idempotente.
+- [ ] **F7 — Perfis por sector** (AC09). Campos tipados por perfil, loja e categoria, validados no servidor por etapa.
+- [ ] **F8 — Gestão, activação e migração** (AC08, AC10). Conversão, receita atribuída, procura insatisfeita, retorno no prazo; activação por loja; reconciliação antes/depois; evidência por critério e os três percursos.
+- [ ] **Pendentes por falta de contrato** (ficam desligados com estado explícito): aprovação de desconto em proposta; módulo de serviços (ordens, contratos, visitas); integração «Conecta»; devolução parcial no POS; conversão entre unidades; perfil de auditor com dados mascarados; exportação.
+- [ ] **Antes de ligar em produção, confirmar com a direcção:** nomes finais, canais activos, vigência das regras comerciais, políticas de contacto, prazos, limites e prioridades P1/P2 (especificação §11).
+
 ---
 
 ## 4. Planos de funcionalidades
@@ -3470,6 +3497,7 @@ implementação vem **antes** de retomar o ensaio da entrega.
 | 4.12 | Transferências entre armazéns: várias linhas, stock de origem à vista e histórico | **Implementado** (Fase 57, 2026-10-13) — sem a transferência directa | Secção 3 → «Transferências entre armazéns» |
 | 4.13 | Clientes online no CRM e pedidos online com os dados completos do cliente | **Implementado** (Fase 58, 2026-10-13) | Secção 3 → «Clientes online e pedidos» |
 | 4.16 | Precificação (DT-07): políticas, decisão de preço e fila de excepções | **Primeiro âmbito concluído** — D7-0 a D7-4 fundidas em `main` (19–21 Nov, Fases 77 a 79); o que fica é «Mais tarde» | Secção 3 → «Precificação (DT-07)» |
+| 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0 e F1 (Fase 125) | Secção 3 → «CRM comercial (P0)» |
 
 ### 4.1 Entrega ao domicílio (Compra Fácil)
 
@@ -6933,6 +6961,74 @@ Migração aplicada na base de testes e auditoria igual antes e depois; zero err
 - **P7 — Mecanismo do limite da API:** conversor por resposta (a, recomendado para a fatia piloto) ou interceptor global (b)?
 - **P8 — Precisões de 11.4**, depois de correr a auditoria. E a **política de arredondamento do custo médio** ao gravar (A4): 4 casas?
 - **P9 — Calendário:** a F0 antes da D7-2 (recomendado) e a F1 como piloto; F2 depois da D7-2; F3 e F4 quando houver apetência; F5 só como projecto próprio.
+
+### 4.17 CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda
+
+- **Data**: 2026-12-19
+- **Estado**: Aprovado pelo utilizador em 2026-12-19. Em curso: F0 e F1 (Fase 125).
+- **Âmbito**: Fullstack (Backend + Frontend)
+- **Fonte**: «ControlCore CRM — Especificação Técnica e Funcional — Gestão Comercial Multissectorial», v0.1 CANDIDATE. Só o P0; P1 (alertas de stock, recompra, distribuição de pedidos) e P2 (campanhas com grupo de controlo) ficam fora.
+
+#### 1. O que existe e o que falta (especificação §11)
+
+O CRM actual é de relacionamento e marketing (Fase 6 e seguintes). O que a especificação pede no P0 é a camada comercial, que não existe.
+
+| Requisito | Já existe | Falta |
+| --- | --- | --- |
+| Cadastro mínimo | `Cliente`, `POST /clientes`, `POST /crm/identidade/clientes` | `nome` obrigatório (DTO e coluna `NOT NULL`); tipo, zona, origem, responsável, etiquetas |
+| Telefone alternativo | `ClienteIdentidade` (vários `TELEFONE`, `principal`), `normalizar-identidade.ts` | O valor como foi escrito; país |
+| Contactos B2B com papéis | — | Entidade nova |
+| Preferências de contacto | `ClienteConsentimento` (finalidade × canal, histórico) | Por contacto; evidência |
+| Duplicados e fusão | `ClienteCandidatoFusao`, `FundirClientesUseCase`, `FusaoDuplicadosPanel` | Aviso na criação; bloqueio prevalece na fusão |
+| Notas e cronologia | `ClienteEvento`, `ConsultarTimelineUseCase`, `Visao360Panel` | Notas; eventos comerciais |
+| Pedido de procura anónimo | `PedidoCliente`, `PedirProdutoModal` (POS), ranking no Stock | Quantidade, unidade, canal, estado, causa, aviso, vínculo |
+| Oportunidade, proposta, agenda | — (`/crm/mayra/oportunidades` são sugestões de campanha) | Tudo |
+| Ligação à venda | `Venda.numeroFatura`, `VendaItem`, eventos `venda.concluida` / `venda.anulada` | Ligação por linha. Só há anulação total |
+| Preço e aprovação | `Produto.precoVenda`, `PrecoVendaLoja`, `precificacao` (aprova alterações de preço) | Aprovação de desconto numa proposta |
+| Serviços, «Conecta» | — (`contrato` é o contrato de trabalho do RH) | Módulos inexistentes |
+| Permissões | `catalogo-permissoes.ts`, `PermissoesGuard` | Recursos comerciais |
+| Restrição por loja | Tabela `perfil_lojas` | Nenhum código a lê: só há isolamento por empresa |
+| Edição concorrente | — | Padrão novo |
+
+#### 2. Decisões
+
+- **D1 — Dentro do módulo `crm`**, em submódulos novos com a estrutura de casos de uso e repositório Prisma que já lá está. No frontend, abas novas na `ClientesPage` (`/crm`), não páginas soltas.
+- **D2 — `PedidoCliente` cresce** (colunas aditivas) em vez de uma tabela nova: o POS e o ranking do Stock continuam a funcionar e os registos antigos entram nas métricas.
+- **D3 — `clientes.nome` passa a opcional** (AC01). O que se mostra sai de `nomeDeExibicao` (nome, senão telefone, senão «Cliente sem nome»), igual no backend e no frontend.
+- **D4 — Preferências por contacto** em `ClienteConsentimento` (`contactoId` opcional, `evidencia`). Sem linha, o estado é «desconhecido». A supressão das campanhas continua a ser a mesma.
+- **D5 — A proposta é do CRM**: não há outra fonte de cotação a cliente. Preço lido de `PrecoVendaLoja`/`Produto.precoVenda` no momento; desconto desligado com estado explícito até haver aprovação de desconto.
+- **D6 — Ligação à venda** por `numeroFatura` e linha, uma atribuição por `VendaItem`; `venda.anulada` recalcula a cobertura e marca revisão comercial.
+- **D7 — Restrição por loja** num serviço reutilizável sobre `perfil_lojas` (perfil sem lojas vê todas), aplicado às entidades com loja do CRM comercial (procura, oportunidades, tarefas). Os clientes continuam visíveis em toda a empresa, como o POS precisa. Os outros módulos não são alterados.
+- **D8 — `versao`** nas entidades editáveis em concorrência (`Cliente`, `Oportunidade`): a escrita compara a versão e responde 409 `crm.conflito_versao`.
+- **D9 — Datas em UTC**; «fim do dia» pela hora de Maputo (`shared/hora-maputo.ts`).
+- **D10 — Permissões.** `oportunidades` (read/write/manage) para o trabalho comercial; `crm_regras` (manage) para motivos, prazos e perfis. Quem tem `X:clientes` recebe `X:oportunidades` na migração; quem tem `manage:clientes` recebe `manage:crm_regras`. Reatribuir, fechar com venda parcial e reabrir pedem `manage:oportunidades`.
+
+#### 3. Assunções (não bloqueantes)
+
+Moeda única MZN (o campo `moeda` é guardado; não se consolidam moedas). A unidade de cada linha é a `unidadeMedida` do produto. Sem módulo de serviços, uma oportunidade de serviços só fecha como ganha com venda oficial ligada; o terceiro percurso de demonstração é B2B. Sem exportação nem perfil de auditor no P0.
+
+#### 4. Riscos
+
+- `nome` opcional toca POS, recibos, campanhas (`{{nome}}`) e Mayra: rever todos os usos e testar.
+- O backend local corre contra a produção: não arrancar sem o utilizador saber; migração ensaiada sobre `pg_dump`; `pg_dump` antes de cada deploy com migração.
+- `perfil_lojas` com linhas antigas incoerentes pode esconder dados: consulta só de leitura antes de activar (F2).
+- Volume: cerca de 15 tabelas novas ou alteradas, 40 endpoints, 5 ecrãs. Por isso, fases.
+
+#### 5. Fases
+
+| Fase | Conteúdo | Critérios |
+| --- | --- | --- |
+| F0 | Permissões; catálogo de motivos com os iniciais da especificação §4 | — |
+| F1 | Cadastro progressivo, duplicados na criação, contactos com papéis, preferências por contacto, notas | AC01, AC02 |
+| F2 | Pedidos de procura; restrição por loja; aba «Procura»; modal do POS alargado | AC03 |
+| F3 | Oportunidades, linhas, transições (§4 da especificação), histórico; lista e quadro | AC04 |
+| F4 | Agenda comercial | AC04 |
+| F5 | Propostas | AC05 |
+| F6 | Ligação à venda, fecho parcial, anulação | AC06, AC07 |
+| F7 | Perfis por sector e campos tipados | AC09 |
+| F8 | Relatórios (§9 da especificação), activação por loja, reconciliação, evidência e percursos | AC08, AC10 |
+
+Cada fase: testes Jest das regras e dos casos de uso, Vitest no frontend, textos em `pt`/`en`/`zh`, erros `{ codigo, message }` com tradução, `graphify update .` no fim.
 
 ## 5. Convenção para novas entradas
 
