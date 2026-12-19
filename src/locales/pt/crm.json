@@ -649,7 +649,30 @@
       "evidencia_ajuda": "Como se sabe. Fica no histórico e na cronologia da ficha.",
       "ver": "Preferências de contacto",
       "esconder": "Esconder preferências"
-    }
+    },
+    "notas": {
+      "titulo": "Notas",
+      "campo": "Nova nota",
+      "placeholder": "O que a equipa deve saber sobre este cliente…",
+      "contador": "{{usados}}/{{max}}",
+      "adicionar": "Adicionar nota",
+      "a_gravar": "A gravar…",
+      "vazio": "Ainda sem notas.",
+      "erro_carregar": "Não foi possível carregar as notas.",
+      "autor_removido": "Utilizador removido",
+      "apagar": "Apagar nota",
+      "apagar_titulo": "Apagar esta nota?",
+      "apagar_mensagem": "A nota sai da ficha e da cronologia do cliente. Não se pode desfazer.",
+      "adicionada": "Nota adicionada.",
+      "apagada": "Nota apagada.",
+      "erro_adicionar": "Não foi possível adicionar a nota.",
+      "erro_apagar": "Não foi possível apagar a nota."
+    },
+    "evento_nota_adicionada": "Nota adicionada",
+    "evento_responsavel_alterado": "Responsável alterado",
+    "responsavel_de_para": "{{de}} → {{para}}",
+    "responsavel_ninguem": "ninguém",
+    "responsavel_desconhecido": "utilizador removido"
   },
   "compras_online": {
     "titulo": "Compras na loja online",

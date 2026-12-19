@@ -649,7 +649,30 @@
       "evidencia_ajuda": "How you know. It stays in the history and in the customer's timeline.",
       "ver": "Contact preferences",
       "esconder": "Hide preferences"
-    }
+    },
+    "notas": {
+      "titulo": "Notes",
+      "campo": "New note",
+      "placeholder": "What the team should know about this customer…",
+      "contador": "{{usados}}/{{max}}",
+      "adicionar": "Add note",
+      "a_gravar": "Saving…",
+      "vazio": "No notes yet.",
+      "erro_carregar": "Couldn't load the notes.",
+      "autor_removido": "Removed user",
+      "apagar": "Delete note",
+      "apagar_titulo": "Delete this note?",
+      "apagar_mensagem": "The note leaves the customer's record and timeline. This can't be undone.",
+      "adicionada": "Note added.",
+      "apagada": "Note deleted.",
+      "erro_adicionar": "Couldn't add the note.",
+      "erro_apagar": "Couldn't delete the note."
+    },
+    "evento_nota_adicionada": "Note added",
+    "evento_responsavel_alterado": "Account owner changed",
+    "responsavel_de_para": "{{de}} → {{para}}",
+    "responsavel_ninguem": "nobody",
+    "responsavel_desconhecido": "removed user"
   },
   "compras_online": {
     "titulo": "Online store purchases",

@@ -42,8 +42,14 @@ import { usePermissions } from '@/features/auth';
 import { ClienteFormModal } from './ClienteFormModal';
 import { ContactosCliente } from './ContactosCliente';
 import { ContactoFormModal } from './ContactoFormModal';
+import { NotasCliente } from './NotasCliente';
 import { PreferenciasDeContacto } from './PreferenciasDeContacto';
 import { resumoDoEventoDeConsentimento } from '../domain/preferencias-contacto';
+import {
+  resumoDoEventoDeNota,
+  resumoDoEventoDeResponsavel,
+  type LadoDaMudanca,
+} from '../domain/notas';
 
 const moeda = (valor: number) => formatMoeda(Number(valor));
 
@@ -131,6 +137,36 @@ function DetalheDoConsentimento({ dados }: { dados: unknown }) {
   );
 }
 
+/** «Pediu orçamento para 20 cadeiras…» e, por baixo, quem a escreveu. */
+function DetalheDaNota({ dados }: { dados: unknown }) {
+  const { t } = useTranslation('crm');
+  const resumo = resumoDoEventoDeNota(dados);
+  if (!resumo) return null;
+
+  return (
+    <div className="mt-0.5 text-xs text-slate-500">
+      <p className="break-words">«{resumo.excerto}»</p>
+      <p>{resumo.autorNome ?? t('visao.notas.autor_removido')}</p>
+    </div>
+  );
+}
+
+/** «Rui → Sara», ou com «ninguém» de um dos lados. */
+function DetalheDoResponsavel({ dados }: { dados: unknown }) {
+  const { t } = useTranslation('crm');
+  const resumo = resumoDoEventoDeResponsavel(dados);
+  if (!resumo) return null;
+
+  const nome = (lado: LadoDaMudanca) =>
+    lado === null ? t('visao.responsavel_ninguem') : (lado.nome ?? t('visao.responsavel_desconhecido'));
+
+  return (
+    <p className="mt-0.5 text-xs text-slate-500">
+      {t('visao.responsavel_de_para', { de: nome(resumo.de), para: nome(resumo.para) })}
+    </p>
+  );
+}
+
 // Tipos de evento que o servidor pode acrescentar sem avisar: os que não estão aqui
 // mostram-se com o código tal como vem.
 const ROTULO_EVENTO = {
@@ -143,6 +179,8 @@ const ROTULO_EVENTO = {
   CONSENTIMENTO_ALTERADO: 'visao.evento_consentimento_alterado',
   MENSAGEM_ENVIADA: 'visao.evento_mensagem_enviada',
   CAMPANHA_ENTRADA: 'visao.evento_campanha_entrada',
+  NOTA_ADICIONADA: 'visao.evento_nota_adicionada',
+  RESPONSAVEL_ALTERADO: 'visao.evento_responsavel_alterado',
 } as const;
 
 // ──── Peças ───────────────────────────────────────────────────────────────────
@@ -371,6 +409,10 @@ export function Visao360Panel({
             clienteId={clienteId}
             onEditar={podeEditar ? (contacto) => setContactoAberto(contacto) : undefined}
           />
+        </Seccao>
+
+        <Seccao titulo={t('visao.notas.titulo')}>
+          <NotasCliente clienteId={clienteId} podeEscrever={podeEditar} />
         </Seccao>
 
         {extra}
@@ -1251,6 +1293,10 @@ function Timeline({ visao }: { visao: Visao360 }) {
               </div>
               {evento.tipo === 'CONSENTIMENTO_ALTERADO' && (
                 <DetalheDoConsentimento dados={evento.dados} />
+              )}
+              {evento.tipo === 'NOTA_ADICIONADA' && <DetalheDaNota dados={evento.dados} />}
+              {evento.tipo === 'RESPONSAVEL_ALTERADO' && (
+                <DetalheDoResponsavel dados={evento.dados} />
               )}
               <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
                 <Calendar size={11} />

@@ -175,7 +175,11 @@ export interface EventoCliente {
   valor?: number | null;
   produtoId?: string | null;
   vendaId?: string | null;
-  /** O detalhe do evento (num `CONSENTIMENTO_ALTERADO`: finalidade, canal, decisão, contacto). */
+  /**
+   * O detalhe do evento: num `CONSENTIMENTO_ALTERADO`, finalidade, canal, decisão e
+   * contacto; num `NOTA_ADICIONADA`, o excerto e o autor; num `RESPONSAVEL_ALTERADO`,
+   * de quem e para quem.
+   */
   dados?: Record<string, unknown> | null;
 }
 
@@ -614,6 +618,33 @@ export const actualizarContactoCliente = async (
 ): Promise<ClienteContacto> => {
   const { data } = await api.patch(`/crm/identidade/contactos/${id}`, payload);
   return data;
+};
+
+// ──── Notas do cliente ────────────────────────────────────────────────────────
+
+/** Uma nota da ficha do cliente (plano §4.17, F1.6). */
+export interface NotaCliente {
+  id: string;
+  texto: string;
+  createdAt: string;
+  /** `null` quando o utilizador que a escreveu já foi removido. */
+  autor: { id: string; nome: string } | null;
+  /** Se quem pede é o autor: só esse a pode apagar. */
+  minha: boolean;
+}
+
+export const listarNotasCliente = async (clienteId: string): Promise<NotaCliente[]> => {
+  const { data } = await api.get(`/crm/clientes/${clienteId}/notas`);
+  return data;
+};
+
+export const criarNotaCliente = async (clienteId: string, texto: string): Promise<NotaCliente> => {
+  const { data } = await api.post(`/crm/clientes/${clienteId}/notas`, { texto });
+  return data;
+};
+
+export const apagarNotaCliente = async (id: string): Promise<void> => {
+  await api.delete(`/crm/notas/${id}`);
 };
 
 // ──── Fusão de clientes duplicados ────────────────────────────────────────────

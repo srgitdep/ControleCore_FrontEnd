@@ -642,7 +642,30 @@
       "evidencia_ajuda": "您如何得知。会保留在历史记录和客户时间线中。",
       "ver": "联系偏好",
       "esconder": "隐藏偏好"
-    }
+    },
+    "notas": {
+      "titulo": "备注",
+      "campo": "新备注",
+      "placeholder": "团队需要了解的关于该客户的信息…",
+      "contador": "{{usados}}/{{max}}",
+      "adicionar": "添加备注",
+      "a_gravar": "正在保存…",
+      "vazio": "暂无备注。",
+      "erro_carregar": "无法加载备注。",
+      "autor_removido": "已删除的用户",
+      "apagar": "删除备注",
+      "apagar_titulo": "删除这条备注？",
+      "apagar_mensagem": "该备注将从客户档案和时间线中移除，且无法撤销。",
+      "adicionada": "备注已添加。",
+      "apagada": "备注已删除。",
+      "erro_adicionar": "无法添加备注。",
+      "erro_apagar": "无法删除备注。"
+    },
+    "evento_nota_adicionada": "添加了备注",
+    "evento_responsavel_alterado": "负责人已更改",
+    "responsavel_de_para": "{{de}} → {{para}}",
+    "responsavel_ninguem": "无",
+    "responsavel_desconhecido": "已删除的用户"
   },
   "compras_online": {
     "titulo": "网上商店购买",

@@ -17,6 +17,9 @@ import {
   listarContactosCliente,
   criarContactoCliente,
   actualizarContactoCliente,
+  listarNotasCliente,
+  criarNotaCliente,
+  apagarNotaCliente,
   listarCandidatosFusao,
   resolverCandidatoFusao,
   fundirClientes,
@@ -283,6 +286,50 @@ export function useGuardarPreferencia(clienteId: string) {
 }
 
 // ──── Contactos do cliente (plano §4.17, F1.4) ────────────────────────────────
+
+export function useNotasCliente(clienteId: string) {
+  return useQuery({
+    queryKey: ['cliente-notas', clienteId],
+    queryFn: () => listarNotasCliente(clienteId),
+    enabled: !!clienteId,
+  });
+}
+
+/** A nota entra também na cronologia: por isso a vista 360° volta a carregar. */
+export function useCriarNota(clienteId: string) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (texto: string) => criarNotaCliente(clienteId, texto),
+    onSuccess: () => {
+      toast.success(t('visao.notas.adicionada'));
+      queryClient.invalidateQueries({ queryKey: ['cliente-notas', clienteId] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-360', clienteId] });
+    },
+    onError: (error: any) => {
+      toast.error(mensagemDeErro(error, t('visao.notas.erro_adicionar')));
+    },
+  });
+}
+
+/** Apaga a nota e o seu lugar na cronologia. Só o autor o pode fazer. */
+export function useApagarNota(clienteId: string) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => apagarNotaCliente(id),
+    onSuccess: () => {
+      toast.success(t('visao.notas.apagada'));
+      queryClient.invalidateQueries({ queryKey: ['cliente-notas', clienteId] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-360', clienteId] });
+    },
+    onError: (error: any) => {
+      toast.error(mensagemDeErro(error, t('visao.notas.erro_apagar')));
+    },
+  });
+}
 
 export function useContactosCliente(clienteId: string) {
   return useQuery({
