@@ -99,7 +99,8 @@
     "historico_movimentos": "Movement History",
     "nenhum_movimento": "No movements recorded.",
     "transferencia": "Transfer",
-    "redefinir_minimos": "Reset minimums"
+    "redefinir_minimos": "Reset minimums",
+    "titulo_stock_actual": "Current stock"
   },
   "movimento_tipo": {
     "IN": "In",
@@ -183,7 +184,8 @@
     "contagem_nao_iniciada": "Count not started",
     "nenhum_ciclo_activo": "No Active Cycle",
     "ciclo_em_estado": "The cycle \"{{nome}}\" is {{estado}}. Wait for the manager to start the count.",
-    "sem_ciclo_em_andamento": "There is no stock count cycle in progress. Wait for the manager to open a cycle."
+    "sem_ciclo_em_andamento": "There is no stock count cycle in progress. Wait for the manager to open a cycle.",
+    "folha_contagem": "Count sheet"
   },
   "novo_ciclo": {
     "titulo": "New Stock Count Cycle",
@@ -221,7 +223,7 @@
     "ajuda_validacao": "Validating coverage — move on to reconcile.",
     "ajuda_reconciliacao": "Run the reconciliation to compare physical with theoretical stock.",
     "ajuda_recontagem": "There are items pending a blind recount.",
-    "ajuda_ajuste_aprovado": "All exceptions have been decided and the stock adjustments have been written. The cycle just needs to be closed.",
+    "ajuda_ajuste_aprovado": "All exceptions have been decided and the approved adjustments have been written. Closing adjusts the differences that stayed within tolerance — check the summary before confirming.",
     "distribuir_prateleiras": "Assign shelves",
     "iniciar_contagem": "Start count",
     "pausar": "Pause",
@@ -315,8 +317,7 @@
     "titulo": "Close cycle directly",
     "a_calcular": "Calculating the summary...",
     "sem_previa": "Could not calculate the preview.",
-    "nao_pode_fechar": "This cycle is not in a condition to be closed directly (current status:",
-    "explicacao": "This shortcut skips the recount and the exceptions queue — use it when the discrepancies are small and do not justify all that work.",
+    "explicacao": "This shortcut skips the recount and the exceptions queue — use it when the discrepancies are small and do not justify all that work. Each product is adjusted once, and whatever the manager already approved or rejected stays as they decided.",
     "contados": "Counted",
     "sem_divergencia": "No discrepancy",
     "faltas": "Shortages",
@@ -327,7 +328,22 @@
     "produto": "Product",
     "diferenca": "Difference",
     "valor": "Value",
-    "confirmar": "Confirm closing"
+    "confirmar": "Confirm closing",
+    "titulo_final": "Close cycle",
+    "explicacao_final": "The adjustments the manager approved have already been written. Closing adjusts the differences that did not go to the manager (within tolerance) and posts each shortage as an expense.",
+    "nao_pode_fechar_ainda": "This cycle cannot be closed yet:",
+    "bloqueio_estado": "it can only be closed in reconciliation or with the adjustments approved (current status: {{estado}});",
+    "bloqueio_por_reconciliar": "there are counts not yet reconciled ({{n}}) — run the reconciliation first.",
+    "aviso_recontagens": "Recounts still to do: {{n}}. Closing uses the count that already exists.",
+    "aviso_fila_gestor": "Discrepancies in the manager’s queue without a final decision: {{n}}. Closing adjusts them as counted.",
+    "decididas_pelo_gestor": "Discrepancies already decided by the manager: {{n}}. They stay as decided and are not in the totals above.",
+    "no_fecho": "On closing",
+    "na_fila_do_gestor": "in the manager’s queue, undecided",
+    "tratamento": {
+      "AJUSTE_NO_FECHO": "Adjusted",
+      "AJUSTADA_PELO_GESTOR": "Already adjusted by the manager",
+      "REJEITADA_PELO_GESTOR": "Rejected by the manager"
+    }
   },
   "historico_contagem": {
     "produto_inesperado": "Unexpected product",
@@ -621,7 +637,8 @@
     "vazio_estado": "No reservations in this status.",
     "nota": "Reserving is not selling: the goods stay in the warehouse and still count in the stock count, but leave available stock and cannot be sold at the POS. None of these operations generates a stock movement, because the physical stock never changes.",
     "erro": "The reservations could not be loaded.",
-    "tentar_outra_vez": "Try again"
+    "tentar_outra_vez": "Try again",
+    "titulo_exportar": "Stock reservations"
   },
   "validade": {
     "produto": "Product",

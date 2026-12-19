@@ -51,7 +51,8 @@
     "editar": "Edit",
     "reactivar": "Reactivate",
     "desactivar": "Deactivate",
-    "novo_armazem": "New warehouse"
+    "novo_armazem": "New warehouse",
+    "titulo_exportar": "Warehouses"
   },
   "nota": {
     "o": "The",

@@ -112,7 +112,13 @@ export function POSPage() {
   // trazia as posições de todas as lojas: um produto que só existia noutra aparecia aqui
   // com «restam 5» e a venda era recusada pelo backend. Até a sessão dizer qual é a loja
   // não se carrega o catálogo, para não mostrar saldos que não são deste PDV.
-  const { data: minhaSessao, isLoading: isSessaoLoading } = useMinhaSessao();
+  const {
+    data: minhaSessao,
+    isLoading: isSessaoLoading,
+    isError: erroAVerificarSessao,
+    refetch: verificarSessaoDeNovo,
+    isFetching: aVerificarSessao,
+  } = useMinhaSessao();
   const lojaDoPdv: string | undefined = minhaSessao?.caixa?.lojaId;
   const { data: productsData, isLoading: isLoadingProducts } = useProducts(
     {
@@ -192,21 +198,26 @@ export function POSPage() {
   // Verifica a sessão ao montar
   useEffect(() => {
     if (!isSessaoLoading) {
-      if (!minhaSessao) {
+      if (erroAVerificarSessao) {
+        // Não se sabe se há sessão (rede ou servidor em baixo): não se pede para abrir caixa a
+        // quem talvez já o tenha aberto. O cabeçalho mostra o erro e o botão «Tentar de novo».
+        setHasSession(false);
+        setShowOpenSessionModal(false);
+      } else if (!minhaSessao) {
         setHasSession(false);
         setShowOpenSessionModal(true);
         setCaixas(caixasDisponiveis || []);
-        if (caixasDisponiveis && caixasDisponiveis.length > 0) {
-          setSelectedCaixaId(caixasDisponiveis[0].id);
-        } else {
-          setSelectedCaixaId('');
-        }
+        // Pré-selecciona o primeiro caixa livre: os ocupados aparecem na lista, mas não se
+        // escolhem — abri-los só dava «está aberto por outra pessoa».
+        const livre = (caixasDisponiveis || []).find((c: any) => !c.sessaoAberta);
+        setSelectedCaixaId(livre?.id ?? '');
       } else {
         setHasSession(true);
         setCurrentSessaoId(minhaSessao.id);
+        setShowOpenSessionModal(false);
       }
     }
-  }, [minhaSessao, isSessaoLoading, caixasDisponiveis]);
+  }, [minhaSessao, isSessaoLoading, erroAVerificarSessao, caixasDisponiveis]);
 
   // O valor a pagar acompanha o total do carrinho por omissão — só se desvia dele se o
   // operador o editar à mão, para registar o valor entregue quando há troco.
@@ -395,6 +406,8 @@ export function POSPage() {
 
   const handleCloseSession = async () => {
     if (!currentSessaoId) return;
+    // Um zero esquecido no campo lança como quebra todo o dinheiro da gaveta.
+    if (saldoDeclarado === 0 && !confirm(t('fechar.confirmar_zero'))) return;
     fecharSessaoMutation.mutate(
       { sessaoId: currentSessaoId, payload: { saldoDeclarado, observacoes: observacoesClose } },
       {
@@ -408,7 +421,9 @@ export function POSPage() {
                   <p className="text-sm text-slate-500">{t('pdv.turno_encerrado')}</p>
                   <div className="mt-2 bg-slate-50 p-2 rounded text-xs font-mono text-slate-600 space-y-1">
                     <p>{t('recibo.pdf_data', { data: formatDataHora(result.dataFecho) })}</p>
-                    <p>{t('pdv.total_faturado')} <span className="font-bold">{formatMoeda(result.saldoFinalCalculado - result.saldoInicial)}</span></p>
+                    {/* As vendas em numerário, e não «saldo − fundo»: esse incluía reforços e
+                        deixava de fora cartão e M-Pesa, e passava por «total faturado». */}
+                    <p>{t('pdv.vendas_numerario')} <span className="font-bold">{formatMoeda(result.apuramento?.vendasNumerario ?? 0)}</span></p>
                     <p>{t('pdv.saldo_gaveta')} <span className="font-bold text-slate-900">{formatMoeda(result.saldoFinalCalculado)}</span></p>
                     <p>{t('pdv.saldo_declarado')} <span className="font-bold">{formatMoeda(result.saldoFinalDeclarado)}</span></p>
                     <p>{t('pdv.quebra_sobras')} <span className={`font-bold ${result.quebra < 0 ? 'text-rose-600' : result.quebra > 0 ? 'text-emerald-600' : 'text-slate-600'}`}>{formatMoeda(result.quebra)}</span></p>
@@ -548,8 +563,19 @@ export function POSPage() {
                   {t('pdv.sessao_aberta')}
                 </span>
               </>
+            ) : erroAVerificarSessao ? (
+              <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 sm:text-sm" role="alert">
+                <span>{t('pdv.erro_verificar_sessao')}</span>
+                <button
+                  onClick={() => verificarSessaoDeNovo()}
+                  disabled={aVerificarSessao}
+                  className="font-semibold underline underline-offset-2 disabled:opacity-50"
+                >
+                  {t('pdv.tentar_de_novo')}
+                </button>
+              </div>
             ) : (
-              <button 
+              <button
                 onClick={() => setShowOpenSessionModal(true)}
                 className="bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
               >
@@ -1112,9 +1138,19 @@ export function POSPage() {
                       className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium"
                     >
                       {caixas.map(c => (
-                        <option key={c.id} value={c.id}>{c.nome} ({c.loja?.nome})</option>
+                        <option key={c.id} value={c.id} disabled={!!c.sessaoAberta}>
+                          {c.nome} ({c.loja?.nome})
+                          {c.sessaoAberta &&
+                            ` — ${t('abrir.ocupado_por', {
+                              operador: c.sessaoAberta.operadorNome,
+                              desde: formatDataHora(c.sessaoAberta.desde),
+                            })}`}
+                        </option>
                       ))}
                     </select>
+                    {caixas.every(c => c.sessaoAberta) && (
+                      <p className="mt-2 text-xs text-amber-700">{t('abrir.todos_ocupados')}</p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t('abrir.fundo')}</label>

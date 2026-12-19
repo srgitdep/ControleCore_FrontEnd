@@ -106,7 +106,8 @@
     "repetir": "重试",
     "sem_estafeta": "无配送员",
     "a_cobrar": "待收款",
-    "cobrado_diferente": "已收：{{valor}}（与应收不同）"
+    "cobrado_diferente": "已收：{{valor}}（与应收不同）",
+    "titulo_exportar": "配送"
   },
   "dialogo": {
     "cancelar": "取消",
@@ -169,7 +170,8 @@
     "reactivar": "重新启用",
     "mostrar_inactivos": "显示已停用的",
     "vazio": "还没有配送员。请登记第一位，才能分配配送单。",
-    "erro": "无法加载配送员。"
+    "erro": "无法加载配送员。",
+    "titulo_exportar": "配送员"
   },
   "acertos": {
     "titulo": "配送员结算",

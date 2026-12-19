@@ -154,7 +154,8 @@
       "motivo_ajuda": "此说明会被记录，这对客户将进入重复队列，等待他人确认。",
       "motivo_curto": "请至少填写 3 个字。",
       "criar_mesmo_assim": "仍然创建"
-    }
+    },
+    "titulo_exportar": "客户"
   },
   "analise": {
     "urgencia_urgente": "立即行动",
@@ -320,7 +321,8 @@
     "audiencias_fixadas": "已固定的受众",
     "audiencias_explicacao": "某个分群在某一天保存下来的构成",
     "segmento_removido": "分群已移除",
-    "fixada_em": "固定于 {{data}}"
+    "fixada_em": "固定于 {{data}}",
+    "titulo_exportar": "客户细分"
   },
   "campanhas": {
     "estado_rascunho": "草稿",
@@ -417,7 +419,8 @@
     "intro": "向某个客户分群发送消息，每次发送前都会验证同意情况。",
     "vazio_titulo": "还没有营销活动。",
     "vazio_explicacao": "营销活动会向某个分群的所有客户发送同一条消息——只发给同意被联系的人。",
-    "de_enviadas": "共 {{n}} 条已发送"
+    "de_enviadas": "共 {{n}} 条已发送",
+    "titulo_exportar": "营销活动"
   },
   "visao": {
     "estado_activo": "活跃",

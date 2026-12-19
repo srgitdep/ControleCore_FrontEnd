@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { getLojas } from '@/features/lojas';
 import { cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
 import { BarraDaPagina } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { TabelaPedidosCommerce } from '../components/TabelaPedidosCommerce';
 import { DetalhePedidoCommerceDrawer } from '../components/DetalhePedidoCommerceDrawer';
 import { usePedidosCommerceGestao } from '../hooks/usePedidosCommerceGestao';
@@ -54,7 +55,16 @@ export function PedidosCommercePage() {
 
   return (
     <div className="space-y-6">
-      <BarraDaPagina resumo={pedidos ? t('pagina.resumo', { count: pedidos.length }) : undefined} />
+      <BarraDaPagina
+        resumo={pedidos ? t('pagina.resumo', { count: pedidos.length }) : undefined}
+        acoes={
+          <MenuExportar
+            lista="pedidos-commerce"
+            titulo={t('pagina.titulo_exportar')}
+            filtros={{ estado, lojaId }}
+          />
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         {/*

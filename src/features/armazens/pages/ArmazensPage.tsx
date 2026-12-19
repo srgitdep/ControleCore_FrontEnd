@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { BarraDaPagina } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
+import { ExportarStockDaLoja } from '@/features/lojas/components/ExportarStockDaLoja';
 import {
   Box, Plus, Search, Edit2, X, Loader2, Store, Ban, CheckCircle2, AlertTriangle,
 } from 'lucide-react';
@@ -173,6 +175,8 @@ export function ArmazensPage() {
           lojas: t('resumo.lojas', { count: lojas.length }),
         })}
         acoes={
+          <div className="flex flex-wrap items-center gap-2">
+          <MenuExportar lista="armazens" titulo={t('lista.titulo_exportar')} filtros={{ search: searchTerm }} />
           <button
             type="button"
             onClick={() => abrirCriacao()}
@@ -181,6 +185,7 @@ export function ArmazensPage() {
           >
             <Plus size={16} /> {t('lista.novo_armazem')}
           </button>
+          </div>
         }
       />
 
@@ -239,12 +244,15 @@ export function ArmazensPage() {
                     {t('lista.armazens_da_loja', { n: loja.armazens.length })}
                   </span>
                 </div>
+                <div className="flex items-center gap-2">
+                <ExportarStockDaLoja lojaId={loja.id} compacto />
                 <button
                   onClick={() => abrirCriacao(loja.id)}
                   className="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 flex items-center gap-2"
                 >
                   <Plus size={16} /> {t('lista.adicionar')}
                 </button>
+                </div>
               </div>
 
               {loja.armazens.length === 0 ? (

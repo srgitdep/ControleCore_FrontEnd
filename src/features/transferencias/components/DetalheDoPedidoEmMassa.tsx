@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowRight, Loader2, Package, X } from 'lucide-react';
 import { formatDataHora } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { BadgeEstadoTransferencia } from './BadgeEstadoTransferencia';
 import { MotivoAccaoModal } from './MotivoAccaoModal';
 import { useAccaoDoGrupo, useDetalheDoGrupo } from '../hooks/useTransferencias';
@@ -43,9 +44,18 @@ export function DetalheDoPedidoEmMassa({ grupoId, aoFechar }: { grupoId: string;
             <h2 className="text-lg font-semibold text-slate-900">{grupo?.referencia ?? t('grupo.titulo')}</h2>
             {grupo && <p className="text-xs text-slate-400">{t('grupo.pedido_por', { nome: grupo.solicitadaPor.name, data: formatDataHora(grupo.createdAt) })}</p>}
           </div>
-          <button onClick={aoFechar} aria-label={t('detalhe.fechar')} className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {/* A guia que acompanha a mercadoria: as linhas deste pedido, para imprimir ou mandar. */}
+            <MenuExportar
+              lista="transferencias"
+              titulo={grupo?.referencia ?? t('grupo.titulo')}
+              filtros={{ grupoId }}
+              compacto
+            />
+            <button onClick={aoFechar} aria-label={t('detalhe.fechar')} className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto p-6">

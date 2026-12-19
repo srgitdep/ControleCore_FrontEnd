@@ -19,7 +19,9 @@
     "fornecedor_nd": "Supplier n/a",
     "cancelar_aviso": "A cancelled order cannot be reinstated — if you still need to buy, create a new order.",
     "voltar": "Back",
-    "cancelar_pedido": "Cancel order"
+    "cancelar_pedido": "Cancel order",
+    "titulo_exportar": "Purchase orders",
+    "pedido_exportar": "Purchase order #{{id}}"
   },
   "lista": {
     "a_carregar": "Loading orders...",
@@ -41,7 +43,8 @@
     "acao_alterar": "Change lines",
     "acao_versoes": "View version history",
     "acao_cancelar": "Cancel order",
-    "sod_excepcao": "Approved by its creator — segregation of duties exception"
+    "sod_excepcao": "Approved by its creator — segregation of duties exception",
+    "acao_exportar": "Print or share the order"
   },
   "estado": {
     "cancelada": "Cancelled",
@@ -237,7 +240,8 @@
     "motivo_exemplo": "Supplier cancelled the shipment.",
     "confirmar_cancelamento": "Confirm cancellation",
     "cancelar_aviso": "Cancel notice",
-    "marcar_como": "Mark as {{estado}}"
+    "marcar_como": "Mark as {{estado}}",
+    "titulo_exportar": "Shipping notices"
   },
   "conf": {
     "tipo_recusa": "Refusal",

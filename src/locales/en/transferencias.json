@@ -17,7 +17,8 @@
     "recusar_descricao": "Explain why this transfer should not go ahead.",
     "recusar_placeholder": "E.g. the source store needs the stock for its own sales.",
     "cancelar_titulo": "Cancel transfer",
-    "cancelar_descricao": "A transfer can only be cancelled before dispatch — after that the goods have already physically left."
+    "cancelar_descricao": "A transfer can only be cancelled before dispatch — after that the goods have already physically left.",
+    "titulo_exportar": "Transfers"
   },
   "tabela": {
     "produto": "Product",

@@ -4,6 +4,7 @@ import { AlertTriangle, FileText, KeyRound, Loader2, Pencil, Plus, Power, X } fr
 import toast from 'react-hot-toast';
 import { cn } from '@/shared/utils';
 import { BarraDaPagina } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { Can } from '@/features/auth';
 import { useConfiguracaoEntrega } from '../hooks/useEntregaGestao';
 import {
@@ -180,6 +181,11 @@ export function EstafetasPage() {
               <input type="checkbox" checked={inactivos} onChange={(e) => setInactivos(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
               {t('estafetas.mostrar_inactivos')}
             </label>
+            <MenuExportar
+              lista="estafetas"
+              titulo={t('estafetas.titulo_exportar')}
+              filtros={{ inactivos: inactivos || undefined }}
+            />
             <Can action="manage" resource="estafetas">
               <button
                 type="button"

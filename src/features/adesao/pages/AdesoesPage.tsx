@@ -16,6 +16,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { localeIntl } from '@/i18n';
 import { mensagemDeErro } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { api } from '@/shared/config';
 import {
   adesoes,
@@ -73,11 +74,18 @@ export function AdesoesPage() {
 
   return (
     <div className="p-6">
-      <header className="mb-5">
-        <h1 className="text-xl font-semibold text-slate-900">{t('gestao.titulo')}</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          {t('gestao.subtitulo')}
-        </p>
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">{t('gestao.titulo')}</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {t('gestao.subtitulo')}
+          </p>
+        </div>
+        <MenuExportar
+          lista="adesoes"
+          titulo={t('gestao.titulo')}
+          filtros={{ estado: filtro === 'TODOS' ? undefined : filtro }}
+        />
       </header>
 
       <div className="mb-4 flex flex-wrap gap-2">

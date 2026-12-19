@@ -191,7 +191,8 @@
     "imagem": "图片",
     "imagem_dica": "（网址，选填）",
     "imagem_ajuda": "用于 POS 中的类别按钮。",
-    "indicar_nome": "请填写类别名称。"
+    "indicar_nome": "请填写类别名称。",
+    "titulo_exportar": "类别"
   },
   "mensagens": {
     "produto_actualizado": "商品更新成功！",

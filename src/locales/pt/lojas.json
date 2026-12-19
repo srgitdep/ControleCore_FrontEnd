@@ -2,7 +2,8 @@
   "acoes": {
     "cancelar": "Cancelar",
     "adicionar": "Adicionar",
-    "desactivar": "Desactivar"
+    "desactivar": "Desactivar",
+    "guardar": "Guardar"
   },
   "sem_gestor": "-- Sem Gestor --",
   "tipos": {
@@ -24,7 +25,6 @@
     "confirmar_desativar_caixa": "Desactivar este caixa?",
     "confirmar_reativar_caixa": "Reactivar este caixa?",
     "caixa_desativado": "Caixa desactivado",
-    "reativacao_pendente": "Reactivação a ser implementada na API",
     "erro_estado_caixa": "Não foi possível alterar o estado do caixa.",
     "nova_loja": "Nova Loja",
     "novo_caixa": "Novo Caixa",
@@ -72,7 +72,16 @@
     "selecionar_loja": "Seleccione uma loja...",
     "desactivar_mensagem": "Desactivar \"{{nome}}\"? Deixa de aparecer nas escolhas de venda e requisição, mas o histórico mantém-se.",
     "definir_localizacao": "Definir localização no mapa",
-    "localizacao_definida": "Localização definida · alterar"
+    "localizacao_definida": "Localização definida · alterar",
+    "titulo_exportar": "Lojas",
+    "caixa_reativado": "Caixa reactivado.",
+    "caixa_renomeado": "Nome do caixa actualizado.",
+    "erro_renomear_caixa": "Não foi possível mudar o nome do caixa.",
+    "aberto_por": "Aberto por {{operador}} desde {{desde}}",
+    "fechar_sessao": "Fechar sessão",
+    "renomear": "Mudar nome",
+    "reativar": "Reactivar",
+    "renomear_caixa_titulo": "Mudar o nome do caixa"
   },
   "detalhes": {
     "caixa_adicionado": "Caixa adicionado",

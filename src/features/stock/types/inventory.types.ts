@@ -383,29 +383,57 @@ export interface CloseCycleResponse {
   };
 }
 
+/**
+ * O que o fecho faz a cada stock com diferença (Fase 127): ajusta-o, ou deixa-o como o gestor
+ * decidiu — o ajuste aprovado já foi feito na decisão, e o rejeitado não se faz.
+ */
+export type TratamentoNoFecho =
+  | 'AJUSTE_NO_FECHO'
+  | 'AJUSTADA_PELO_GESTOR'
+  | 'REJEITADA_PELO_GESTOR';
+
 export interface PrevisaoDeFechoResponse {
   cycleId: string;
   cycleName: string;
   status: InventoryCycleStatus;
   podeFechar: boolean;
+  /** Porque não se pode fechar, quando não se pode. */
+  bloqueios: {
+    estado: boolean;
+    porReconciliar: number;
+  };
+  /** O que o fecho salta (não impede): ajusta com a contagem que existe. */
+  avisos: {
+    recontagensPendentes: number;
+    excecoesPorDecidir: number;
+  };
   resumo: {
     totalContado: number;
+    /** Stocks (produto num armazém), não prateleiras. */
     semDivergencia: number;
     comDivergencia: number;
+    porReconciliar: number;
+    /** Só as que o fecho ajusta. */
     faltas: number;
     sobras: number;
     valorFaltas: number;
     valorSobras: number;
+    recontagensPendentes: number;
+    excecoesPorDecidir: number;
+    decididasPeloGestor: number;
   };
   divergencias: Array<{
     stockId: string;
     produtoId: string | null;
     produto: string;
     armazem: string | null;
-    sistema: number;
+    sistema: number | null;
     contado: number;
     diferenca: number;
     valor: number;
+    tratamento: TratamentoNoFecho;
+    /** Está na fila do gestor sem decisão final — o fecho ajusta-a na mesma. */
+    naFilaDoGestor: boolean;
     operador: string | null;
     contadoEm: string;
   }>;

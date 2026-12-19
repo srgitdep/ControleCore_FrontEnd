@@ -114,7 +114,8 @@
     "artigos_publicados_one": "{{count}} artigo publicado",
     "artigos_publicados_other": "{{count}} artigos publicados",
     "da_plataforma": "Da plataforma",
-    "da_plataforma_ajuda": "Esta empresa ainda não tem relação comercial com este fornecedor — nasce ao adjudicar-lhe uma requisição."
+    "da_plataforma_ajuda": "Esta empresa ainda não tem relação comercial com este fornecedor — nasce ao adjudicar-lhe uma requisição.",
+    "titulo_exportar": "Fornecedores"
   },
   "det": {
     "aba_desempenho": "Desempenho",

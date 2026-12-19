@@ -2,7 +2,8 @@
   "acoes": {
     "cancelar": "Cancel",
     "adicionar": "Add",
-    "desactivar": "Deactivate"
+    "desactivar": "Deactivate",
+    "guardar": "Save"
   },
   "sem_gestor": "-- No manager --",
   "tipos": {
@@ -24,7 +25,6 @@
     "confirmar_desativar_caixa": "Deactivate this till?",
     "confirmar_reativar_caixa": "Reactivate this till?",
     "caixa_desativado": "Till deactivated",
-    "reativacao_pendente": "Reactivation is yet to be implemented in the API",
     "erro_estado_caixa": "Could not change the till status.",
     "nova_loja": "New store",
     "novo_caixa": "New till",
@@ -72,7 +72,16 @@
     "selecionar_loja": "Select a store...",
     "desactivar_mensagem": "Deactivate \"{{nome}}\"? It no longer appears in sale and requisition choices, but the history is kept.",
     "definir_localizacao": "Set location on the map",
-    "localizacao_definida": "Location set · change"
+    "localizacao_definida": "Location set · change",
+    "titulo_exportar": "Stores",
+    "caixa_reativado": "Till reactivated.",
+    "caixa_renomeado": "Till name updated.",
+    "erro_renomear_caixa": "Could not rename the till.",
+    "aberto_por": "Open by {{operador}} since {{desde}}",
+    "fechar_sessao": "Close session",
+    "renomear": "Rename",
+    "reativar": "Reactivate",
+    "renomear_caixa_titulo": "Rename till"
   },
   "detalhes": {
     "caixa_adicionado": "Till added",

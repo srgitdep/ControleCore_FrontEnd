@@ -107,7 +107,8 @@
     "repetir": "Try again",
     "sem_estafeta": "No courier",
     "a_cobrar": "To collect",
-    "cobrado_diferente": "Collected: {{valor}} (differs from expected)"
+    "cobrado_diferente": "Collected: {{valor}} (differs from expected)",
+    "titulo_exportar": "Deliveries"
   },
   "dialogo": {
     "cancelar": "Cancel",
@@ -171,7 +172,8 @@
     "reactivar": "Reactivate",
     "mostrar_inactivos": "Show inactive",
     "vazio": "No couriers yet. Register the first one to be able to assign deliveries.",
-    "erro": "Could not load the couriers."
+    "erro": "Could not load the couriers.",
+    "titulo_exportar": "Couriers"
   },
   "acertos": {
     "titulo": "Courier settlements",

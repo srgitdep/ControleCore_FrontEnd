@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { MonitorSmartphone, ChevronDown, ChevronUp, Receipt, Download, RefreshCcw, Eye, Ban, X, AlertTriangle, Loader2 } from 'lucide-react';
-import { useHistoricoSessoes, anularVenda } from '@/features/vendas';
+import { MonitorSmartphone, ChevronDown, ChevronUp, Receipt, Download, RefreshCcw, Eye, Ban, X, AlertTriangle, Loader2, Lock } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useHistoricoSessoes, useVendasDaSessao } from '../hooks/useCaixas';
+import { anularVenda } from '../api/vendas.api';
+import { FecharSessaoPeloGestorModal, type SessaoAFechar } from '../components/FecharSessaoPeloGestorModal';
+import { useAuthStore, usePermissions } from '@/features/auth';
 import toast from 'react-hot-toast';
 
 import jsPDF from 'jspdf';
 import { ReceiptModal } from '../components/ReceiptModal';
 import { TableScroll } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { useTranslation } from 'react-i18next';
 import { formatDataHora, formatMoeda, mensagemDeErro } from '@/shared/utils';
 
@@ -14,9 +19,17 @@ export function CaixasHistoricoPage() {
   // Os estados vêm da API como códigos; um código novo aparece tal como chegou.
   const rotuloEstado = (estado: string) =>
     estado === 'ABERTA' ? t('estado.ABERTA') : estado === 'FECHADA' ? t('estado.FECHADA') : estado;
-  const { data, isLoading, refetch } = useHistoricoSessoes();
-  const sessoes = data || [];
+  const [pagina, setPagina] = useState(1);
+  const { data, isLoading, isFetching, refetch } = useHistoricoSessoes(pagina);
+  const sessoes = data?.itens ?? [];
+  const totalPaginas = data ? Math.max(1, Math.ceil(data.total / data.limite)) : 1;
+  const queryClient = useQueryClient();
+  const utilizador = useAuthStore((estado) => estado.user);
+  // Fechar a sessão de outro operador é da gestão de caixas (`GERIR_CAIXA` → `manage:caixas`).
+  const podeGerirCaixas = usePermissions().hasPermission('manage', 'caixas');
+  const [sessaoAFechar, setSessaoAFechar] = useState<SessaoAFechar | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const { data: vendasDaSessaoAberta, isLoading: aCarregarVendas } = useVendasDaSessao(expandedId);
   const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
   const [vendaParaAnular, setVendaParaAnular] = useState<any>(null);
   const [motivoAnulacao, setMotivoAnulacao] = useState('');
@@ -42,6 +55,7 @@ export function CaixasHistoricoPage() {
       );
       setVendaParaAnular(null);
       setMotivoAnulacao('');
+      queryClient.invalidateQueries({ queryKey: ['vendas-da-sessao'] });
       refetch();
     } catch (error: any) {
       // O backend recusa venda já anulada, sessão fechada e perfil sem permissão,
@@ -95,13 +109,16 @@ export function CaixasHistoricoPage() {
           </h2>
           <p className="text-slate-500 mt-1">{t('historico.subtitulo')}</p>
         </div>
-        <button 
-          onClick={() => refetch()}
-          className="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm"
-        >
-          <RefreshCcw size={18} className={isLoading ? 'animate-spin' : ''} />
-          {t('historico.atualizar')}
-        </button>
+        <div className="flex items-center gap-2">
+          <MenuExportar lista="caixas-sessoes" titulo={t('historico.titulo')} />
+          <button 
+            onClick={() => refetch()}
+            className="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg font-medium hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm"
+          >
+            <RefreshCcw size={18} className={isFetching ? 'animate-spin' : ''} />
+            {t('historico.atualizar')}
+          </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -134,6 +151,13 @@ export function CaixasHistoricoPage() {
                       </h3>
                     </div>
                     <p className="text-sm text-slate-500">{t('historico.operador')}{' '}<span className="font-medium text-slate-700">{sessao.operador?.name}</span></p>
+                    {/* Fechada por outra pessoa: um gestor contou o dinheiro por este operador. */}
+                    {sessao.fechadoPorId && sessao.fechadoPorId !== sessao.operadorId && (
+                      <p className="text-xs text-amber-700 mt-0.5">
+                        {t('historico.fechada_por', { nome: sessao.fechadoPor?.name ?? '—' })}
+                        {sessao.observacoes && <span className="text-slate-500"> · {sessao.observacoes}</span>}
+                      </p>
+                    )}
                     <div className="flex gap-6 mt-2 text-xs font-mono text-slate-500">
                       <span>{t('historico.abertura', { data: formatDataHora(sessao.dataAbertura) })}</span>
                       {sessao.dataFecho && (
@@ -145,8 +169,10 @@ export function CaixasHistoricoPage() {
                   <div className="flex items-center gap-6">
                     <div className="text-right">
                       <p className="text-xs font-bold text-slate-400 uppercase">{t('historico.faturado')}</p>
+                      {/* O que se vendeu (todos os métodos, sem as anuladas). Antes era o saldo da
+                          gaveta menos o fundo, que inclui reforços e deixa de fora cartão e M-Pesa. */}
                       <p className="font-black text-lg text-slate-800">
-                        {formatMoeda(sessao.saldoFinalCalculado - sessao.saldoInicial)}
+                        {formatMoeda(sessao.totalVendido ?? 0)}
                       </p>
                     </div>
                     {sessao.estado === 'FECHADA' && (
@@ -167,6 +193,22 @@ export function CaixasHistoricoPage() {
                         </div>
                       </div>
                     )}
+                    {sessao.estado === 'ABERTA' && podeGerirCaixas && sessao.operadorId !== utilizador?.id && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSessaoAFechar({
+                            sessaoId: sessao.id,
+                            caixaNome: sessao.caixa?.nome ?? '',
+                            operadorNome: sessao.operador?.name ?? '—',
+                            desde: sessao.dataAbertura,
+                          });
+                        }}
+                        className="flex items-center gap-1.5 text-rose-600 hover:text-rose-800 font-medium text-xs px-3 py-1.5 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors"
+                      >
+                        <Lock size={14} /> {t('gestor.botao')}
+                      </button>
+                    )}
                     <div className="text-slate-400">
                       {expandedId === sessao.id ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
                     </div>
@@ -178,10 +220,12 @@ export function CaixasHistoricoPage() {
                   <div className="bg-slate-50 p-6 border-t border-slate-100">
                     <h4 className="font-bold text-slate-700 mb-4 flex items-center gap-2">
                       <Receipt className="w-5 h-5 text-blue-500" />{' '}
-                      {t('historico.vendas_associadas', { n: sessao.vendas?.length || 0 })}
+                      {t('historico.vendas_associadas', { n: vendasDaSessaoAberta?.length ?? sessao.numeroVendas ?? 0 })}
                     </h4>
                     
-                    {(!sessao.vendas || sessao.vendas.length === 0) ? (
+                    {aCarregarVendas ? (
+                      <p className="text-sm text-slate-500 flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> {t('historico.a_carregar_vendas')}</p>
+                    ) : (!vendasDaSessaoAberta || vendasDaSessaoAberta.length === 0) ? (
                       <p className="text-sm text-slate-500 italic">{t('historico.sem_vendas')}</p>
                     ) : (
                       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -196,7 +240,7 @@ export function CaixasHistoricoPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
-                            {sessao.vendas.map((venda: any) => {
+                            {vendasDaSessaoAberta.map((venda: any) => {
                               const anulada = venda.estado === 'CANCELADA';
                               // A anulação devolve stock e retira numerário da gaveta, por
                               // isso exige a sessão aberta: uma sessão fechada já teve a
@@ -264,6 +308,36 @@ export function CaixasHistoricoPage() {
           </div>
         )}
       </div>
+
+      {data && data.total > data.limite && (
+        <div className="flex items-center justify-between text-sm text-slate-600">
+          <span>{t('historico.pagina_de', { pagina, total: totalPaginas, sessoes: data.total })}</span>
+          <div className="flex gap-2">
+            <button
+              onClick={() => { setPagina((p) => Math.max(1, p - 1)); setExpandedId(null); }}
+              disabled={pagina <= 1 || isFetching}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50"
+            >
+              {t('historico.anterior')}
+            </button>
+            <button
+              onClick={() => { setPagina((p) => Math.min(totalPaginas, p + 1)); setExpandedId(null); }}
+              disabled={pagina >= totalPaginas || isFetching}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50"
+            >
+              {t('historico.seguinte')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {sessaoAFechar && (
+        <FecharSessaoPeloGestorModal
+          sessao={sessaoAFechar}
+          onClose={() => setSessaoAFechar(null)}
+          onFechada={() => refetch()}
+        />
+      )}
 
       {selectedReceipt && (
         <ReceiptModal

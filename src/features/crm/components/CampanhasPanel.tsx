@@ -37,6 +37,7 @@ import type {
 import { useTranslation } from 'react-i18next';
 import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 
 const moeda = (v: number) => formatMoeda(Number(v));
 
@@ -882,6 +883,7 @@ export function CampanhasPanel() {
             <p className="text-sm text-slate-500">
               {t('campanhas.intro')}
             </p>
+            <MenuExportar lista="crm-campanhas" titulo={t('campanhas.titulo_exportar')} className="ml-auto" />
             <button
               onClick={() => setACriar(true)}
               className="flex shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"

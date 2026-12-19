@@ -28,6 +28,7 @@ import { FusaoDuplicadosPanel } from '../components/FusaoDuplicadosPanel';
 import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { useTranslation } from 'react-i18next';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { usePermissions } from '@/features/auth';
 
 // ──â”€ Debounce hook ────────────────────────────────────────────────────────────
@@ -127,13 +128,22 @@ export function ClientesPage() {
           <div>
             <p className="text-sm text-slate-500">{t('clientes.subtitulo')}</p>
           </div>
-          <button
-            onClick={() => { setEditingCliente(null); setShowModal(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors"
-          >
-            <Plus size={16} />
-            {t('clientes.novo_cliente')}
-          </button>
+          <div className="flex items-center gap-2">
+            {activeTab === 'clientes' && (
+              <MenuExportar
+                lista="clientes"
+                titulo={t('clientes.titulo_exportar')}
+                filtros={{ search: debouncedSearch, origem }}
+              />
+            )}
+            <button
+              onClick={() => { setEditingCliente(null); setShowModal(true); }}
+              className="flex items-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors"
+            >
+              <Plus size={16} />
+              {t('clientes.novo_cliente')}
+            </button>
+          </div>
         </div>
 
         {/* ── Tabs (Anatomia conforme imagem referência) ──────────────────── */}

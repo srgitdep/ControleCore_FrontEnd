@@ -2,7 +2,8 @@
   "acoes": {
     "cancelar": "取消",
     "adicionar": "添加",
-    "desactivar": "停用"
+    "desactivar": "停用",
+    "guardar": "保存"
   },
   "sem_gestor": "-- 无经理 --",
   "tipos": {
@@ -24,7 +25,6 @@
     "confirmar_desativar_caixa": "停用此收银台？",
     "confirmar_reativar_caixa": "重新启用此收银台？",
     "caixa_desativado": "收银台已停用",
-    "reativacao_pendente": "重新启用功能正在 API 中实现",
     "erro_estado_caixa": "无法更改收银台状态。",
     "nova_loja": "新建门店",
     "novo_caixa": "新建收银台",
@@ -72,7 +72,16 @@
     "selecionar_loja": "请选择一家门店……",
     "desactivar_mensagem": "停用“{{nome}}”？它将不再出现在销售和采购申请的选项中，但历史记录会保留。",
     "definir_localizacao": "在地图上设置位置",
-    "localizacao_definida": "位置已设置 · 点击修改"
+    "localizacao_definida": "位置已设置 · 点击修改",
+    "titulo_exportar": "门店",
+    "caixa_reativado": "收银台已重新启用。",
+    "caixa_renomeado": "收银台名称已更新。",
+    "erro_renomear_caixa": "无法修改收银台名称。",
+    "aberto_por": "自 {{desde}} 起由 {{operador}} 开启",
+    "fechar_sessao": "关闭班次",
+    "renomear": "重命名",
+    "reativar": "重新启用",
+    "renomear_caixa_titulo": "修改收银台名称"
   },
   "detalhes": {
     "caixa_adicionado": "收银台已添加",

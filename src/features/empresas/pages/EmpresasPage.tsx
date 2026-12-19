@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BarraDaPagina } from '@/shared/ui';
-import { formatDataHora } from '@/shared/utils';
 
-import { Edit2, Trash2, Search, Calendar, CalendarClock, Download, SlidersHorizontal, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Palette } from 'lucide-react';
+import { Edit2, Trash2, Search, Calendar, CalendarClock, SlidersHorizontal, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Palette } from 'lucide-react';
 import { useEmpresas, useDeleteEmpresa } from '@/features/empresas';
 import type { Empresa } from '@/features/empresas';
-import toast from 'react-hot-toast';
 import { EmpresaDialog } from '../components/EmpresaDialog';
 import { ConfirmDialog } from '@/shared/ui';
 import { EmpresaDetailsModal } from '../components/EmpresaDetailsModal';
@@ -14,8 +12,7 @@ import { BrandingModal } from '../components/BrandingModal';
 import { GerirAssinaturaModal } from '../components/GerirAssinaturaModal';
 import { EntrarSuporteDialog } from '@/features/suporte';
 import { RelatorioExpiracaoModal } from '../components/RelatorioExpiracaoModal';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { MenuExportar } from '@/shared/exportacao';
 
 export function EmpresasPage() {
   const { t } = useTranslation('empresas');
@@ -54,37 +51,6 @@ export function EmpresasPage() {
     emp.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
     emp.nuit.includes(searchTerm)
   );
-
-  const exportToPDF = () => {
-    if (!filteredEmpresas || filteredEmpresas.length === 0) {
-      toast.error(t('pagina.sem_dados_exportar'));
-      return;
-    }
-    const doc = new jsPDF();
-    
-    // TÍtulo e Data
-    doc.setFontSize(16);
-    doc.text(t('pagina.pdf_titulo'), 14, 20);
-    doc.setFontSize(10);
-    doc.setTextColor(100);
-    const dateStr = formatDataHora(new Date());
-    doc.text(t('pagina.pdf_gerado', { data: dateStr }), 14, 28);
-    
-    autoTable(doc, {
-      startY: 35,
-      head: [[t('pagina.pdf_nome'), t('pagina.pdf_nuit'), t('pagina.pdf_email'), t('pagina.pdf_estado')]],
-      body: filteredEmpresas.map(emp => [
-        emp.nome,
-        emp.nuit,
-        emp.email,
-        emp.isActive ? t('estado.ativa') : t('estado.inativa')
-      ]),
-      theme: 'grid',
-      headStyles: { fillColor: [59, 130, 246] },
-    });
-    
-    doc.save(`empresas_${Date.now()}.pdf`);
-  };
 
   const handleEdit = (empresa: Empresa) => {
     setEmpresaToEdit(empresa);
@@ -154,13 +120,11 @@ export function EmpresasPage() {
               <CalendarClock size={16} />
               <span>{t('relatorio.abrir')}</span>
             </button>
-            <button
-              onClick={exportToPDF}
-              className="flex items-center gap-2 px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-md text-sm hover:bg-slate-100 transition-colors"
-            >
-              <Download size={16} />
-              <span>{t('pagina.exportar_pdf')}</span>
-            </button>
+            <MenuExportar
+              lista="empresas"
+              titulo={t('pagina.pdf_titulo')}
+              filtros={{ search: searchTerm }}
+            />
           </div>
         </div>
 

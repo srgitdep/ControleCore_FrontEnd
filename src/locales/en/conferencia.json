@@ -101,7 +101,8 @@
     "por_conferir": "to reconcile",
     "titulo_iniciar_recepcao": "Start goods receipt check (unloading count)",
     "titulo_conferir": "Reconcile against order and goods receipt",
-    "titulo_libertar": "Release for payment or reject"
+    "titulo_libertar": "Release for payment or reject",
+    "titulo_exportar": "Supplier invoices"
   },
   "resultado": {
     "titulo": "Reconciliation of {{numero}}",
@@ -160,7 +161,8 @@
     "dispensar_sem": "without",
     "dispensar_b": "resolving it — legitimate for a deviation that costs more to dispute than to pay. It is recorded as a waiver and not as a resolution: they are different things, and the audit needs to tell them apart.",
     "decisao": "Decision",
-    "placeholder_decisao": "Supplier issued a credit note for the difference."
+    "placeholder_decisao": "Supplier issued a credit note for the difference.",
+    "titulo_exportar": "Exception cases"
   },
   "registar": {
     "erro_carregar_pedido": "Could not load the order lines.",

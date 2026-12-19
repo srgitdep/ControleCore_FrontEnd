@@ -8,6 +8,7 @@ import { contratosApi } from '../api/contratos.api';
 import type { Employee } from '../types';
 import type { Contrato } from '../api/contratos.api';
 import { cn, formatData, formatMoeda, mensagemDeErro } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 
 /**
  * Contratos de trabalho: o cargo e o salário-base que sustentam o processamento de
@@ -145,6 +146,8 @@ export function ContratosPage() {
             {t('contratos.subtitulo')}
           </p>
         </div>
+        {/* Sem funcionário escolhido: os contratos em vigor de toda a equipa. */}
+        <MenuExportar lista="contratos" titulo={t('contratos.titulo')} className="ml-auto" />
       </div>
 
       <div className="relative">
@@ -209,12 +212,20 @@ export function ContratosPage() {
                     {t('contratos.n_contratos', { count: historico.length })}
                   </p>
                 </div>
+                <div className="flex items-center gap-2">
+                <MenuExportar
+                  lista="contratos"
+                  titulo={`${t('contratos.titulo')} — ${selecionado.nome}`}
+                  filtros={{ userId: selecionado.id }}
+                  compacto
+                />
                 <button
                   onClick={abrirNovoContrato}
                   className="px-3 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 flex items-center gap-1.5"
                 >
                   <FileText size={15} /> {activo ? t('contratos.renovar') : t('contratos.criar')}
                 </button>
+                </div>
               </div>
 
               {isLoadingContratos ? (

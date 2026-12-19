@@ -4,6 +4,8 @@ import { ClipboardList, Plus, ChevronRight, Lock, Sliders } from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { useInventoryCycles } from '@/features/stock';
 import { Button } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
+import { ExportarStockDaLoja } from '@/features/lojas/components/ExportarStockDaLoja';
 import { CreateCycleModal } from './CreateCycleModal';
 import { CycleDetailPanel } from './inventario/CycleDetailPanel';
 import { PainelContagem } from './inventario/PainelContagem';
@@ -60,7 +62,10 @@ function ManagerCycleList({
 
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-slate-700">{t('inventario.ciclos_titulo')}</h3>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          {/* A lista de produtos de cada loja, para imprimir antes de contar. */}
+          <ExportarStockDaLoja paraContagem />
+          <MenuExportar lista="inventario-ciclos" titulo={t('inventario.ciclos_titulo')} />
           <Button variant="outline" onClick={onGerirTolerancias} className="gap-2">
             <Sliders className="h-4 w-4" />
             {t('inventario.tolerancias')}
@@ -147,7 +152,20 @@ export function InventoryTab() {
         </div>
       );
     }
-    return <PainelContagem cycleId={activeCycle.id} />;
+    return (
+      <div className="space-y-3">
+        {/* A folha de contagem em papel: o servidor esconde a quantidade do sistema a quem conta. */}
+        <div className="flex justify-end">
+          <MenuExportar
+            lista="inventario-contagem"
+            titulo={activeCycle.name}
+            rotulo={t('inventario.folha_contagem')}
+            filtros={{ cycleId: activeCycle.id, paraContagem: true }}
+          />
+        </div>
+        <PainelContagem cycleId={activeCycle.id} />
+      </div>
+    );
   }
 
   // ── Visão Gestor ──

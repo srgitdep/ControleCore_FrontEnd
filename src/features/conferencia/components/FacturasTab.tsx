@@ -15,6 +15,7 @@ import {
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { cn, formatData, formatMoeda } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import { conferenciaApi, EstadoFactura } from '../api/conferencia.api';
 import type { Factura, ResultadoConferencia } from '../api/conferencia.api';
 import { RegistarFacturaModal } from './RegistarFacturaModal';
@@ -95,7 +96,8 @@ export function FacturasTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <MenuExportar lista="conferencia-facturas" titulo={t('facturas.titulo_exportar')} />
         <button
           onClick={() => setARegistar(true)}
           className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"

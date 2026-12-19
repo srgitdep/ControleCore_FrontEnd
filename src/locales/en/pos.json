@@ -150,7 +150,12 @@
     "pdf_titulo": "Purchase Receipt (From History)",
     "pdf_total": "Total Invoiced: {{valor}}",
     "pdf_metodo": "Method: {{metodo}}",
-    "pdf_valor_pago": "Amount Paid: {{valor}}"
+    "pdf_valor_pago": "Amount Paid: {{valor}}",
+    "fechada_por": "Closed by {{nome}}",
+    "a_carregar_vendas": "Loading sales…",
+    "pagina_de": "Page {{pagina}} of {{total}} · {{sessoes}} sessions",
+    "anterior": "Previous",
+    "seguinte": "Next"
   },
   "anular": {
     "titulo": "Void Sale",
@@ -174,7 +179,6 @@
     "fundo_maneio": "Opening Float: {{valor}}",
     "sessao_fechada": "Session Closed",
     "turno_encerrado": "Your shift has ended.",
-    "total_faturado": "Total Invoiced:",
     "saldo_gaveta": "Drawer Balance:",
     "saldo_declarado": "Declared Balance:",
     "quebra_sobras": "Shortage/Surplus:",
@@ -221,7 +225,10 @@
     "artigos_zero": "{{count}} items",
     "artigos_one": "{{count}} item",
     "artigos_other": "{{count}} items",
-    "atacado_aplicado": "Wholesale: {{preco}}/unit"
+    "atacado_aplicado": "Wholesale: {{preco}}/unit",
+    "erro_verificar_sessao": "Could not check the till.",
+    "tentar_de_novo": "Try again",
+    "vendas_numerario": "Cash sales:"
   },
   "metodos": {
     "NUMERARIO": "Cash",
@@ -236,7 +243,9 @@
     "sem_caixa_detalhe": "Contact the Store Manager to add a till terminal before opening a session.",
     "selecione_caixa": "Select the Till",
     "fundo": "Opening Float / Initial Change (MT)",
-    "confirmar": "Confirm Opening"
+    "confirmar": "Confirm Opening",
+    "ocupado_por": "open by {{operador}} since {{desde}}",
+    "todos_ocupados": "All tills are open by other people. Ask whoever has the till to close it, or ask a manager to close the session in Stores › Tills."
   },
   "fechar": {
     "titulo": "Close Shift",
@@ -244,7 +253,8 @@
     "valor_fisico": "Physical Amount (Drawer) MT",
     "observacoes": "Notes (Optional)",
     "observacoes_ph": "Reason for shortages/surplus...",
-    "encerrar": "Close Till"
+    "encerrar": "Close Till",
+    "confirmar_zero": "The counted amount is 0.00 MT. If you close like this, all the cash expected in the drawer is recorded as a shortage. Confirm the drawer is empty?"
   },
   "movimento": {
     "valor_mt": "Amount MT",
@@ -279,5 +289,15 @@
     "ref": "Ref: {{codigo}}",
     "adicionar_carrinho": "Add to cart",
     "atacado_a_partir": "≥ {{n}}: {{preco}} MT"
+  },
+  "gestor": {
+    "botao": "Close session",
+    "titulo": "Close another operator's session",
+    "subtitulo": "{{caixa}} · opened by {{operador}} since {{desde}}",
+    "aviso": "Count the cash in the drawer before closing. The difference from the expected amount is recorded as a shortage or surplus, under your name.",
+    "motivo": "Reason and who counted the cash",
+    "motivo_placeholder": "E.g. the cashier left without closing; counted by the manager with the security guard present.",
+    "confirmar": "Close session",
+    "resultado": "Session closed. Expected: {{calculado}} · Counted: {{contado}} · Difference: {{diferenca}}"
   }
 }

@@ -107,7 +107,8 @@
     "repetir": "Tentar outra vez",
     "sem_estafeta": "Sem estafeta",
     "a_cobrar": "A cobrar",
-    "cobrado_diferente": "Cobrado: {{valor}} (diferente do previsto)"
+    "cobrado_diferente": "Cobrado: {{valor}} (diferente do previsto)",
+    "titulo_exportar": "Entregas"
   },
   "dialogo": {
     "cancelar": "Cancelar",
@@ -171,7 +172,8 @@
     "reactivar": "Reactivar",
     "mostrar_inactivos": "Mostrar inactivos",
     "vazio": "Ainda não há estafetas. Registe o primeiro para poder atribuir entregas.",
-    "erro": "Não foi possível carregar os estafetas."
+    "erro": "Não foi possível carregar os estafetas.",
+    "titulo_exportar": "Estafetas"
   },
   "acertos": {
     "titulo": "Acerto dos estafetas",

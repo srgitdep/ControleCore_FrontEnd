@@ -2946,9 +2946,66 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só frontend; sem variáveis novas.
 
+### Fase 125 — Descarregar, imprimir e partilhar todas as listas (18 Dez 2026)
+
+- **2026-12-18 · [BE+FE] · Claude Code** — `feat/exportar-partilhar-listas` nos dois repositórios
+  - **Pedido do utilizador:** em todos os ecrãs com listas ou tabelas (produtos, funcionários, histórico, transferências…), descarregar, imprimir e partilhar por WhatsApp ou e-mail; e, em cada loja, no inventário ou na transferência, imprimir a lista de produtos que a loja tem naquele momento. Primeiro as rotas no backend, com a lógica de cada lista; depois os caminhos no frontend.
+  - feat(exportacao) [BE]: `GET /exportacoes/:lista` (PDF, Excel, CSV) e `POST /exportacoes/:lista/email`, com a autorização da listagem (perfil, permissões, módulo), limites em constantes (5 000 linhas, 20 e-mails por hora) e registo no Histórico. 50 listas, cada uma no módulo da sua consulta (TRD §3.2m). `stock-da-loja` é a lista de produtos de uma loja (ou de um armazém) naquele momento, com folha de contagem; `inventario-contagem` respeita o inventário cego.
+  - refactor(auditoria) [BE]: a regra de quem vê o histórico de quem passa para `alvo-do-historico.ts`, usada pela listagem e pela exportação.
+  - feat(i18n) [BE]: `src/i18n/{pt,en,zh}/exportacoes.json` (títulos, colunas, valores); o PDF em mandarim sai em inglês.
+  - feat(exportacao) [FE]: `shared/exportacao/` — `MenuExportar` (PDF, Excel, CSV, Imprimir, Partilhar, WhatsApp, E-mail) e `EnviarPorEmailModal`; `ExportarStockDaLoja` em `features/lojas`. O menu está em todas as listas, com os filtros do ecrã: catálogo, categorias, stock e os seus separadores, detalhe de uma posição, inventário (ciclos e folha de contagem, também para o operador), transferências e a guia de cada pedido em massa, necessidades, RH, utilizadores, perfis, histórico, lojas, armazéns, empresas, clientes e CRM, fornecedores, compras e cada pedido, conferência, avisos de expedição, caixas, financeiro, promoções, precificação, entregas, pedidos online, pedidos de clientes, requisições, módulos e adesões.
+  - refactor [FE]: saem o `BotaoExportarPDF`, o `exportarTabelaPDF` e os PDF feitos à mão com jsPDF (produtos, empresas, utilizadores, histórico). O recibo de venda fica.
+  - test: `ExportarListaUseCase` (404, perfil, permissões, ADMIN, módulo, filtros, corte), `EnviarListaPorEmailUseCase` (limite, falha de envio), e-mail em mandarim, catálogo `exportacoes` em três línguas, inscrição das 50 listas no arranque, permissões dos exportadores na matriz; frontend: filtros, nome do ficheiro, ligação do WhatsApp.
+
+  > **Verificação.** Backend: 405 suites, 4 975 testes, `tsc --noEmit` limpo. Frontend: `tsc -b`, `oxlint` e `vite build` limpos, 42 ficheiros, 618 testes; as 50 listas do servidor têm um ecrã que as chama. **Não verificado:** os ecrãs no browser, a impressão e a folha de partilha num telemóvel real, e um e-mail real com anexo.
+  >
+  > **Notas de deploy.** Backend primeiro (traz as rotas), frontend depois. Sem migrações e sem variáveis novas.
+
+### Fase 126 — Caixas: sessões consistentes e fecho pelo gestor (18 Dez 2026)
+
+- **2026-12-18 · [BE+FE] · Claude Code** — `fix/caixas` nos dois repositórios
+  - **Pedido do utilizador:** analisar a lógica de criar, abrir, fechar e gerir caixas (ponto de partida: «Este caixa já está a ser operado por outro utilizador» sem forma de o libertar) e corrigir todos os problemas encontrados.
+  - fix(caixa) [BE]: fecho pelo gestor (`POST /caixas/gestao/sessao/:id/fechar`, `GERIR_CAIXA`, motivo obrigatório) e `SessaoCaixa.fechadoPorId`; a mensagem de caixa ocupado diz quem e desde quando; a lista de caixas traz a sessão aberta de cada um. Recusa desactivar ou apagar um utilizador com caixa aberto, e desactivar um caixa aberto.
+  - fix(caixa) [BE]: o fecho tranca a sessão e apura dentro da transacção; venda, anulação, sangria, reforço e acerto do estafeta só gravam com a sessão aberta. Dois fechos simultâneos não lançam a quebra duas vezes; uma venda a meio do fecho entra nas contas ou é recusada.
+  - fix(caixa) [BE]: apuramento em decimal arredondado ao cêntimo — acabam as quebras de 0,0000000000009 MT (metade das sessões com contagem certa); a quebra leva a loja do caixa.
+  - fix(caixa) [BE]: no máximo uma sessão aberta por caixa e por operador (índices únicos parciais, criados só se não houver duplicados); a empresa da sessão gravada na abertura (e preenchida nas antigas), o assistente volta a ver os caixas abertos.
+  - perf(caixa) [BE]: histórico por páginas, sem as vendas; as vendas de uma sessão numa rota própria. Sem `pagina` nem `limite`, o formato antigo (limitado a 50 sessões) para os PDV em cache.
+  - fix(caixa) [BE]: nomes de caixa sem espaços nas pontas e únicos sem distinguir maiúsculas, também ao reactivar.
+  - fix(caixa) [FE]: PDV — caixas ocupados marcados, falha de rede já não pede para abrir caixa, confirmação ao fechar com 0, «Vendas em numerário» em vez de um «Total facturado» que não o era. Histórico — páginas, vendas ao abrir, anuladas visíveis, «Fechada por», fecho pelo gestor. Lojas › Caixas — quem tem cada caixa aberto, fechar sessão, mudar nome, reactivar (antes dava erro de propósito); o modal da loja mostra a razão das recusas.
+  - test: apuramento do fecho (incl. ruído binário), fecho pelo operador/gestor/Super Admin, outra empresa, fecho concorrente, venda/anulação/acerto com a sessão fechada entretanto, desactivação com caixa aberto, nome em branco; frontend: só o 404 quer dizer «sem sessão».
+
+  > **Verificação.** Backend: 407 suites, 4 995 testes, `tsc --noEmit` limpo; `prisma migrate diff` contra a main coincide com a migração. Frontend: `tsc -b`, `oxlint` e `vite build` limpos, 43 ficheiros, 621 testes. **Não verificado:** os ecrãs no browser e o comportamento concorrente contra uma base de dados real (os testes simulam a transacção).
+  >
+  > **Notas de deploy.** Backend primeiro: traz a migração `20261218120000_caixas_sessoes_consistentes` (coluna `fechadoPorId`, empresa das sessões, índices) e as rotas novas; o histórico passa a `{ itens, total, … }` quando se pede `pagina`/`limite`, e sem eles mantém a lista antiga (50 sessões, com vendas), para um PDV em cache não rebentar. Se o registo do arranque tiver o aviso «há caixas com mais de uma sessão ABERTA», fechar as duplicadas pela gestão e criar o índice à mão. Sem variáveis novas.
+
+### Fase 127 — Stock: transferências, reservas, custo, lotes e inventário consistentes (18 Dez 2026)
+
+- **2026-12-18 · [BE+FE] · Claude Code** — `fix/stock-transferencias-inventario` nos dois repositórios
+  - **Pedido do utilizador:** verificar a lógica de transferências de stock, inventário, recepção de stock, abate na origem e aumento no destino, e corrigir todos os problemas encontrados (18 pontos: 6 graves, 7 médios, 5 menores).
+  - fix(inventario) [BE]: um produto em várias prateleiras era ajustado uma vez por prateleira e a perda lançada outras tantas; a recontagem comparava uma prateleira com o teórico do armazém inteiro. A divergência passa a ser do stock em todo o fluxo (reconciliação, recontagem, previsão, fecho), com uma excepção por stock.
+  - fix(inventario) [BE]: o fecho voltava a aplicar o ajuste que o gestor já tinha aprovado, e ajustava o que ele tinha rejeitado; os dois caminhos de fecho davam stocks diferentes. Agora há um só fecho, que respeita as decisões finais do gestor. Recontagens por fazer e divergências na fila sem decisão não impedem o fecho directo (é o atalho), mas aparecem como avisos.
+  - fix(inventario) [BE]: dois cliques em «Fechar» ou em «Aprovar» já não ajustam nem lançam despesas duas vezes (estado reservado primeiro, decisão com condição e na mesma transacção que o ajuste, ciclo trancado); não se decide nem se reconta num ciclo encerrado; o fecho tem 120 s em vez de 5; o motivo do ajuste já não diz «undefined».
+  - fix(inventario) [BE]: teórico no momento da contagem (as vendas entre a contagem e a reconciliação já não aparecem como sobras); valorização ao custo de referência em todo o lado.
+  - fix(transferencias) [BE]: nenhuma transição repete reserva, abate ou entrada; aprovar, propor e listar contam as reservas online; o PDV, o catálogo público e os pedidos online contam as reservas das transferências; reservas e trânsito nunca abaixo de 0.
+  - fix(transferencias) [BE]: o custo e os lotes acompanham a mercadoria (origem → trânsito → destino), também na transferência directa, que passa a recusar produtos diferentes e quantidades acima do livre; a perda em trânsito entra como despesa.
+  - fix(compras) [BE]: o custo médio calcula-se com a posição trancada (duas recepções simultâneas já não o estragam); posições sem custo já não puxam o custo global para baixo.
+  - fix [BE]: auditoria, necessidades, despesas e relatórios só depois do commit (`EventosAposTransacao`).
+  - fix(inventario) [FE]: o modal de fecho serve o fecho directo e o final, com razões de bloqueio, avisos e o tratamento de cada divergência; «Encerrar ciclo» mostra o resumo antes de confirmar.
+  - test: transições repetidas e concorrentes, reservas cruzadas, lotes e custo na expedição e recepção, perda em trânsito, eventos adiados, prateleiras múltiplas, teórico no momento da contagem, recontagem por stock, decisão repetida, ciclo fechado, fecho pelos dois caminhos (incl. o fluxo completo §14 até ao encerramento).
+
+  > **Verificação.** Backend: 411 suites, 5 104 testes, `tsc --noEmit` limpo; `prisma migrate diff` contra a main coincide com a parte estrutural da migração. Frontend: `tsc -b`, `oxlint` e `vite build` limpos, 43 ficheiros, 621 testes. **Não verificado:** os ecrãs no browser e o comportamento concorrente contra uma base de dados real (os testes simulam as transacções).
+  >
+  > **Notas de deploy.** Backend primeiro: traz a migração `20261218180000_stock_transferencias_inventario_consistentes` (coluna `custoUnitario`, tabela `transferencias_loja_lotes`, correcção de reservas/trânsito negativos e do custo médio das posições a 0). A previsão de fecho muda de forma (`bloqueios`, `avisos`, `tratamento`): o frontend antigo continua a funcionar, mas mostra só parte. Sem variáveis novas.
+
 ---
 
 ## 3. Backlog — Por Fazer
+
+### Stock e inventário — depois da Fase 127 (2026-12-18)
+
+- [ ] **Procurar em produção os dados já estragados** antes de os corrigir à mão: transferências com a reserva ou o trânsito em duplicado, inventários fechados com ajustes repetidos (um movimento de fecho por prateleira do mesmo stock) ou com ajustes já aprovados pelo gestor, e despesas de inventário em duplicado. Só leitura; decidir caso a caso com o responsável.
+- [ ] **As vendas não abatem lotes** — só o saldo da posição. Até lá, o stock por lote diverge do saldo depois de cada venda; a transferência tira dos lotes por FEFO até onde há.
+- [ ] **Testar no browser** a transferência com lotes e a perda em trânsito, e o fecho de inventário pelos dois caminhos (directo e «Encerrar ciclo»).
 
 ### Migração para o Supabase — depois da Fase 121 (2026-12-10)
 

@@ -1,9 +1,6 @@
 ﻿import { useQuery } from '@tanstack/react-query';
-import { Download } from 'lucide-react';
 import { getAuditLogs } from '@/features/history';
-import toast from 'react-hot-toast';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { MenuExportar } from '@/shared/exportacao';
 import type { AuditAction } from '@/features/history';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
@@ -32,50 +29,17 @@ export function AuditLogTable({ userId, empresaId }: AuditLogTableProps) {
 
   const actionLabel = (action: AuditAction) => t(`acao.${action}`, { defaultValue: action });
 
-  const exportToPDF = () => {
-    if (!logs || logs.length === 0) {
-      toast.error(t('tabela.sem_dados_exportar'));
-      return;
-    }
-    const doc = new jsPDF();
-
-    doc.setFontSize(16);
-    doc.text(t('tabela.pdf_titulo'), 14, 20);
-    doc.setFontSize(10);
-    doc.setTextColor(100);
-    const dateStr = new Date().toLocaleString('pt-PT');
-    doc.text(t('tabela.pdf_gerado', { data: dateStr }), 14, 28);
-
-    autoTable(doc, {
-      startY: 35,
-      head: [[t('tabela.col_utilizador'), t('tabela.col_acao'), t('tabela.col_detalhes'), t('tabela.col_data_hora'), t('tabela.col_perfil')]],
-      body: logs.map(l => [
-        l.user ? l.user.name : t('tabela.sistema_desconhecido'),
-        actionLabel(l.action),
-        l.entityName && l.entityName !== 'Auth' ? `${l.entityName}: ${l.newValues?.nome || l.newValues?.name || l.newValues?.numeroFatura || l.newValues?.email || l.newValues?.titulo || l.entityId}` : '-',
-        format(new Date(l.createdAt), 'dd MMM, yyyy HH:mm:ss'),
-        l.user ? `${l.user.perfil?.nome || t('tabela.perfil_padrao')}\n(${l.user.role || 'USER'})` : '-'
-      ]),
-      theme: 'grid',
-      headStyles: { fillColor: [16, 185, 129] }, // emerald-500
-    });
-
-    doc.save(`historico_sistema_${Date.now()}.pdf`);
-  };
-
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col">
       <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold text-slate-900">
           {t('tabela.titulo')}
         </h2>
-        <button
-          onClick={exportToPDF}
-          className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 transition-colors shadow-sm"
-        >
-          <Download size={16} />
-          <span>{t('tabela.exportar_pdf')}</span>
-        </button>
+        <MenuExportar
+          lista="auditoria"
+          titulo={t('tabela.pdf_titulo')}
+          filtros={{ userId, empresaId }}
+        />
       </div>
 
       {/* ── Cartões, em telemóvel ──────────────────────────────────────────────

@@ -11,6 +11,7 @@ import {
   useRecontagensPendentes,
 } from '@/features/stock';
 import { Button, Tabs, type TabDefinition } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { PainelContagem } from './PainelContagem';
 import { PainelRecontagem } from './PainelRecontagem';
 import { PainelExcecoesGestor } from './PainelExcecoesGestor';
@@ -109,6 +110,12 @@ export function CycleDetailPanel({ cycleId, onBack }: { cycleId: string; onBack:
         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${STATUS_CLASSNAME[cycle.status]}`}>
           {t(`ciclo_estado.${cycle.status}`)}
         </span>
+        <MenuExportar
+          lista="inventario-contagem"
+          titulo={cycle.name}
+          rotulo={t('inventario.folha_contagem')}
+          filtros={{ cycleId, paraContagem: !isTerminal || undefined }}
+        />
       </div>
 
       {!isTerminal && (
@@ -173,10 +180,12 @@ export function CycleDetailPanel({ cycleId, onBack }: { cycleId: string; onBack:
                 </Button>
               </>
             )}
+            {/* Encerrar é um fecho como o directo (ajusta o que ficou dentro da tolerância):
+                mostra-se o resumo antes de confirmar. */}
             {cycle.status === 'AJUSTE_APROVADO' && (
-              <Button onClick={() => avancar('ENCERRADO')} disabled={updateStatus.isPending}>
+              <Button onClick={() => setFecharDirectoAberto(true)}>
                 <CheckCircle2 className="h-4 w-4" />
-                {updateStatus.isPending ? t('ciclo.a_encerrar') : t('ciclo.encerrar')}
+                {t('ciclo.encerrar')}
               </Button>
             )}
             <Button variant="destructive" onClick={cancelar} disabled={cancelarCiclo.isPending}>

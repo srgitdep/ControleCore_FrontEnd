@@ -17,9 +17,56 @@
     "a_menos": "A NUIT has {{digitos}} digits and you entered {{escritos}} — {{faltam}} missing. Check the number on your taxpayer card."
   },
   "exportar": {
-    "pdf": "Export PDF",
+    "menu": "Export",
     "a_gerar": "Generating...",
-    "sem_dados": "There is no data to export."
+    "sem_dados": "There is no data to export.",
+    "descarregar": "Download",
+    "formatos": {
+      "pdf": "PDF",
+      "xlsx": "Excel",
+      "csv": "CSV"
+    },
+    "imprimir": "Print",
+    "partilhar_titulo": "Share",
+    "partilhar": "Share…",
+    "whatsapp": "WhatsApp",
+    "descarregado": "{{nome}} downloaded.",
+    "erro": "Could not generate the file.",
+    "erro_partilha": "Could not share the file.",
+    "partilha_texto": "List \"{{titulo}}\" — ControlBusiness",
+    "whatsapp_texto": "Here is the list \"{{titulo}}\" ({{nome}}).",
+    "whatsapp_anexar": "WhatsApp opened with the message. Attach the file {{nome}}, which is in your downloads.",
+    "pronto": "The file is ready.",
+    "guardar": "Save",
+    "cancelar": "Cancel",
+    "fechar": "Close",
+    "email": {
+      "menu": "Send by email…",
+      "titulo": "Send by email",
+      "para": "To",
+      "para_exemplo": "name@company.com",
+      "formato": "Attachment format",
+      "mensagem": "Message (optional)",
+      "mensagem_exemplo": "A note for the recipient.",
+      "aviso": "The list is attached, with the filters on this screen. Replies go to your email.",
+      "enviar": "Send",
+      "a_enviar": "Sending...",
+      "enviado": "List sent to {{para}} ({{linhas}} rows).",
+      "erro": "Could not send the email."
+    },
+    "stock_loja": {
+      "botao": "Print store stock",
+      "titulo": "Store product list",
+      "descricao": "The store's stock right now, product by product, to print, download or share.",
+      "loja": "Store",
+      "armazem": "Warehouse",
+      "todos_armazens": "All the store's warehouses",
+      "escolher_loja": "Choose the store",
+      "para_contagem": "Count sheet (with a column to write the counted quantity)",
+      "sem_saldo": "Include products without stock",
+      "a_carregar": "Loading stores...",
+      "sem_lojas": "There are no stores."
+    }
   },
   "senha": {
     "curta": "The password must have at least 8 characters.",

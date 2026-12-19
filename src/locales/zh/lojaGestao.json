@@ -25,7 +25,8 @@
     "todos_estados": "全部",
     "erro_carregar": "无法加载 Compra Fácil 订单。",
     "resumo_historico_zero": "{{count}} 笔线上销售 · {{total}}",
-    "resumo_historico_other": "{{count}} 笔线上销售 · {{total}}"
+    "resumo_historico_other": "{{count}} 笔线上销售 · {{total}}",
+    "titulo_exportar": "线上订单"
   },
   "tabela": {
     "col_pedido": "订单",

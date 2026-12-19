@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useReactTable, getCoreRowModel, createColumnHelper } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
 import { BarraDaPagina, ResponsiveTable } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { formatDataHora } from '@/shared/utils';
 import { useHistoricoNecessidades } from '../hooks/useNecessidades';
 import type { LinhaHistoricoNecessidade } from '../types/necessidade.types';
@@ -95,7 +96,10 @@ export function HistoricoNecessidadesPage() {
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <BarraDaPagina resumo={data ? t('historico.resumo', { count: data.total }) : undefined} />
+      <BarraDaPagina
+        resumo={data ? t('historico.resumo', { count: data.total }) : undefined}
+        acoes={<MenuExportar lista="necessidades-historico" titulo={t('historico.titulo_exportar')} />}
+      />
 
       <div className="rounded-xl border border-slate-200 bg-white">
         <ResponsiveTable

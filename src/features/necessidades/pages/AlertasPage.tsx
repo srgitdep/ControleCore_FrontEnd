@@ -1,6 +1,7 @@
 import { AlertTriangle, Clock, PackageX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BarraDaPagina, Card } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { cn } from '@/shared/utils';
 import { useAlertas } from '../hooks/useNecessidades';
 import type { Alerta, TipoAlerta } from '../types/necessidade.types';
@@ -60,7 +61,10 @@ export function AlertasPage() {
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <BarraDaPagina resumo={data ? t('alertas.resumo', { count: data.total }) : undefined} />
+      <BarraDaPagina
+        resumo={data ? t('alertas.resumo', { count: data.total }) : undefined}
+        acoes={<MenuExportar lista="necessidades-alertas" titulo={t('alertas.titulo_exportar')} />}
+      />
 
       <Card padding="sm">
         {isLoading ? (

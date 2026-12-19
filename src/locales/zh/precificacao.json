@@ -36,7 +36,8 @@
       "margem_piso": "最低利润率",
       "limite_autoaprovacao": "自动批准幅度",
       "vigente_desde": "生效起始"
-    }
+    },
+    "titulo_exportar": "定价策略"
   },
   "simulacao": {
     "descricao": "计算某商品的建议价格，不会更改现行价格。",
@@ -87,7 +88,8 @@
       "margem_efectiva": "实际利润率",
       "origem": "来源",
       "motivo": "原因"
-    }
+    },
+    "titulo_exportar": "待决定的价格"
   },
   "historico": {
     "escolha_produto": "请选择商品以查看价格历史。",
@@ -103,7 +105,8 @@
   },
   "reprecificacao": {
     "descricao": "因成本变动（收货）而重新计算的价格。没有人要求这个具体价格——由系统提出建议，并等待决定。",
-    "vazio": "目前没有待处理的成本重定价。"
+    "vazio": "目前没有待处理的成本重定价。",
+    "titulo_exportar": "按成本重新定价"
   },
   "simulacaoEmLote": {
     "descricao": "“如果这个类别的利润率是这个数值会怎样？”——一次对多个商品进行模拟，不保存任何内容。",

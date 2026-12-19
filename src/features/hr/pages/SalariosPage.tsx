@@ -11,6 +11,7 @@ import {
 import type { Employee } from '../types';
 import type { ReciboVencimento, TipoAusencia } from '../api/salarios.api';
 import { cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 
 const MESES = [
   'janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho',
@@ -152,6 +153,8 @@ export function SalariosPage() {
             {t('salarios.subtitulo')}
           </p>
         </div>
+        {/* Sem funcionário escolhido: a folha do último mês processado, de toda a equipa. */}
+        <MenuExportar lista="salarios" titulo={t('salarios.titulo')} className="ml-auto" />
       </div>
 
       <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
@@ -229,6 +232,12 @@ export function SalariosPage() {
                   <p className="text-xs text-slate-500">{t('salarios.n_recibos', { count: recibos.length })}</p>
                 </div>
                 <div className="flex gap-2">
+                  <MenuExportar
+                    lista="salarios"
+                    titulo={`${t('salarios.titulo')} — ${selecionado.nome}`}
+                    filtros={{ userId: selecionado.id }}
+                    compacto
+                  />
                   <button
                     onClick={() => setShowAusencia(true)}
                     className="px-3 py-2 text-sm font-medium text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 flex items-center gap-1.5"

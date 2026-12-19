@@ -10,6 +10,7 @@ import {
   NovoFuncionarioModal,
 } from '../components/FuncionarioModais';
 import { TableScroll } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 
 /** O cargo na empresa — não o papel técnico de login, que é coisa da página Utilizadores. */
 function Cargo({ emp }: { emp: Employee }) {
@@ -88,6 +89,7 @@ export function EmployeeListPage() {
             <Shield className="w-3.5 h-3.5 text-slate-400" />
             {t('lista.dados_sensiveis')}
           </div>
+          <MenuExportar lista="funcionarios" titulo={t('lista.titulo')} filtros={{ search }} />
           <button
             id="btn-adicionar-funcionario"
             onClick={() => setACriar(true)}

@@ -38,6 +38,7 @@ import { MotivoModal } from '../components/MotivoModal';
 import { SourcingComparacaoModal } from '../components/SourcingComparacaoModal';
 import { usePermissions, useAuth } from '@/features/auth';
 import { cn, formatData } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 
 /**
  * As requisições de compra e o caminho até à adjudicação.
@@ -159,6 +160,11 @@ export function RequisicoesPage() {
         </div>
 
         <div className="flex shrink-0 gap-2">
+          <MenuExportar
+            lista="requisicoes"
+            titulo={t('req.titulo')}
+            filtros={{ estado: filtro === 'TODAS' ? undefined : filtro }}
+          />
           {podeSourcing && (
             <Link
               to="/requisicoes/pesos"

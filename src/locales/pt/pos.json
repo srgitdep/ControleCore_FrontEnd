@@ -150,7 +150,12 @@
     "pdf_titulo": "Recibo de Compra (Via Histórico)",
     "pdf_total": "Total Facturado: {{valor}}",
     "pdf_metodo": "Método: {{metodo}}",
-    "pdf_valor_pago": "Valor Pago: {{valor}}"
+    "pdf_valor_pago": "Valor Pago: {{valor}}",
+    "fechada_por": "Fechada por {{nome}}",
+    "a_carregar_vendas": "A carregar vendas…",
+    "pagina_de": "Página {{pagina}} de {{total}} · {{sessoes}} sessões",
+    "anterior": "Anterior",
+    "seguinte": "Seguinte"
   },
   "anular": {
     "titulo": "Anular Venda",
@@ -174,7 +179,6 @@
     "fundo_maneio": "Fundo de Maneio: {{valor}}",
     "sessao_fechada": "Sessão Fechada",
     "turno_encerrado": "O seu turno foi encerrado.",
-    "total_faturado": "Total Facturado:",
     "saldo_gaveta": "Saldo Gaveta:",
     "saldo_declarado": "Saldo Declarado:",
     "quebra_sobras": "Quebra/Sobras:",
@@ -221,7 +225,10 @@
     "artigos_zero": "{{count}} artigos",
     "artigos_one": "{{count}} artigo",
     "artigos_other": "{{count}} artigos",
-    "atacado_aplicado": "Atacado: {{preco}}/un"
+    "atacado_aplicado": "Atacado: {{preco}}/un",
+    "erro_verificar_sessao": "Não foi possível verificar o caixa.",
+    "tentar_de_novo": "Tentar de novo",
+    "vendas_numerario": "Vendas em numerário:"
   },
   "metodos": {
     "NUMERARIO": "Dinheiro",
@@ -236,7 +243,9 @@
     "sem_caixa_detalhe": "Contacte o Gestor de Loja para adicionar um terminal de caixa antes de abrir uma sessão.",
     "selecione_caixa": "Seleccione o Caixa",
     "fundo": "Fundo de Maneio / Troco Inicial (MT)",
-    "confirmar": "Confirmar Abertura"
+    "confirmar": "Confirmar Abertura",
+    "ocupado_por": "aberto por {{operador}} desde {{desde}}",
+    "todos_ocupados": "Todos os caixas estão abertos por outras pessoas. Peça a quem tem o caixa que o feche, ou a um gestor que feche a sessão em Lojas › Caixas."
   },
   "fechar": {
     "titulo": "Fechar Turno",
@@ -244,7 +253,8 @@
     "valor_fisico": "Valor FÍsico (Gaveta) MT",
     "observacoes": "Observações (Opcional)",
     "observacoes_ph": "Justificação de quebras/sobras...",
-    "encerrar": "Encerrar Caixa"
+    "encerrar": "Encerrar Caixa",
+    "confirmar_zero": "O valor contado é 0,00 MT. Se fechar assim, todo o dinheiro esperado na gaveta fica registado como quebra. Confirma que a gaveta está vazia?"
   },
   "movimento": {
     "valor_mt": "Valor MT",
@@ -279,5 +289,15 @@
     "ref": "Ref: {{codigo}}",
     "adicionar_carrinho": "Adicionar ao carrinho",
     "atacado_a_partir": "≥ {{n}}: {{preco}} MT"
+  },
+  "gestor": {
+    "botao": "Fechar sessão",
+    "titulo": "Fechar a sessão de outro operador",
+    "subtitulo": "{{caixa}} · aberta por {{operador}} desde {{desde}}",
+    "aviso": "Conte o dinheiro da gaveta antes de fechar. A diferença para o valor esperado fica registada como quebra ou sobra, com o seu nome.",
+    "motivo": "Motivo e quem contou o dinheiro",
+    "motivo_placeholder": "Ex.: a caixeira saiu sem fechar; contado pelo gerente na presença do segurança.",
+    "confirmar": "Fechar sessão",
+    "resultado": "Sessão fechada. Esperado: {{calculado}} · Contado: {{contado}} · Diferença: {{diferenca}}"
   }
 }

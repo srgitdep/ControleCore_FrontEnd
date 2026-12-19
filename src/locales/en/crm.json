@@ -157,7 +157,8 @@
       "motivo_ajuda": "It is recorded, and the pair goes to the duplicates queue for someone to confirm.",
       "motivo_curto": "Write at least 3 letters.",
       "criar_mesmo_assim": "Create anyway"
-    }
+    },
+    "titulo_exportar": "Customers"
   },
   "analise": {
     "urgencia_urgente": "Act now",
@@ -325,7 +326,8 @@
     "audiencias_fixadas": "Fixed audiences",
     "audiencias_explicacao": "A segment's composition saved on a given day",
     "segmento_removido": "segment removed",
-    "fixada_em": "fixed on {{data}}"
+    "fixada_em": "fixed on {{data}}",
+    "titulo_exportar": "Customer segments"
   },
   "campanhas": {
     "estado_rascunho": "Draft",
@@ -422,7 +424,8 @@
     "intro": "Messages to a customer segment, with consent checked before every send.",
     "vazio_titulo": "There are no campaigns yet.",
     "vazio_explicacao": "A campaign sends the same message to every customer in a segment — only to those who agreed to be contacted.",
-    "de_enviadas": "of {{n}} sent"
+    "de_enviadas": "of {{n}} sent",
+    "titulo_exportar": "Campaigns"
   },
   "visao": {
     "estado_activo": "Active",

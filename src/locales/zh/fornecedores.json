@@ -110,7 +110,8 @@
     "artigos_publicados_zero": "尚未发布商品",
     "artigos_publicados_other": "已发布 {{count}} 件商品",
     "da_plataforma": "来自平台",
-    "da_plataforma_ajuda": "本公司与该供应商还没有业务关系——向其授标采购申请时才会建立。"
+    "da_plataforma_ajuda": "本公司与该供应商还没有业务关系——向其授标采购申请时才会建立。",
+    "titulo_exportar": "供应商"
   },
   "det": {
     "aba_desempenho": "绩效",

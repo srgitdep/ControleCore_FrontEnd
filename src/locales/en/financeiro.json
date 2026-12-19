@@ -181,6 +181,7 @@
       "TRANSPORTE_COMBUSTIVEL": "Transport/Fuel",
       "IMPOSTOS_TAXAS": "Taxes and fees",
       "OUTRAS": "Other"
-    }
+    },
+    "titulo_exportar": "Store expenses"
   }
 }

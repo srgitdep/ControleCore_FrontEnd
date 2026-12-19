@@ -16,6 +16,7 @@ import {
 import { getLojas } from '@/features/lojas/api/lojas.api';
 import { CardCarousel, KpiCard, TableScroll } from '@/shared/ui';
 import { formatData, formatMoeda } from '@/shared/utils';
+import { MenuExportar } from '@/shared/exportacao';
 import type { CategoriaDespesa, DespesaLoja, DespesaRecorrente } from '../api/despesasLoja.api';
 import {
   useActualizarDespesaLoja,
@@ -134,6 +135,12 @@ export function DespesasLojaTab() {
         </div>
 
         <div className="ml-auto flex flex-wrap gap-2">
+          <MenuExportar
+            lista="despesas-loja"
+            titulo={t('despesas_loja.titulo_exportar')}
+            filtros={{ lojaId, mes }}
+            desactivado={!lojaId}
+          />
           <button
             id="btn-gerar-despesas-mes"
             onClick={() => lojaId && gerar.mutate({ lojaId, mes })}

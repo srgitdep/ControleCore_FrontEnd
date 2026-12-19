@@ -101,7 +101,8 @@
     "por_conferir": "待核对",
     "titulo_iniciar_recepcao": "开始收货核对（卸货清点）",
     "titulo_conferir": "对照订单和收货进行核对",
-    "titulo_libertar": "放行付款或拒绝"
+    "titulo_libertar": "放行付款或拒绝",
+    "titulo_exportar": "供应商发票"
   },
   "resultado": {
     "titulo": "{{numero}} 的核对",
@@ -158,7 +159,8 @@
     "dispensar_sem": "无需",
     "dispensar_b": "解决——适用于争论起来比直接付款更费事的偏差。它会记录为驳回而不是解决：两者不同，审计需要区分。",
     "decisao": "决定",
-    "placeholder_decisao": "供应商已就差额开具贷项通知单。"
+    "placeholder_decisao": "供应商已就差额开具贷项通知单。",
+    "titulo_exportar": "异常案例"
   },
   "registar": {
     "erro_carregar_pedido": "无法加载订单的行项目。",

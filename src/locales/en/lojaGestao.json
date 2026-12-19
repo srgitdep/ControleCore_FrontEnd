@@ -27,7 +27,8 @@
     "erro_carregar": "Could not load the Compra Fácil orders.",
     "resumo_historico_zero": "{{count}} online sales · {{total}}",
     "resumo_historico_one": "{{count}} online sale · {{total}}",
-    "resumo_historico_other": "{{count}} online sales · {{total}}"
+    "resumo_historico_other": "{{count}} online sales · {{total}}",
+    "titulo_exportar": "Online orders"
   },
   "tabela": {
     "col_pedido": "Order",

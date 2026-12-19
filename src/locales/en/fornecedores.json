@@ -114,7 +114,8 @@
     "artigos_publicados_one": "{{count}} item published",
     "artigos_publicados_other": "{{count}} items published",
     "da_plataforma": "From the platform",
-    "da_plataforma_ajuda": "This company has no commercial relationship with this supplier yet — it starts when a requisition is awarded to them."
+    "da_plataforma_ajuda": "This company has no commercial relationship with this supplier yet — it starts when a requisition is awarded to them.",
+    "titulo_exportar": "Suppliers"
   },
   "det": {
     "aba_desempenho": "Performance",

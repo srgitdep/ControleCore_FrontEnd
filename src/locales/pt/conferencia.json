@@ -101,7 +101,8 @@
     "por_conferir": "por conferir",
     "titulo_iniciar_recepcao": "Iniciar conferência de recepção (contagem da descarga)",
     "titulo_conferir": "Conferir contra ordem e recepção",
-    "titulo_libertar": "Libertar para pagamento ou rejeitar"
+    "titulo_libertar": "Libertar para pagamento ou rejeitar",
+    "titulo_exportar": "Facturas de fornecedor"
   },
   "resultado": {
     "titulo": "Conferência de {{numero}}",
@@ -160,7 +161,8 @@
     "dispensar_sem": "sem",
     "dispensar_b": "o resolver — legítimo para o desvio que custa mais a discutir do que a pagar. Fica registado como dispensa e não como resolução: são coisas diferentes, e a auditoria precisa de as distinguir.",
     "decisao": "Decisão",
-    "placeholder_decisao": "Fornecedor emitiu nota de crédito da diferença."
+    "placeholder_decisao": "Fornecedor emitiu nota de crédito da diferença.",
+    "titulo_exportar": "Casos de excepção"
   },
   "registar": {
     "erro_carregar_pedido": "Não foi possível carregar as linhas do pedido.",

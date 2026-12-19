@@ -94,7 +94,8 @@
     "historico_movimentos": "变动历史",
     "nenhum_movimento": "没有登记任何变动。",
     "transferencia": "调拨",
-    "redefinir_minimos": "重设最低库存"
+    "redefinir_minimos": "重设最低库存",
+    "titulo_stock_actual": "当前库存"
   },
   "movimento_tipo": {
     "IN": "入库",
@@ -178,7 +179,8 @@
     "contagem_nao_iniciada": "清点尚未开始",
     "nenhum_ciclo_activo": "没有进行中的周期",
     "ciclo_em_estado": "周期“{{nome}}”处于 {{estado}} 状态。请等待经理开始清点。",
-    "sem_ciclo_em_andamento": "目前没有进行中的盘点周期。请等待经理开启周期。"
+    "sem_ciclo_em_andamento": "目前没有进行中的盘点周期。请等待经理开启周期。",
+    "folha_contagem": "盘点表"
   },
   "novo_ciclo": {
     "titulo": "新建盘点周期",
@@ -216,7 +218,7 @@
     "ajuda_validacao": "正在验证覆盖范围——继续进行对账。",
     "ajuda_reconciliacao": "执行对账，将实物与账面进行比较。",
     "ajuda_recontagem": "有项目等待盲盘复盘。",
-    "ajuda_ajuste_aprovado": "所有异常均已决定，库存调整已写入。只差结束该周期。",
+    "ajuda_ajuste_aprovado": "所有异常均已决定，已批准的调整已写入。结束时将调整在容差范围内的差异——确认前请查看摘要。",
     "distribuir_prateleiras": "分配货架",
     "iniciar_contagem": "开始清点",
     "pausar": "暂停",
@@ -310,8 +312,7 @@
     "titulo": "直接关闭周期",
     "a_calcular": "正在计算摘要……",
     "sem_previa": "无法计算预览。",
-    "nao_pode_fechar": "该周期不具备直接关闭的条件（当前状态：",
-    "explicacao": "这个捷径会跳过复盘和异常队列——差异很小、不值得做那么多工作时使用。",
+    "explicacao": "这个捷径会跳过复盘和异常队列——差异很小、不值得做那么多工作时使用。每个商品只调整一次，管理员已批准或拒绝的差异保持其决定。",
     "contados": "已清点",
     "sem_divergencia": "无差异",
     "faltas": "短少",
@@ -322,7 +323,22 @@
     "produto": "商品",
     "diferenca": "差异",
     "valor": "金额",
-    "confirmar": "确认关闭"
+    "confirmar": "确认关闭",
+    "titulo_final": "结束周期",
+    "explicacao_final": "管理员批准的调整已写入。结束时将调整未提交给管理员的差异（在容差范围内），并将每项短少记为费用。",
+    "nao_pode_fechar_ainda": "该周期暂时无法关闭：",
+    "bloqueio_estado": "只能在对账中或调整已批准时关闭（当前状态：{{estado}}）；",
+    "bloqueio_por_reconciliar": "还有未对账的盘点记录（{{n}}）——请先执行对账。",
+    "aviso_recontagens": "待复盘：{{n}}。关闭时使用已有的盘点数量。",
+    "aviso_fila_gestor": "管理员队列中尚未最终决定的差异：{{n}}。关闭时按盘点数量调整。",
+    "decididas_pelo_gestor": "管理员已决定的差异：{{n}}。保持其决定，不计入上方合计。",
+    "no_fecho": "关闭时",
+    "na_fila_do_gestor": "在管理员队列中，未决定",
+    "tratamento": {
+      "AJUSTE_NO_FECHO": "已调整",
+      "AJUSTADA_PELO_GESTOR": "已由管理员调整",
+      "REJEITADA_PELO_GESTOR": "已被管理员拒绝"
+    }
   },
   "historico_contagem": {
     "produto_inesperado": "意外商品",
@@ -615,7 +631,8 @@
     "vazio_estado": "此状态下没有预留。",
     "nota": "预留不是销售：货物仍在仓库中，仍计入库存，但从可用库存中扣除，也不能在 POS 中销售。这些操作都不会产生库存变动，因为实物库存从未改变。",
     "erro": "无法加载预留。",
-    "tentar_outra_vez": "重试"
+    "tentar_outra_vez": "重试",
+    "titulo_exportar": "库存预留"
   },
   "validade": {
     "produto": "商品",

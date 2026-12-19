@@ -17,7 +17,8 @@
     "recusar_descricao": "Explique porque esta transferência não deve avançar.",
     "recusar_placeholder": "Ex.: a origem precisa do stock para as próprias vendas.",
     "cancelar_titulo": "Cancelar transferência",
-    "cancelar_descricao": "Só é possível cancelar antes da expedição — depois disso a mercadoria já saiu fisicamente."
+    "cancelar_descricao": "Só é possível cancelar antes da expedição — depois disso a mercadoria já saiu fisicamente.",
+    "titulo_exportar": "Transferências"
   },
   "tabela": {
     "produto": "Produto",

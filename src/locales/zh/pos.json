@@ -150,7 +150,12 @@
     "pdf_titulo": "购物收据（来自历史）",
     "pdf_total": "开票总额：{{valor}}",
     "pdf_metodo": "方式：{{metodo}}",
-    "pdf_valor_pago": "已付金额：{{valor}}"
+    "pdf_valor_pago": "已付金额：{{valor}}",
+    "fechada_por": "由 {{nome}} 关闭",
+    "a_carregar_vendas": "正在加载销售…",
+    "pagina_de": "第 {{pagina}} 页，共 {{total}} 页 · {{sessoes}} 个班次",
+    "anterior": "上一页",
+    "seguinte": "下一页"
   },
   "anular": {
     "titulo": "作废销售",
@@ -174,7 +179,6 @@
     "fundo_maneio": "备用金：{{valor}}",
     "sessao_fechada": "班次已关闭",
     "turno_encerrado": "您的班次已结束。",
-    "total_faturado": "开票总额：",
     "saldo_gaveta": "钱箱结余：",
     "saldo_declarado": "申报结余：",
     "quebra_sobras": "短款/长款：",
@@ -219,7 +223,10 @@
     "finalizar": "完成购买",
     "artigos_zero": "{{count}} 件商品",
     "artigos_other": "{{count}} 件商品",
-    "atacado_aplicado": "批发价：{{preco}}/件"
+    "atacado_aplicado": "批发价：{{preco}}/件",
+    "erro_verificar_sessao": "无法检查收银台。",
+    "tentar_de_novo": "重试",
+    "vendas_numerario": "现金销售："
   },
   "metodos": {
     "NUMERARIO": "现金",
@@ -234,7 +241,9 @@
     "sem_caixa_detalhe": "开启班次之前，请联系门店经理添加收银终端。",
     "selecione_caixa": "选择收银台",
     "fundo": "备用金 / 初始找零（MT）",
-    "confirmar": "确认开启"
+    "confirmar": "确认开启",
+    "ocupado_por": "自 {{desde}} 起由 {{operador}} 开启",
+    "todos_ocupados": "所有收银台都已由其他人开启。请让持有收银台的人关闭它，或请经理在“门店 › 收银台”中关闭该班次。"
   },
   "fechar": {
     "titulo": "关闭班次",
@@ -242,7 +251,8 @@
     "valor_fisico": "实际金额（钱箱）MT",
     "observacoes": "备注（选填）",
     "observacoes_ph": "短款/长款的说明……",
-    "encerrar": "结束收银"
+    "encerrar": "结束收银",
+    "confirmar_zero": "清点金额为 0.00 MT。如此关闭，抽屉中应有的全部现金都将记为短款。确认抽屉是空的吗？"
   },
   "movimento": {
     "valor_mt": "金额 MT",
@@ -277,5 +287,15 @@
     "ref": "参考：{{codigo}}",
     "adicionar_carrinho": "加入购物车",
     "atacado_a_partir": "≥ {{n}}：{{preco}} MT"
+  },
+  "gestor": {
+    "botao": "关闭班次",
+    "titulo": "关闭其他操作员的班次",
+    "subtitulo": "{{caixa}} · 自 {{desde}} 起由 {{operador}} 开启",
+    "aviso": "关闭前请清点抽屉中的现金。与应有金额的差额将以您的名义记为短款或长款。",
+    "motivo": "原因及清点现金的人",
+    "motivo_placeholder": "例如：收银员未关闭即离开；由经理在保安在场时清点。",
+    "confirmar": "关闭班次",
+    "resultado": "班次已关闭。应有：{{calculado}} · 实点：{{contado}} · 差额：{{diferenca}}"
   }
 }

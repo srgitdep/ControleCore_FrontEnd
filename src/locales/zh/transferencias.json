@@ -16,7 +16,8 @@
     "recusar_descricao": "请说明为什么此调拨不应进行。",
     "recusar_placeholder": "例如：源头需要这些库存用于自身销售。",
     "cancelar_titulo": "取消调拨",
-    "cancelar_descricao": "只能在发出之前取消——此后货物已经实际离开。"
+    "cancelar_descricao": "只能在发出之前取消——此后货物已经实际离开。",
+    "titulo_exportar": "调拨"
   },
   "tabela": {
     "produto": "商品",

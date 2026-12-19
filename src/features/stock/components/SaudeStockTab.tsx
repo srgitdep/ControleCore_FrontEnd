@@ -15,6 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { ResponsiveTable, KpiCard } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { formatMoeda } from '@/shared/utils';
 import { useSaudeProdutos, useSaudeResumo } from '../hooks/useSaudeStock';
 import { CLASSE_META, type ClasseStock, type DiagnosticoProduto } from '../types/saude.types';
@@ -402,9 +403,16 @@ export function SaudeStockTab() {
               </span>
             )}
           </h3>
-          {classe && (
-            <span className="text-xs text-slate-500">{t(`classe.${classe}.descricao`)}</span>
-          )}
+          <div className="flex items-center gap-3">
+            {classe && (
+              <span className="text-xs text-slate-500">{t(`classe.${classe}.descricao`)}</span>
+            )}
+            <MenuExportar
+              lista="stock-saude"
+              titulo={classe ? t(`classe.${classe}.label`) : t('saude.todos_produtos')}
+              filtros={{ ...limiares, classe: classe ?? undefined }}
+            />
+          </div>
         </div>
 
         <ResponsiveTable

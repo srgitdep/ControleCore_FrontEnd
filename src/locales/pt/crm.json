@@ -157,7 +157,8 @@
       "motivo_ajuda": "Fica registado, e o par vai para a fila de duplicados para alguém confirmar.",
       "motivo_curto": "Escreva pelo menos 3 letras.",
       "criar_mesmo_assim": "Criar mesmo assim"
-    }
+    },
+    "titulo_exportar": "Clientes"
   },
   "analise": {
     "urgencia_urgente": "Agir agora",
@@ -325,7 +326,8 @@
     "audiencias_fixadas": "Audiências fixadas",
     "audiencias_explicacao": "Composição guardada de um segmento, num dia",
     "segmento_removido": "segmento removido",
-    "fixada_em": "fixada em {{data}}"
+    "fixada_em": "fixada em {{data}}",
+    "titulo_exportar": "Segmentos de clientes"
   },
   "campanhas": {
     "estado_rascunho": "Rascunho",
@@ -422,7 +424,8 @@
     "intro": "Mensagens a um segmento de clientes, com consentimento verificado antes de cada envio.",
     "vazio_titulo": "Ainda não há campanhas.",
     "vazio_explicacao": "Uma campanha envia a mesma mensagem a todos os clientes de um segmento — só a quem aceitou ser contactado.",
-    "de_enviadas": "de {{n}} enviadas"
+    "de_enviadas": "de {{n}} enviadas",
+    "titulo_exportar": "Campanhas"
   },
   "visao": {
     "estado_activo": "Activo",

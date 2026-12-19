@@ -16,9 +16,56 @@
     "a_menos": "NUIT 应为 {{digitos}} 位数字，而您输入了 {{escritos}} 位——少了 {{faltam}} 位。请对照纳税人卡片核对号码。"
   },
   "exportar": {
-    "pdf": "导出 PDF",
+    "menu": "导出",
     "a_gerar": "正在生成……",
-    "sem_dados": "没有可导出的数据。"
+    "sem_dados": "没有可导出的数据。",
+    "descarregar": "下载",
+    "formatos": {
+      "pdf": "PDF",
+      "xlsx": "Excel",
+      "csv": "CSV"
+    },
+    "imprimir": "打印",
+    "partilhar_titulo": "分享",
+    "partilhar": "分享……",
+    "whatsapp": "WhatsApp",
+    "descarregado": "已下载 {{nome}}。",
+    "erro": "无法生成文件。",
+    "erro_partilha": "无法分享文件。",
+    "partilha_texto": "列表「{{titulo}}」— ControlBusiness",
+    "whatsapp_texto": "发送列表「{{titulo}}」（{{nome}}）。",
+    "whatsapp_anexar": "WhatsApp 已打开并填好消息。请附上已下载的文件 {{nome}}。",
+    "pronto": "文件已准备好。",
+    "guardar": "保存",
+    "cancelar": "取消",
+    "fechar": "关闭",
+    "email": {
+      "menu": "通过电子邮件发送……",
+      "titulo": "通过电子邮件发送",
+      "para": "收件人",
+      "para_exemplo": "name@company.com",
+      "formato": "附件格式",
+      "mensagem": "留言（可选）",
+      "mensagem_exemplo": "给收件人的备注。",
+      "aviso": "列表将作为附件发送，并使用此页面的筛选条件。回复会发到您的邮箱。",
+      "enviar": "发送",
+      "a_enviar": "正在发送……",
+      "enviado": "列表已发送至 {{para}}（{{linhas}} 行）。",
+      "erro": "无法发送电子邮件。"
+    },
+    "stock_loja": {
+      "botao": "打印门店库存",
+      "titulo": "门店产品列表",
+      "descricao": "门店当前的库存，逐个产品列出，可打印、下载或分享。",
+      "loja": "门店",
+      "armazem": "仓库",
+      "todos_armazens": "门店的所有仓库",
+      "escolher_loja": "选择门店",
+      "para_contagem": "盘点表（带一列用于填写实盘数量）",
+      "sem_saldo": "包括无库存的产品",
+      "a_carregar": "正在加载门店……",
+      "sem_lojas": "没有门店。"
+    }
   },
   "senha": {
     "curta": "密码至少需要 8 个字符。",
