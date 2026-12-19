@@ -215,5 +215,10 @@
     "produto_eliminado": "商品删除成功！",
     "sem_permissao_eliminar": "您没有删除商品的权限。",
     "erro_eliminar": "删除商品时出错。"
+  },
+  "escolherArtigo": {
+    "desligar": "取消关联目录（保留为自由文本）",
+    "ligado": "目录商品 · {{unidade}} · SKU {{sku}}",
+    "a_procurar": "正在搜索…"
   }
 }

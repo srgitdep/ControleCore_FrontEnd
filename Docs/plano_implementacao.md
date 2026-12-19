@@ -50,19 +50,6 @@
 - [x] **M4 — Mayra e servidor.** Prompt de texto e persona de voz por idioma, análises assíncronas, reconhecimento e síntese de voz do browser, `erros`/`validacao`/`notificacoes`, e-mails.
 - [ ] **M5 — Fecho.** *(testes, TRD e plano feitos; revisão do chinês feita.)* **Revisão do chinês: feita pelo utilizador em 2026-10-20** — nenhuma alteração ao texto foi entregue nem commitada. **Por fazer, e é do utilizador:** (1) teste real da voz da Mayra em mandarim (Gemini Live, reconhecimento e síntese do browser); (2) ver os ecrãs em «中文» no browser (estouros de layout). Quando estiverem feitos, este bloco apaga-se.
 
-**Fase 125 — CRM comercial, F0 e F1: fundações e cadastro progressivo** (plano completo em **§4.17**, aprovado em 2026-12-19; branch `feat/crm-comercial-fundacoes` nos dois repositórios, backend primeiro). Pára no fim da F1 para validação antes da F2.
-
-- [x] **F0.1 — Permissões.** Recursos `oportunidades` (read/write/manage) e `crm_regras` (manage) no catálogo; a migração cria as linhas e dá, perfil a perfil, `X:oportunidades` a quem tem `X:clientes` e `manage:crm_regras` a quem tem `manage:clientes`.
-- [x] **F0.2 — Motivos comerciais.** Tabela `crm_motivos` (perda, espera, procura), com os motivos iniciais da especificação criados por empresa à primeira leitura; desactivar sem apagar; `GET/POST/PATCH /crm/motivos`; secção «Motivos» nas Definições do CRM.
-- [x] **F1.1 — Cadastro mínimo.** `clientes.nome` opcional; nome ou telefone válido (7 a 15 algarismos) obrigatório, validado no servidor nas duas rotas de criação e na edição, que passam a criar pelo mesmo caminho (com identidades); `nomeDeExibicao` no backend e no frontend em vez de `cliente.nome` cru (na Mayra, com o telefone mascarado); a pesquisa da lista encontra pelo telefone normalizado e pelo id.
-- [x] **F1.2 — Dados do cadastro.** Tipo (pessoa/empresa; vazio = por classificar), zona, cidade, país, canal e referência de origem, loja de origem, responsável, etiquetas e perfil comercial, com sugestões dos valores já usados (`GET /clientes/sugestoes`); `versao` com 409 `crm.conflito_versao` na edição concorrente (opcional no `PATCH`, para o frontend anterior não falhar durante o deploy); secção «Dados comerciais» e botão de editar na ficha.
-- [x] **F1.3 — Duplicados na criação.** As duas rotas de criação procuram fichas da mesma empresa com o mesmo telefone, e-mail ou NUIT (nas identidades e nas colunas, para os clientes antigos sem identidades) e, se as houver, respondem 409 `crm.cliente.possivel_duplicado` com até 5 fichas, contactos mascarados e o que coincide; criar mesmo assim exige `confirmarDuplicado` e um motivo (`crm.cliente.motivo_duplicado_obrigatorio`), e o par entra na fila de fusão com esse motivo. No CRM o aviso abre a ficha existente; no POS associa-a à venda.
-- [x] **F1.4 — Contactos da empresa.** `cliente_contactos` (nome, cargo, papéis `SOLICITA`/`DECIDE`/`RECEBE` — vários por pessoa —, telefone, e-mail, canal preferido entre WhatsApp, chamada, SMS e e-mail, horário em texto livre, idioma `pt`/`en`/`zh`); `GET`/`POST /crm/identidade/clientes/:id/contactos` e `PATCH /crm/identidade/contactos/:id`. O canal preferido exige o telefone ou o e-mail; um contacto desactiva-se em vez de se apagar (a F1.5 aponta para ele); numa fusão, os contactos do absorvido passam para o principal. Secção «Contactos» na ficha, com formulário e «Ver desactivados». O canal, o horário e o idioma do próprio cliente ficam nas preferências que já existiam (`horario_preferido` passou a sugestão).
-- [x] **F1.5 — Preferências por contacto.** `contactoId` (null = o próprio cliente, o único a que as campanhas e os avisos obedecem) e `evidencia` em `cliente_consentimentos`; `GET /crm/identidade/clientes/:id/preferencias-contacto` devolve a decisão em vigor por pessoa, finalidade e canal (autorizado ou bloqueado; sem decisão, desconhecido). Cada mudança entra na cronologia (`CONSENTIMENTO_ALTERADO`, com o detalhe). Numa fusão, onde um bloqueou e o outro autorizou, o cliente que fica fica bloqueado (origem `FUSAO`). A loja online deixou de desfazer um bloqueio dos avisos por e-mail ao ligar uma conta. Na ficha, tabela canal × finalidade para o cliente e para cada contacto.
-- [x] **F1.6 — Notas e cronologia.** `cliente_notas` (texto até 2000 caracteres, autor, data); `GET`/`POST /crm/clientes/:id/notas` e `DELETE /crm/notas/:id`. Só o autor apaga a sua nota, e o evento da cronologia vai com ela; não há edição (uma correcção é uma nota nova). Cada nota entra na cronologia (`NOTA_ADICIONADA`, com um excerto e o autor), e mudar ou tirar o responsável também (`RESPONSAVEL_ALTERADO`: de quem, para quem, por quem). Numa fusão, as notas do absorvido passam para o principal. Secção «Notas» na ficha 360°.
-
-> **Migrações aplicadas em produção a 2026-12-19, antes do merge do código** (pedido do utilizador): as 5 (`20261219100000` a `20261219140000`), com `prisma migrate deploy`. Antes: `pg_dump` em `backups/supabase-producao-2026-12-19-antes-fase125.dump` (1,5 MB) e ensaio das 5 na produção dentro de uma transacção terminada em `ROLLBACK`. Resultado igual ao ensaio: 4 permissões novas, 16 ligações perfil–permissão (12 `oportunidades`, 4 `crm_regras`), 6 clientes com `versao` 1, os 4 consentimentos do próprio cliente. São aditivas: o código da `main` em produção continua a funcionar, e um arranque do contentor com a pasta da `main` (94 migrações contra 99 na base) dá «No pending migrations to apply» — testado. **No deploy do código desta fase não corre nenhuma migração nova.** Antes da aplicação, a branch recebeu a `main` (exportação de listas, caixas, Fase 127), que já tinha duas migrações em produção; as exportações de clientes, membros de segmento, pedidos online e contas a receber passaram a usar `nomeDeExibicao`.
-
 ---
 
 ## 1. Arquitectura em duas linhas
@@ -2999,6 +2986,28 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Backend primeiro: traz a migração `20261218180000_stock_transferencias_inventario_consistentes` (coluna `custoUnitario`, tabela `transferencias_loja_lotes`, correcção de reservas/trânsito negativos e do custo médio das posições a 0). A previsão de fecho muda de forma (`bloqueios`, `avisos`, `tratamento`): o frontend antigo continua a funcionar, mas mostra só parte. Sem variáveis novas.
 
+### Fase 128 — CRM comercial, F0 e F1: fundações e cadastro progressivo (19 Dez 2026)
+
+- **2026-12-19 · [BE+FE] · Antonio Mambo** — `feat/crm-comercial-fundacoes` nos dois repositórios (plano §4.17, F0 e F1; AC01, AC02)
+  - feat(crm) [BE+FE]: permissões `oportunidades` (`read`/`write`/`manage`) e `crm_regras` (`manage`), com migração aditiva a copiar direitos de `clientes`; catálogo `crm_motivos` (`PERDA`, `ESPERA`, `PROCURA`) com motivos iniciais por empresa e secção «Motivos» nas Definições do CRM.
+  - feat(crm) [BE+FE]: cadastro mínimo com `clientes.nome` opcional (nome ou telefone válido de 7 a 15 algarismos), `nomeDeExibicao` em todo o sistema e nas exportações, dados comerciais (tipo, origem, localização, loja de origem, responsável, etiquetas, perfil comercial, sugestões via `GET /clientes/sugestoes`) e controlo de versão concorrente (`versao`, 409 `crm.conflito_versao`).
+  - feat(crm) [BE+FE]: detecção de possíveis duplicados na criação (telefone, e-mail, NUIT) com 409 `crm.cliente.possivel_duplicado`, motivo obrigatório para criar mesmo assim e entrada na fila de fusão; contactos da empresa (`cliente_contactos`) com papéis `SOLICITA`/`DECIDE`/`RECEBE`; preferências de contacto por pessoa/canal/finalidade (`contactoId`, `evidencia`, bloqueio prevalece na fusão); notas do cliente (`cliente_notas`) e eventos `NOTA_ADICIONADA` / `RESPONSAVEL_ALTERADO` na cronologia.
+
+  > **Notas de deploy.** As 5 migrações (`20261219100000` a `20261219140000`) foram aplicadas em produção a 2026-12-19 antes do merge, após `pg_dump` (`backups/supabase-producao-2026-12-19-antes-fase125.dump`, 1,5 MB) e ensaio em `ROLLBACK`. Backend primeiro, frontend depois.
+
+### Fase 129 — CRM comercial, F2: pedidos de procura (19 Dez 2026)
+
+- **2026-12-19 · [BE+FE] · Antonio Mambo** — `feat/crm-pedidos-procura` nos dois repositórios (plano §4.17, F2; AC03)
+  - feat(crm) [BE]: `pedidos_cliente` alargado (artigo opcional do catálogo, quantidade, unidade, `CanalComercial`, `EstadoProcura`, causa, pedido de aviso, `duplicadoDeId`, observação, stock observado, resolução, `versao`) e evento `PROCURA_REGISTADA` na cronologia do cliente.
+  - feat(perfil) [BE+FE]: restrição por loja no CRM comercial (`lojasPermitidas` sobre `perfil_lojas`; perfil sem lojas ou administrador vê todas), `GET`/`PUT /perfis/:id/lojas` e secção «Lojas no CRM comercial» em Permissões.
+  - feat(pos+crm) [BE+FE]: regra única de registo de procura no POS (`POST /pedidos-cliente`) e no CRM (`POST /crm/procura`), com `FormularioProcura` e `EscolherArtigo` partilhados, causa sugerida pelo stock e aviso condicionado a cliente identificado.
+  - feat(crm) [BE+FE]: aba «Procura» no CRM (`GET /crm/procura`, `GET /crm/procura/lojas`, `GET /crm/procura/resumo`, `PATCH /crm/procura/:id`, `POST /crm/procura/:id/cliente`), com filtros, disponibilidade em tempo real, resumo da procura insatisfeita por causa e por artigo (quantidades separadas por unidade), mudança de estado, marcação de duplicado (restrita às lojas permitidas), associação/substituição atómica de cliente com confirmação e traduções `pt`/`en`/`zh`.
+  - feat(procura) [BE]: exclusão de `DUPLICADO` no ranking do Stock, na exportação `pedidos-cliente` e nas ferramentas da Mayra (`get_unmet_demand` e `get_stores_overview`).
+
+  > **Verificação.** Backend: 433 suites (incluindo os 5 testes HTTP em loopback e os 30 testes de `GerirProcuraUseCase`), `nest build` limpo. Frontend: 52 ficheiros (679 testes, incl. `paridade.test.ts` e `procura.test.ts`), `oxlint` e `tsc -b && vite build` limpos.
+  >
+  > **Notas de deploy.** Backup de produção `backups/supabase-producao-2026-12-19-antes-fase128.dump` (1,52 MB) e ensaio em `ROLLBACK` da migração aditiva `20261219150000_pedidos_procura` concluídos sem erros em 2026-12-19. Backend primeiro (migração corre no arranque do Fly.io); frontend só depois de `GET /api/v1/health` responder 200.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3516,9 +3525,9 @@ implementação vem **antes** de retomar o ensaio da entrega.
 
 Plano completo em **§4.17** (aprovado em 2026-12-19). Uma branch por fase nos dois repositórios; cada fase entrega a cadeia endpoint → API → hook → ecrã. O CRM comercial fica desligado por omissão e activa-se loja a loja (F8).
 
-- [ ] **F0 — Fundações.** Permissões `oportunidades` e `crm_regras`; catálogo de motivos (perda, espera, procura).
-- [ ] **F1 — Cadastro progressivo** (AC01, AC02). Nome ou telefone; campos de origem e relação; duplicados na criação; contactos da empresa com papéis; preferências por contacto; notas.
-- [ ] **F2 — Pedidos de procura** (AC03). `pedidos_cliente` com quantidade, canal, estado, causa, pedido de aviso, duplicado e vínculo; restrição por loja (`perfil_lojas`); aba «Procura».
+- [x] **F0 — Fundações.** Permissões `oportunidades` e `crm_regras`; catálogo de motivos (perda, espera, procura). *(Concluída em 2026-12-19, Fase 128.)*
+- [x] **F1 — Cadastro progressivo** (AC01, AC02). Nome ou telefone; campos de origem e relação; duplicados na criação; contactos da empresa com papéis; preferências por contacto; notas. *(Concluída em 2026-12-19, Fase 128.)*
+- [x] **F2 — Pedidos de procura** (AC03). `pedidos_cliente` com quantidade, canal, estado, causa, pedido de aviso, duplicado e vínculo; restrição por loja (`perfil_lojas`); aba «Procura». *(Concluída em 2026-12-19, Fase 129.)*
 - [ ] **F3 — Oportunidades e linhas** (AC04). Estados e transições da especificação §4; histórico; lista e quadro.
 - [ ] **F4 — Agenda comercial** (AC04). Tarefas; concluir obriga a definir a seguinte ou a fechar; reagendar, reatribuir, vencidas ao gestor.
 - [ ] **F5 — Propostas** (AC05). Versões, envio pelo canal existente ou registo manual, tarefa de retorno; desconto desligado enquanto não houver aprovação de desconto.
@@ -3556,7 +3565,7 @@ Plano completo em **§4.17** (aprovado em 2026-12-19). Uma branch por fase nos d
 | 4.12 | Transferências entre armazéns: várias linhas, stock de origem à vista e histórico | **Implementado** (Fase 57, 2026-10-13) — sem a transferência directa | Secção 3 → «Transferências entre armazéns» |
 | 4.13 | Clientes online no CRM e pedidos online com os dados completos do cliente | **Implementado** (Fase 58, 2026-10-13) | Secção 3 → «Clientes online e pedidos» |
 | 4.16 | Precificação (DT-07): políticas, decisão de preço e fila de excepções | **Primeiro âmbito concluído** — D7-0 a D7-4 fundidas em `main` (19–21 Nov, Fases 77 a 79); o que fica é «Mais tarde» | Secção 3 → «Precificação (DT-07)» |
-| 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0 e F1 (Fase 125) | Secção 3 → «CRM comercial (P0)» |
+| 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0, F1 e F2 concluídas (Fases 128 e 129); próxima: F3 | Secção 3 → «CRM comercial (P0)» |
 
 ### 4.1 Entrega ao domicílio (Compra Fácil)
 
@@ -7024,7 +7033,7 @@ Migração aplicada na base de testes e auditoria igual antes e depois; zero err
 ### 4.17 CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda
 
 - **Data**: 2026-12-19
-- **Estado**: Aprovado pelo utilizador em 2026-12-19. Em curso: F0 e F1 (Fase 125).
+- **Estado**: Aprovado pelo utilizador em 2026-12-19. F0, F1 e F2 concluídas (Fases 128 e 129); próxima: F3 (Oportunidades).
 - **Âmbito**: Fullstack (Backend + Frontend)
 - **Fonte**: «ControlCore CRM — Especificação Técnica e Funcional — Gestão Comercial Multissectorial», v0.1 CANDIDATE. Só o P0; P1 (alertas de stock, recompra, distribuição de pedidos) e P2 (campanhas com grupo de controlo) ficam fora.
 

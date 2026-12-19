@@ -193,6 +193,21 @@
       "oportunidades": "Oportunidades e agenda comercial",
       "crm_regras": "Regras comerciais do CRM"
     },
+    "lojas": {
+      "titulo": "Lojas no CRM comercial",
+      "ajuda": "As lojas cujos pedidos de procura e oportunidades este perfil vê. Sem nenhuma marcada, vê todas. Os administradores da empresa veem sempre todas.",
+      "todas": "Todas as lojas",
+      "n_lojas_one": "{{count}} loja",
+      "n_lojas_other": "{{count}} lojas",
+      "inactiva": "inactiva",
+      "sem_lojas": "A empresa ainda não tem lojas.",
+      "guardar": "Guardar lojas",
+      "descartar": "Descartar",
+      "limpar": "Desmarcar todas (ver todas)",
+      "sucesso": "Lojas do perfil guardadas.",
+      "erro_guardar": "Não foi possível guardar as lojas do perfil.",
+      "erro_carregar": "Não foi possível carregar as lojas do perfil."
+    },
     "gerir": {
       "novo": "Novo perfil",
       "novo_titulo": "Novo perfil da empresa",

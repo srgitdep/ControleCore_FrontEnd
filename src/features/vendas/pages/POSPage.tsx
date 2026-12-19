@@ -1091,6 +1091,7 @@ export function POSPage() {
         <PedirProdutoModal
           sessaoId={currentSessaoId}
           clienteId={clienteIdentificado?.id}
+          lojaId={lojaDoPdv}
           onClose={() => setShowPedirProdutoModal(false)}
         />
       )}

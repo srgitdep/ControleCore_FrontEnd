@@ -6,6 +6,7 @@ import { AVAILABLE_ACTIONS } from '@/shared/config/permissions.config';
 import { Users, Shield, Save } from 'lucide-react';
 import {
   AccoesDoPerfil,
+  LojasDoPerfil,
   NovoPerfilForm,
   usePerfis,
   CHAVE_PERFIS,
@@ -329,6 +330,16 @@ export function PermissionsPage({
                   ? t('permissoes.aviso_admin')
                   : t('permissoes.aviso_modelo')}
               </div>
+            )}
+
+            {/* As lojas são da empresa: o Super Admin, fora do modo suporte, não tem
+                nenhuma, e o servidor recusaria. */}
+            {podeCriarPerfis && (
+              <LojasDoPerfil
+                key={selectedRole.id}
+                perfil={selectedRole}
+                onPerfilMudou={setSelectedRoleId}
+              />
             )}
 
             {/* Deslocamento nos dois eixos. A matriz não vira cartões: o que a torna

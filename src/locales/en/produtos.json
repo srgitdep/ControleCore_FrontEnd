@@ -216,5 +216,10 @@
     "produto_eliminado": "Product deleted successfully!",
     "sem_permissao_eliminar": "You do not have permission to delete products.",
     "erro_eliminar": "Error deleting the product."
+  },
+  "escolherArtigo": {
+    "desligar": "Unlink from the catalogue (keep as free text)",
+    "ligado": "Catalogue item · {{unidade}} · SKU {{sku}}",
+    "a_procurar": "Searching…"
   }
 }

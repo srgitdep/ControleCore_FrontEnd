@@ -5,7 +5,11 @@ import toast from 'react-hot-toast';
 import i18n from '@/i18n';
 import { mensagemDeErro } from '@/shared/utils';
 
-export function useRegistarPedidoCliente() {
+/**
+ * `avisarErros: false` para quem mostra o erro junto ao campo (o formulário da procura);
+ * por omissão, um toast.
+ */
+export function useRegistarPedidoCliente({ avisarErros = true }: { avisarErros?: boolean } = {}) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -13,9 +17,12 @@ export function useRegistarPedidoCliente() {
     onSuccess: () => {
       toast.success(i18n.t('pos:pedidoCliente.registado'));
       queryClient.invalidateQueries({ queryKey: ['pedidos-cliente-ranking'] });
+      queryClient.invalidateQueries({ queryKey: ['crm-procura'] });
     },
     onError: (error: any) => {
-      toast.error(mensagemDeErro(error, i18n.t('pos:pedidoCliente.erro_registar')));
+      if (avisarErros) {
+        toast.error(mensagemDeErro(error, i18n.t('pos:pedidoCliente.erro_registar')));
+      }
     },
   });
 }

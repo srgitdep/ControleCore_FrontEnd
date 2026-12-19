@@ -190,6 +190,20 @@
       "oportunidades": "机会与销售日程",
       "crm_regras": "CRM 销售规则"
     },
+    "lojas": {
+      "titulo": "销售 CRM 中的门店",
+      "ajuda": "此角色可查看其商品需求和商机的门店。未勾选任何门店时可查看全部。公司管理员始终可查看全部门店。",
+      "todas": "全部门店",
+      "n_lojas_other": "{{count}} 家门店",
+      "inactiva": "已停用",
+      "sem_lojas": "公司还没有门店。",
+      "guardar": "保存门店",
+      "descartar": "放弃",
+      "limpar": "全部取消（查看全部）",
+      "sucesso": "角色门店已保存。",
+      "erro_guardar": "无法保存角色的门店。",
+      "erro_carregar": "无法加载角色的门店。"
+    },
     "gerir": {
       "novo": "新建角色",
       "novo_titulo": "新建公司角色",
