@@ -9,10 +9,17 @@ import {
   buscarClientesCRM,
   obterVisao360,
   registarConsentimento,
+  listarPreferenciasDeContacto,
   adicionarIdentidade,
   removerIdentidade,
   registarClienteNoBalcao,
   guardarPreferencia,
+  listarContactosCliente,
+  criarContactoCliente,
+  actualizarContactoCliente,
+  listarNotasCliente,
+  criarNotaCliente,
+  apagarNotaCliente,
   listarCandidatosFusao,
   resolverCandidatoFusao,
   fundirClientes,
@@ -38,10 +45,14 @@ import {
   resgatarPontos,
   ajustarPontos,
   sugerirMensagens,
-  type CanalComunicacao,
+  listarSugestoesCliente,
+  type ActualizarClienteDto,
+  type ActualizarContactoDto,
+  type CriarContactoDto,
+  type RegistarConsentimentoDto,
+  type CampoSugeridoCliente,
   type OrigemCliente,
   type DimensaoSegmento,
-  type FinalidadeConsentimento,
   type TipoIdentidade,
   type EstadoCandidatoFusao,
 } from '../api/clientes.api';
@@ -83,7 +94,15 @@ export function useSearchClientes(search: string) {
   });
 }
 
-export function useCreateCliente() {
+/**
+ * `avisarErros: false` quando o ecrã mostra o erro ele próprio, junto ao campo (o
+ * formulário de cliente): senão o mesmo erro aparecia duas vezes.
+ */
+interface OpcoesMutacaoCliente {
+  avisarErros?: boolean;
+}
+
+export function useCreateCliente({ avisarErros = true }: OpcoesMutacaoCliente = {}) {
   const { t } = useTranslation('crm');
   const queryClient = useQueryClient();
 
@@ -93,28 +112,44 @@ export function useCreateCliente() {
       toast.success(t('hooks.cliente_registado'));
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       queryClient.invalidateQueries({ queryKey: ['clientes-search'] });
+      queryClient.invalidateQueries({ queryKey: ['clientes-sugestoes'] });
     },
     onError: (error: any) => {
-      toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
+      if (avisarErros) toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
     }
   });
 }
 
-export function useUpdateCliente() {
+export function useUpdateCliente({ avisarErros = true }: OpcoesMutacaoCliente = {}) {
   const { t } = useTranslation('crm');
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => atualizarCliente(id, data),
+    mutationFn: ({ id, data }: { id: string; data: ActualizarClienteDto }) => atualizarCliente(id, data),
     onSuccess: (_, variables) => {
       toast.success(t('hooks.cliente_actualizado'));
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       queryClient.invalidateQueries({ queryKey: ['cliente', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-360', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['clientes-search'] });
+      queryClient.invalidateQueries({ queryKey: ['clientes-sugestoes'] });
     },
     onError: (error: any) => {
-      toast.error(mensagemDeErro(error, t('hooks.erro_actualizar_cliente')));
+      if (avisarErros) toast.error(mensagemDeErro(error, t('hooks.erro_actualizar_cliente')));
     }
+  });
+}
+
+/**
+ * Os valores que a empresa já usa num campo do cliente (zona, cidade, etiquetas, perfil),
+ * para sugerir ao escrever e não nascerem «Polana» e «polana» como duas zonas.
+ */
+export function useSugestoesCliente(campo: CampoSugeridoCliente, termo: string, enabled = true) {
+  return useQuery({
+    queryKey: ['clientes-sugestoes', campo, termo],
+    queryFn: () => listarSugestoesCliente(campo, termo || undefined),
+    enabled,
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -148,11 +183,11 @@ export function useRegistarConsentimento(clienteId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: {
-      finalidade: FinalidadeConsentimento;
-      canal: CanalComunicacao;
-      concedido: boolean;
-    }) => registarConsentimento(clienteId, { ...payload, origem: 'ficha do cliente' }),
+    mutationFn: (payload: RegistarConsentimentoDto) =>
+      registarConsentimento(clienteId, {
+        ...payload,
+        origem: payload.origem?.trim() || 'ficha do cliente',
+      }),
     onSuccess: (_, variables) => {
       const canal =
         variables.canal === 'CHAMADA' ? t('hooks.canal_chamada') : variables.canal.toLowerCase();
@@ -162,6 +197,7 @@ export function useRegistarConsentimento(clienteId: string) {
           : t('hooks.consentimento_revogado', { canal }),
       );
       queryClient.invalidateQueries({ queryKey: ['cliente-360', clienteId] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-preferencias-contacto', clienteId] });
       // O campo antigo do cliente é espelhado no backend; a lista mostra-o.
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       queryClient.invalidateQueries({ queryKey: ['cliente', clienteId] });
@@ -169,6 +205,15 @@ export function useRegistarConsentimento(clienteId: string) {
     onError: (error: any) => {
       toast.error(mensagemDeErro(error, t('hooks.erro_consentimento')));
     },
+  });
+}
+
+/** O estado das preferências de contacto do cliente e dos seus contactos (F1.5). */
+export function usePreferenciasDeContacto(clienteId: string) {
+  return useQuery({
+    queryKey: ['cliente-preferencias-contacto', clienteId],
+    queryFn: () => listarPreferenciasDeContacto(clienteId),
+    enabled: !!clienteId,
   });
 }
 
@@ -207,7 +252,7 @@ export function useRemoverIdentidade(clienteId: string) {
   });
 }
 
-export function useRegistarClienteNoBalcao() {
+export function useRegistarClienteNoBalcao({ avisarErros = true }: OpcoesMutacaoCliente = {}) {
   const { t } = useTranslation('crm');
   const queryClient = useQueryClient();
 
@@ -218,7 +263,7 @@ export function useRegistarClienteNoBalcao() {
       queryClient.invalidateQueries({ queryKey: ['clientes-search'] });
     },
     onError: (error: any) => {
-      toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
+      if (avisarErros) toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
     },
   });
 }
@@ -236,6 +281,104 @@ export function useGuardarPreferencia(clienteId: string) {
     },
     onError: (error: any) => {
       toast.error(mensagemDeErro(error, t('hooks.erro_preferencia')));
+    },
+  });
+}
+
+// ──── Contactos do cliente (plano §4.17, F1.4) ────────────────────────────────
+
+export function useNotasCliente(clienteId: string) {
+  return useQuery({
+    queryKey: ['cliente-notas', clienteId],
+    queryFn: () => listarNotasCliente(clienteId),
+    enabled: !!clienteId,
+  });
+}
+
+/** A nota entra também na cronologia: por isso a vista 360° volta a carregar. */
+export function useCriarNota(clienteId: string) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (texto: string) => criarNotaCliente(clienteId, texto),
+    onSuccess: () => {
+      toast.success(t('visao.notas.adicionada'));
+      queryClient.invalidateQueries({ queryKey: ['cliente-notas', clienteId] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-360', clienteId] });
+    },
+    onError: (error: any) => {
+      toast.error(mensagemDeErro(error, t('visao.notas.erro_adicionar')));
+    },
+  });
+}
+
+/** Apaga a nota e o seu lugar na cronologia. Só o autor o pode fazer. */
+export function useApagarNota(clienteId: string) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => apagarNotaCliente(id),
+    onSuccess: () => {
+      toast.success(t('visao.notas.apagada'));
+      queryClient.invalidateQueries({ queryKey: ['cliente-notas', clienteId] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-360', clienteId] });
+    },
+    onError: (error: any) => {
+      toast.error(mensagemDeErro(error, t('visao.notas.erro_apagar')));
+    },
+  });
+}
+
+export function useContactosCliente(clienteId: string) {
+  return useQuery({
+    queryKey: ['cliente-contactos', clienteId],
+    queryFn: () => listarContactosCliente(clienteId),
+    enabled: !!clienteId,
+  });
+}
+
+/** O formulário mostra os erros junto ao campo: por isso, sem toast de erro. */
+export function useCriarContacto(clienteId: string) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CriarContactoDto) => criarContactoCliente(clienteId, payload),
+    onSuccess: () => {
+      toast.success(t('visao.contactos.adicionado'));
+      queryClient.invalidateQueries({ queryKey: ['cliente-contactos', clienteId] });
+    },
+  });
+}
+
+/**
+ * Altera, desactiva ou reactiva um contacto. `avisarErros: false` no formulário, que os
+ * mostra junto ao campo; a lista (desactivar, reactivar) avisa com um toast.
+ */
+export function useActualizarContacto(
+  clienteId: string,
+  { avisarErros = true }: OpcoesMutacaoCliente = {},
+) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: ActualizarContactoDto }) =>
+      actualizarContactoCliente(id, data),
+    onSuccess: (_, { data }) => {
+      toast.success(
+        data.activo === false
+          ? t('visao.contactos.desactivado')
+          : data.activo === true
+            ? t('visao.contactos.reactivado')
+            : t('visao.contactos.guardado'),
+      );
+      queryClient.invalidateQueries({ queryKey: ['cliente-contactos', clienteId] });
+    },
+    onError: (error: unknown) => {
+      if (avisarErros) toast.error(mensagemDeErro(error, t('visao.contactos.erro_gravar')));
     },
   });
 }

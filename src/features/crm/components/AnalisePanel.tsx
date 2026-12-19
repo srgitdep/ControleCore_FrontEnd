@@ -2,7 +2,7 @@ import { AlertTriangle, ChevronRight, Sparkles, Users } from 'lucide-react';
 import { useAtencao } from '../hooks/useClientes';
 import type { ClienteAAgir, UrgenciaAccao } from '../api/clientes.api';
 import { useTranslation } from 'react-i18next';
-import { cn, formatMoeda } from '@/shared/utils';
+import { cn, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 
 const moeda = (v: number) => formatMoeda(Number(v));
 
@@ -148,7 +148,7 @@ export function AnalisePanel({ onVerCliente }: { onVerCliente: (id: string) => v
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate font-semibold text-slate-900">{c.nome}</p>
+                      <p className="truncate font-semibold text-slate-900">{nomeDeExibicao(c)}</p>
                       {u.rotulo && (
                         <span
                           className={cn(

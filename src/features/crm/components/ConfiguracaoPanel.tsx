@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { localeIntl } from '@/i18n';
 import { cn } from '@/shared/utils';
+import { MotivosCrmSection } from './MotivosCrmSection';
 
 /**
  * Os valores de fábrica, para o botão de repor e para assinalar o que foi
@@ -531,6 +532,9 @@ export function ConfiguracaoPanel() {
             })}
           </div>
         </section>
+
+        {/* Grava motivo a motivo, fora do botão «Guardar» acima. */}
+        <MotivosCrmSection />
       </div>
 
       {/* O aviso fica no fim, junto ao botão, e não no topo onde se esquece. */}

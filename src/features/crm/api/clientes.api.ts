@@ -13,13 +13,69 @@ export interface ContaOnline {
   activa: boolean;
 }
 
-export interface Cliente {
+/** Pessoa ou empresa (plano §4.17, F1.2). */
+export type TipoCliente = 'PESSOA' | 'EMPRESA';
+export const TIPOS_CLIENTE: TipoCliente[] = ['PESSOA', 'EMPRESA'];
+
+/** Por onde o cliente chegou. */
+export type CanalComercial =
+  | 'BALCAO'
+  | 'TELEFONE'
+  | 'WHATSAPP'
+  | 'EMAIL'
+  | 'ONLINE'
+  | 'REDES_SOCIAIS'
+  | 'INDICACAO'
+  | 'CAMPANHA'
+  | 'VISITA'
+  | 'OUTRO';
+export const CANAIS_COMERCIAIS: CanalComercial[] = [
+  'BALCAO',
+  'TELEFONE',
+  'WHATSAPP',
+  'EMAIL',
+  'ONLINE',
+  'REDES_SOCIAIS',
+  'INDICACAO',
+  'CAMPANHA',
+  'VISITA',
+  'OUTRO',
+];
+
+/** Uma loja ou um utilizador, com o nome para mostrar. */
+export interface ReferenciaComNome {
+  id: string;
+  nome: string;
+}
+
+/** Os dados comerciais do cliente, todos opcionais (plano §4.17, F1.2). */
+export interface DadosComerciaisCliente {
+  tipo?: TipoCliente | null;
+  zona?: string | null;
+  cidade?: string | null;
+  /** Código ISO de 2 letras (MZ). */
+  pais?: string | null;
+  canalOrigem?: CanalComercial | null;
+  referenciaOrigem?: string | null;
+  etiquetas?: string[];
+  perfilComercial?: string | null;
+}
+
+export interface Cliente extends DadosComerciaisCliente {
   id: string;
   empresaId: string;
-  nome: string;
-  telefone?: string;
-  email?: string;
-  nuit?: string;
+  /** Pode faltar: um cliente pode ser registado só com o telefone (plano §4.17). */
+  nome: string | null;
+  telefone?: string | null;
+  email?: string | null;
+  nuit?: string | null;
+  lojaOrigemId?: string | null;
+  responsavelId?: string | null;
+  /** Só na lista; nas respostas de criar e editar vêm só os ids. */
+  lojaOrigem?: ReferenciaComNome | null;
+  responsavel?: ReferenciaComNome | null;
+  /** Sobe a cada edição; enviá-la de volta evita gravar por cima de outra pessoa. */
+  versao: number;
   pontos: number;
   consentimentoMarketing: boolean;
   totalGasto: number;
@@ -119,6 +175,12 @@ export interface EventoCliente {
   valor?: number | null;
   produtoId?: string | null;
   vendaId?: string | null;
+  /**
+   * O detalhe do evento: num `CONSENTIMENTO_ALTERADO`, finalidade, canal, decisão e
+   * contacto; num `NOTA_ADICIONADA`, o excerto e o autor; num `RESPONSAVEL_ALTERADO`,
+   * de quem e para quem.
+   */
+  dados?: Record<string, unknown> | null;
 }
 
 // ──── Segmentação ─────────────────────────────────────────────────────────────
@@ -153,7 +215,7 @@ export interface SegmentoDoCliente {
 
 export interface MembroSegmento {
   id: string;
-  nome: string;
+  nome: string | null;
   telefone?: string | null;
   email?: string | null;
   totalGasto: number;
@@ -217,7 +279,7 @@ export interface Campanha {
 export type EstadoEntrega = 'ACEITE' | 'ENVIADA' | 'ENTREGUE' | 'LIDA' | 'NAO_ENTREGUE';
 
 export interface EnvioCampanha {
-  cliente: { id: string; nome: string; telefone?: string | null; email?: string | null };
+  cliente: { id: string; nome: string | null; telefone?: string | null; email?: string | null };
   resultado: ResultadoEnvioCampanha;
   erro?: string | null;
   enviadoEm: string;
@@ -259,7 +321,7 @@ export interface PrevisaoCompra {
 
 export interface ClienteAAgir {
   clienteId: string;
-  nome: string;
+  nome: string | null;
   telefone?: string | null;
   valorTotal: number;
   diasDesdeUltimaCompra: number | null;
@@ -276,9 +338,9 @@ export interface SaudeDaBase {
 }
 
 export interface Visao360 {
-  cliente: {
+  cliente: DadosComerciaisCliente & {
     id: string;
-    nome: string;
+    nome: string | null;
     telefone?: string | null;
     email?: string | null;
     nuit?: string | null;
@@ -287,6 +349,9 @@ export interface Visao360 {
     creditoBloqueado: boolean;
     creditLimit: number;
     fundidoEmId?: string | null;
+    lojaOrigem: ReferenciaComNome | null;
+    responsavel: ReferenciaComNome | null;
+    versao: number;
   };
   identidades: Array<{
     id: string;
@@ -330,12 +395,43 @@ export interface Visao360 {
   eventosRecentes: EventoCliente[];
 }
 
-export interface CriarClienteDto {
-  nome: string;
-  telefone?: string;
-  email?: string;
-  nuit?: string;
+/** Um cliente novo: basta o nome **ou** o telefone (plano §4.17). `null` apaga um campo. */
+export interface CriarClienteDto extends DadosComerciaisCliente {
+  nome?: string | null;
+  telefone?: string | null;
+  email?: string | null;
+  nuit?: string | null;
+  lojaOrigemId?: string | null;
+  responsavelId?: string | null;
+  /** Criar mesmo havendo clientes com o mesmo telefone, e-mail ou NUIT (ver `ClienteCoincidente`). */
+  confirmarDuplicado?: boolean;
+  /** Porque é outro cliente; obrigatório com `confirmarDuplicado`. */
+  motivoDuplicado?: string;
 }
+
+/** Uma edição leva a versão lida: se outra pessoa gravou entretanto, a API responde 409. */
+export interface ActualizarClienteDto extends Omit<CriarClienteDto, 'confirmarDuplicado' | 'motivoDuplicado'> {
+  versao?: number;
+}
+
+/** O que um cliente existente tem em comum com o cadastro novo. */
+export type CampoCoincidente = 'TELEFONE' | 'EMAIL' | 'NUIT';
+
+/**
+ * Um cliente que já existe com o mesmo telefone, e-mail ou NUIT, como vem no 409
+ * `crm.cliente.possivel_duplicado` (plano §4.17, F1.3): os contactos já vêm mascarados.
+ */
+export interface ClienteCoincidente {
+  id: string;
+  nome: string | null;
+  telefone: string | null;
+  email: string | null;
+  nuit: string | null;
+  coincide: CampoCoincidente[];
+}
+
+/** Os campos com sugestões ao escrever: os valores que a empresa já usa. */
+export type CampoSugeridoCliente = 'zona' | 'cidade' | 'etiquetas' | 'perfilComercial';
 
 // ──â”€ API Functions ────────────────────────────────────────────────────────────
 
@@ -367,9 +463,20 @@ export const criarCliente = async (payload: CriarClienteDto): Promise<Cliente> =
 
 export const atualizarCliente = async (
   id: string,
-  payload: Partial<CriarClienteDto>,
+  payload: ActualizarClienteDto,
 ): Promise<Cliente> => {
   const { data } = await api.patch(`/clientes/${id}`, payload);
+  return data;
+};
+
+/** Os valores já usados num campo, dos mais usados para os menos (no máximo 20). */
+export const listarSugestoesCliente = async (
+  campo: CampoSugeridoCliente,
+  q?: string,
+): Promise<string[]> => {
+  const { data } = await api.get('/clientes/sugestoes', {
+    params: { campo, ...(q ? { q } : {}) },
+  });
   return data;
 };
 
@@ -388,16 +495,53 @@ export const obterVisao360 = async (id: string): Promise<Visao360> => {
   return data;
 };
 
+export interface RegistarConsentimentoDto {
+  finalidade: FinalidadeConsentimento;
+  canal: CanalComunicacao;
+  concedido: boolean;
+  origem?: string;
+  /** Uma das pessoas de contacto do cliente. Ausente: a decisão é do próprio cliente. */
+  contactoId?: string;
+  /** Como se sabe: «pediu por WhatsApp a 12/12». */
+  evidencia?: string;
+}
+
 export const registarConsentimento = async (
   clienteId: string,
-  payload: {
-    finalidade: FinalidadeConsentimento;
-    canal: CanalComunicacao;
-    concedido: boolean;
-    origem?: string;
-  },
+  payload: RegistarConsentimentoDto,
 ): Promise<void> => {
   await api.post(`/crm/identidade/clientes/${clienteId}/consentimentos`, payload);
+};
+
+// ──── Preferências de contacto (plano §4.17, F1.5) ─────────────────────────────
+
+export const FINALIDADES_CONSENTIMENTO: FinalidadeConsentimento[] = [
+  'MARKETING',
+  'TRANSACIONAL',
+  'COBRANCA',
+  'INQUERITO',
+];
+
+/** Sem decisão gravada, o estado é «desconhecido»: não aparece na lista. */
+export type EstadoPreferencia = 'AUTORIZADO' | 'BLOQUEADO';
+
+export interface DecisaoDeContacto {
+  /** `null` é o próprio cliente; é só essa que decide as campanhas e os avisos. */
+  contactoId: string | null;
+  finalidade: FinalidadeConsentimento;
+  canal: CanalComunicacao;
+  estado: EstadoPreferencia;
+  origem: string | null;
+  evidencia: string | null;
+  /** Quando a decisão foi tomada. */
+  desde: string;
+}
+
+export const listarPreferenciasDeContacto = async (
+  clienteId: string,
+): Promise<DecisaoDeContacto[]> => {
+  const { data } = await api.get(`/crm/identidade/clientes/${clienteId}/preferencias-contacto`);
+  return data;
 };
 
 export const adicionarIdentidade = async (
@@ -416,6 +560,91 @@ export const guardarPreferencia = async (
   payload: { chave: string; valor: string },
 ): Promise<void> => {
   await api.put(`/crm/identidade/clientes/${clienteId}/preferencias`, payload);
+};
+
+// ──── Contactos do cliente (plano §4.17, F1.4) ────────────────────────────────
+// Numa empresa cliente, quem pede, quem decide e quem recebe são muitas vezes pessoas
+// diferentes; a mesma pessoa pode ter vários destes papéis.
+
+export type PapelContacto = 'SOLICITA' | 'DECIDE' | 'RECEBE';
+export const PAPEIS_CONTACTO: PapelContacto[] = ['SOLICITA', 'DECIDE', 'RECEBE'];
+
+/** Os canais por que se fala com uma pessoa. `PUSH` vai para a aplicação, não para uma pessoa. */
+export const CANAIS_DE_CONTACTO: CanalComunicacao[] = ['WHATSAPP', 'CHAMADA', 'SMS', 'EMAIL'];
+
+export interface DadosContacto {
+  nome: string;
+  cargo: string | null;
+  papeis: PapelContacto[];
+  telefone: string | null;
+  email: string | null;
+  canalPreferido: CanalComunicacao | null;
+  /** Texto livre («manhãs», «depois das 15h»). */
+  horarioPreferido: string | null;
+  /** `pt`, `en` ou `zh`. */
+  idioma: string | null;
+}
+
+export interface ClienteContacto extends DadosContacto {
+  id: string;
+  clienteId: string;
+  /** Um contacto não se apaga: desactiva-se. */
+  activo: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CriarContactoDto = Partial<DadosContacto> & { nome: string };
+
+/** `null` apaga o campo; um campo ausente fica como está. */
+export type ActualizarContactoDto = Partial<DadosContacto> & { activo?: boolean };
+
+export const listarContactosCliente = async (clienteId: string): Promise<ClienteContacto[]> => {
+  const { data } = await api.get(`/crm/identidade/clientes/${clienteId}/contactos`);
+  return data;
+};
+
+export const criarContactoCliente = async (
+  clienteId: string,
+  payload: CriarContactoDto,
+): Promise<ClienteContacto> => {
+  const { data } = await api.post(`/crm/identidade/clientes/${clienteId}/contactos`, payload);
+  return data;
+};
+
+export const actualizarContactoCliente = async (
+  id: string,
+  payload: ActualizarContactoDto,
+): Promise<ClienteContacto> => {
+  const { data } = await api.patch(`/crm/identidade/contactos/${id}`, payload);
+  return data;
+};
+
+// ──── Notas do cliente ────────────────────────────────────────────────────────
+
+/** Uma nota da ficha do cliente (plano §4.17, F1.6). */
+export interface NotaCliente {
+  id: string;
+  texto: string;
+  createdAt: string;
+  /** `null` quando o utilizador que a escreveu já foi removido. */
+  autor: { id: string; nome: string } | null;
+  /** Se quem pede é o autor: só esse a pode apagar. */
+  minha: boolean;
+}
+
+export const listarNotasCliente = async (clienteId: string): Promise<NotaCliente[]> => {
+  const { data } = await api.get(`/crm/clientes/${clienteId}/notas`);
+  return data;
+};
+
+export const criarNotaCliente = async (clienteId: string, texto: string): Promise<NotaCliente> => {
+  const { data } = await api.post(`/crm/clientes/${clienteId}/notas`, { texto });
+  return data;
+};
+
+export const apagarNotaCliente = async (id: string): Promise<void> => {
+  await api.delete(`/crm/notas/${id}`);
 };
 
 // ──── Fusão de clientes duplicados ────────────────────────────────────────────
@@ -484,11 +713,14 @@ export const fundirClientes = async (payload: {
  * cliente sem consentimento e ninguém a saber.
  */
 export const registarClienteNoBalcao = async (payload: {
-  nome: string;
+  /** Opcional quando há telefone (plano §4.17). */
+  nome?: string;
   telefone?: string;
   email?: string;
   nuit?: string;
   canaisConsentidos?: CanalComunicacao[];
+  confirmarDuplicado?: boolean;
+  motivoDuplicado?: string;
 }): Promise<Cliente> => {
   const { data } = await api.post('/crm/identidade/clientes', payload);
   return data;

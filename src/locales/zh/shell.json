@@ -186,7 +186,9 @@
       "procura_online": "线上需求",
       "zonas_entrega": "配送区域与配送费",
       "webhooks": "配送 Webhook",
-      "documentos_estafeta": "配送员文件"
+      "documentos_estafeta": "配送员文件",
+      "oportunidades": "机会与销售日程",
+      "crm_regras": "CRM 销售规则"
     },
     "gerir": {
       "novo": "新建角色",

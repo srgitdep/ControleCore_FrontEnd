@@ -34,6 +34,9 @@ export const IDIOMAS = ['pt', 'en', 'zh'] as const;
 export type Idioma = (typeof IDIOMAS)[number];
 export const IDIOMA_PADRAO: Idioma = 'pt';
 
+/** O nome de cada língua na própria língua: quem não lê português tem de encontrar a sua. */
+export const NOME_DA_LINGUA: Record<Idioma, string> = { pt: 'Português', en: 'English', zh: '中文' };
+
 /** Chave do `localStorage` onde fica a língua deste browser. */
 export const CHAVE_IDIOMA = 'idioma';
 

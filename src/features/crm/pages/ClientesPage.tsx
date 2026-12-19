@@ -12,26 +12,20 @@ import {
   GitMerge,
   Trash2,
   Edit2,
-  X,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import {
-  useClientes,
-  useCreateCliente,
-  useUpdateCliente,
-  useDeleteCliente,
-} from '../hooks/useClientes';
+import { useClientes, useDeleteCliente } from '../hooks/useClientes';
 import type { Cliente, OrigemCliente } from '../api/clientes.api';
 import { ComprasOnlinePanel } from '../components/ComprasOnlinePanel';
 import { Visao360Panel } from '../components/Visao360Panel';
+import { ClienteFormModal } from '../components/ClienteFormModal';
 import { SegmentosPanel } from '../components/SegmentosPanel';
 import { CampanhasPanel } from '../components/CampanhasPanel';
 import { AnalisePanel } from '../components/AnalisePanel';
 import { ConfiguracaoPanel } from '../components/ConfiguracaoPanel';
 import { FusaoDuplicadosPanel } from '../components/FusaoDuplicadosPanel';
-import { cn, formatData, formatMoeda } from '@/shared/utils';
-import toast from 'react-hot-toast';
+import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { useTranslation } from 'react-i18next';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
@@ -62,80 +56,6 @@ function BadgeOrigem({ origem }: { origem: OrigemCliente }) {
     <span className={cn('inline-block rounded border px-1.5 py-0.5 text-[11px] font-semibold', cor[origem])}>
       {t(`clientes.origem_${origem}`)}
     </span>
-  );
-}
-
-// ──â”€ Create/Edit Modal ────────────────────────────────────────────────────────
-interface ClienteModalProps {
-  cliente?: Cliente | null;
-  onClose: () => void;
-  onSave: (data: any) => void;
-  isSaving: boolean;
-}
-
-function ClienteModal({ cliente, onClose, onSave, isSaving }: ClienteModalProps) {
-  const { t } = useTranslation('crm');
-  const [form, setForm] = useState({
-    nome: cliente?.nome ?? '',
-    telefone: cliente?.telefone ?? '',
-    email: cliente?.email ?? '',
-    nuit: cliente?.nuit ?? '',
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.nome.trim()) return toast.error(t('clientes.nome_obrigatorio'));
-    onSave(form);
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
-        <div className="flex items-center justify-between p-5 border-b border-slate-100">
-          <h2 className="text-lg font-bold text-slate-900">
-            {cliente ? t('clientes.editar_cliente') : t('clientes.novo_cliente')}
-          </h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
-            <X size={18} />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          {[
-            { key: 'nome', label: t('clientes.campo_nome'), type: 'text', placeholder: t('clientes.exemplo_nome') },
-            { key: 'telefone', label: t('clientes.campo_telefone'), type: 'tel', placeholder: '+258 84 000 0000' },
-            { key: 'email', label: t('clientes.campo_email'), type: 'email', placeholder: t('clientes.exemplo_email') },
-            { key: 'nuit', label: t('clientes.campo_nuit'), type: 'text', placeholder: '000000000' },
-          ].map(({ key, label, type, placeholder }) => (
-            <div key={key}>
-              <label className="block text-sm font-medium text-slate-700 mb-1">{label}</label>
-              <input
-                type={type}
-                value={(form as any)[key]}
-                onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                placeholder={placeholder}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-              />
-            </div>
-          ))}
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 px-4 py-2.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              {t('comum.cancelar')}
-            </button>
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="flex-1 px-4 py-2.5 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
-            >
-              {isSaving ? t('comum.a_guardar') : t('comum.guardar')}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
   );
 }
 
@@ -175,32 +95,7 @@ export function ClientesPage() {
   const lastPage = data?.lastPage ?? 1;
   const total = data?.total ?? 0;
 
-  const { mutate: criarMutate, isPending: isCreatingMutate } = useCreateCliente();
-  const { mutate: atualizarMutate, isPending: isUpdatingMutate } = useUpdateCliente();
   const { mutate: apagar, isPending: isApagando } = useDeleteCliente();
-
-  const isCreating = isCreatingMutate || isUpdatingMutate;
-
-  const criar = (payload: any) => {
-    if (editingCliente) {
-      atualizarMutate(
-        { id: editingCliente.id, data: payload },
-        {
-          onSuccess: () => {
-            setShowModal(false);
-            setEditingCliente(null);
-          },
-        }
-      );
-    } else {
-      criarMutate(payload, {
-        onSuccess: () => {
-          setShowModal(false);
-          setEditingCliente(null);
-        },
-      });
-    }
-  };
 
   const handleSelectCliente = (id: string) => {
     setSelectedClienteId(id);
@@ -350,7 +245,9 @@ export function ClientesPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-slate-900">{c.nome}</p>
+                          <p className={cn('truncate font-semibold', c.nome ? 'text-slate-900' : 'text-slate-500')}>
+                            {nomeDeExibicao(c)}
+                          </p>
                           <p className="truncate text-xs text-slate-500">
                             {c.telefone || c.email || t('clientes.sem_contacto')}
                           </p>
@@ -388,14 +285,14 @@ export function ClientesPage() {
                           <button
                             onClick={() => { setEditingCliente(c); setShowModal(true); }}
                             className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                            aria-label={t('clientes.editar_nome', { nome: c.nome })}
+                            aria-label={t('clientes.editar_nome', { nome: nomeDeExibicao(c) })}
                           >
                             <Edit2 size={16} />
                           </button>
                           <button
                             onClick={() => setAEliminar(c)}
                             className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                            aria-label={t('clientes.apagar_nome', { nome: c.nome })}
+                            aria-label={t('clientes.apagar_nome', { nome: nomeDeExibicao(c) })}
                           >
                             <Trash2 size={16} />
                           </button>
@@ -438,7 +335,9 @@ export function ClientesPage() {
                           className="border-b border-slate-50 last:border-0 hover:bg-slate-50 transition-colors cursor-pointer"
                           onClick={() => handleSelectCliente(c.id)}
                         >
-                          <td className="px-4 py-3 font-semibold text-slate-900">{c.nome}</td>
+                          <td className={cn('px-4 py-3 font-semibold', c.nome ? 'text-slate-900' : 'text-slate-500')}>
+                            {nomeDeExibicao(c)}
+                          </td>
                           <td className="px-4 py-3 text-slate-500">
                             {c.telefone || c.email || '—'}
                           </td>
@@ -549,11 +448,10 @@ export function ClientesPage() {
 
       {/* ── Modal Create/Edit ────────────────────────────────────────────────── */}
       {showModal && (
-        <ClienteModal
+        <ClienteFormModal
           cliente={editingCliente}
           onClose={() => { setShowModal(false); setEditingCliente(null); }}
-          onSave={criar}
-          isSaving={isCreating}
+          onVerCliente={handleSelectCliente}
         />
       )}
 
@@ -562,7 +460,7 @@ export function ClientesPage() {
         title={t('clientes.apagar_titulo')}
         message={
           aEliminar
-            ? t('clientes.apagar_mensagem', { nome: aEliminar.nome })
+            ? t('clientes.apagar_mensagem', { nome: nomeDeExibicao(aEliminar) })
             : ''
         }
         confirmText={t('clientes.apagar')}

@@ -1,11 +1,8 @@
 import { Languages } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { IDIOMAS, idiomaActivo, mudarIdioma, type Idioma } from '@/i18n';
+import { IDIOMAS, NOME_DA_LINGUA, idiomaActivo, mudarIdioma, type Idioma } from '@/i18n';
 import { cn } from '@/shared/utils';
-
-/** O nome de cada língua na própria língua: quem não lê português tem de encontrar a sua. */
-const NOME_DA_LINGUA: Record<Idioma, string> = { pt: 'Português', en: 'English', zh: '中文' };
 
 interface SelectorIdiomaProps {
   /**

@@ -22,7 +22,7 @@ import {
 } from '../hooks/useClientes';
 import type { DimensaoSegmento, Segmento } from '../api/clientes.api';
 import { useTranslation } from 'react-i18next';
-import { cn, formatData, formatMoeda } from '@/shared/utils';
+import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { TableScroll } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
 
@@ -368,7 +368,7 @@ export function SegmentosPanel({
                             onClick={() => onVerCliente(m.id)}
                             className="cursor-pointer border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50"
                           >
-                            <td className="px-4 py-2.5 font-semibold text-slate-900">{m.nome}</td>
+                            <td className="px-4 py-2.5 font-semibold text-slate-900">{nomeDeExibicao(m)}</td>
                             <td className="px-4 py-2.5 text-slate-500">
                               {m.telefone || m.email || '—'}
                             </td>

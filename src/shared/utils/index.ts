@@ -2,6 +2,8 @@ export * from './cn';
 export * from './formatData';
 export * from './formatMoeda';
 export * from './mensagemDeErro';
+export * from './nomeDeExibicao';
+export * from './telefone';
 export * from './nuit';
 export * from './pcm-player';
 export * from './imagem';

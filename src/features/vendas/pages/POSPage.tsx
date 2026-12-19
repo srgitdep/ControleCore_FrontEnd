@@ -18,7 +18,7 @@ import { IdentificarClienteModal } from '../components/IdentificarClienteModal';
 import { PedirProdutoModal } from '../components/PedirProdutoModal';
 import { useSaldoPontos, useResgatarPontos } from '@/features/crm';
 import { useTranslation } from 'react-i18next';
-import { cn, formatDataHora, formatInteiro, formatMoeda } from '@/shared/utils';
+import { cn, formatDataHora, formatInteiro, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { formatNumero2 } from '../utils/formatNumero';
 
 // Meio cêntimo de MZN: o backend aceita esta mesma tolerância ao comparar o pago com o
@@ -790,7 +790,7 @@ export function POSPage() {
                 <UserCheck className="h-5 w-5 shrink-0 text-blue-600" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-blue-900">
-                    {clienteIdentificado.nome}
+                    {nomeDeExibicao(clienteIdentificado)}
                   </p>
                   <p className="truncate text-xs text-blue-600">
                     {clienteIdentificado.telefone || clienteIdentificado.email || t('identificar.sem_contacto')}
@@ -1082,7 +1082,7 @@ export function POSPage() {
           onEscolher={(cliente) => {
             associarCliente(cliente);
             setShowClienteModal(false);
-            toast.success(t('pdv.cliente_associado', { nome: cliente.nome }));
+            toast.success(t('pdv.cliente_associado', { nome: nomeDeExibicao(cliente) }));
           }}
         />
       )}

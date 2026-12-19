@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Check, Loader2, Search, UserPlus, X } from 'lucide-react';
-import { useSearchClientes, useRegistarClienteNoBalcao } from '@/features/crm';
-import type { CanalComunicacao, Cliente } from '@/features/crm';
+import {
+  AvisoDuplicados,
+  duplicadosDoErro,
+  obterCliente,
+  useSearchClientes,
+  useRegistarClienteNoBalcao,
+} from '@/features/crm';
+import type { CanalComunicacao, Cliente, ClienteCoincidente } from '@/features/crm';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/shared/utils';
+import { cn, mensagemDeErro, nomeDeExibicao, telefoneValido } from '@/shared/utils';
 
 /**
  * Canais que o cliente pode aceitar no balcão.
@@ -47,10 +53,21 @@ export function IdentificarClienteModal({
   }, [termo]);
 
   const { data: resultados, isFetching } = useSearchClientes(procura);
-  const criar = useRegistarClienteNoBalcao();
+  // Os erros mostram-se aqui, junto ao formulário (os duplicados, sobretudo).
+  const criar = useRegistarClienteNoBalcao({ avisarErros: false });
+  // Já há clientes com o mesmo telefone, e-mail ou NUIT (plano §4.17, F1.3).
+  const [duplicados, setDuplicados] = useState<ClienteCoincidente[] | null>(null);
+  const [erroMotivo, setErroMotivo] = useState<string | undefined>();
+  const [erro, setErro] = useState<string | null>(null);
+  const [aCarregar, setACarregar] = useState<string | null>(null);
 
-  const temTelefone = novo.telefone.trim().length > 0;
+  const nomeEscrito = novo.nome.trim();
+  const telefoneEscrito = novo.telefone.trim();
+  const temTelefone = telefoneEscrito.length > 0;
   const temEmail = novo.email.trim().length > 0;
+  // Basta o nome ou o telefone (plano §4.17): ao balcão, muitas vezes só se sabe o número.
+  const telefoneInvalido = temTelefone && !telefoneValido(telefoneEscrito);
+  const podeRegistar = (nomeEscrito.length > 0 || temTelefone) && !telefoneInvalido;
 
   /** Um canal só se pode consentir se houver por onde o usar. */
   const canalUsavel = (precisaDe: 'telefone' | 'email') =>
@@ -64,9 +81,16 @@ export function IdentificarClienteModal({
       actuais.includes(id) ? actuais.filter((c) => c !== id) : [...actuais, id],
     );
 
-  const registar = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!novo.nome.trim()) return;
+  /** Muda um contacto: o aviso de duplicados que havia já não diz respeito a este. */
+  const mudaContacto = (campo: 'telefone' | 'email', valor: string) => {
+    setNovo((n) => ({ ...n, [campo]: valor }));
+    setDuplicados(null);
+  };
+
+  const enviar = (duplicado?: { confirmarDuplicado: true; motivoDuplicado: string }) => {
+    if (!podeRegistar) return;
+    setErro(null);
+    setErroMotivo(undefined);
 
     // Só envia consentimentos de canais que o cliente pode mesmo receber: um
     // consentimento de SMS sem telefone seria um registo falso.
@@ -77,13 +101,41 @@ export function IdentificarClienteModal({
 
     criar.mutate(
       {
-        nome: novo.nome.trim(),
-        telefone: novo.telefone.trim() || undefined,
+        nome: nomeEscrito || undefined,
+        telefone: telefoneEscrito || undefined,
         email: novo.email.trim() || undefined,
         canaisConsentidos: consentidos.length > 0 ? consentidos : undefined,
+        ...duplicado,
       },
-      { onSuccess: (cliente) => onEscolher(cliente) },
+      {
+        onSuccess: (cliente) => onEscolher(cliente),
+        onError: (falha) => {
+          const lista = duplicadosDoErro(falha);
+          if (lista && lista.length > 0) return setDuplicados(lista);
+          const mensagem = mensagemDeErro(falha, t('identificar.erro_registar'));
+          const campo = (falha as { response?: { data?: { campo?: string } } })?.response?.data?.campo;
+          if (campo === 'motivoDuplicado') setErroMotivo(mensagem);
+          else setErro(mensagem);
+        },
+      },
     );
+  };
+
+  const registar = (e: React.FormEvent) => {
+    e.preventDefault();
+    enviar();
+  };
+
+  /** Associa à venda o cliente que já existia, em vez de criar outro. */
+  const usarExistente = async (id: string) => {
+    setACarregar(id);
+    try {
+      onEscolher(await obterCliente(id));
+    } catch (falha) {
+      setErro(mensagemDeErro(falha, t('identificar.erro_registar')));
+    } finally {
+      setACarregar(null);
+    }
   };
 
   // O que o operador escreveu serve de ponto de partida para o registo: se
@@ -119,6 +171,24 @@ export function IdentificarClienteModal({
 
         {aRegistar ? (
           <form onSubmit={registar} className="space-y-4 overflow-y-auto p-5">
+            {duplicados && duplicados.length > 0 && (
+              <AvisoDuplicados
+                duplicados={duplicados}
+                rotuloAccao={t('identificar.usar_este')}
+                onAccao={usarExistente}
+                idEmCurso={aCarregar}
+                onCriarMesmoAssim={(motivo) =>
+                  enviar({ confirmarDuplicado: true, motivoDuplicado: motivo })
+                }
+                aGravar={criar.isPending}
+                erroMotivo={erroMotivo}
+              />
+            )}
+            {erro && (
+              <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">
+                {erro}
+              </p>
+            )}
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">{t('identificar.nome')}</label>
               <input
@@ -128,19 +198,28 @@ export function IdentificarClienteModal({
                 placeholder={t('identificar.nome_exemplo')}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
+              <p className="mt-1.5 text-xs text-slate-400">{t('identificar.nome_ou_telefone')}</p>
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">{t('identificar.telefone')}</label>
               <input
                 inputMode="tel"
                 value={novo.telefone}
-                onChange={(e) => setNovo((n) => ({ ...n, telefone: e.target.value }))}
+                onChange={(e) => mudaContacto('telefone', e.target.value)}
                 placeholder="+258 84 000 0000"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
+                aria-invalid={telefoneInvalido}
+                className={cn(
+                  'w-full rounded-lg border px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600',
+                  telefoneInvalido ? 'border-rose-400' : 'border-slate-300',
+                )}
               />
-              <p className="mt-1.5 text-xs text-slate-400">
-                {t('identificar.telefone_ajuda')}
-              </p>
+              {telefoneInvalido ? (
+                <p className="mt-1.5 text-xs text-rose-600">{t('identificar.telefone_invalido')}</p>
+              ) : (
+                <p className="mt-1.5 text-xs text-slate-400">
+                  {t('identificar.telefone_ajuda')}
+                </p>
+              )}
             </div>
 
             <div>
@@ -149,7 +228,7 @@ export function IdentificarClienteModal({
                 type="email"
                 inputMode="email"
                 value={novo.email}
-                onChange={(e) => setNovo((n) => ({ ...n, email: e.target.value }))}
+                onChange={(e) => mudaContacto('email', e.target.value)}
                 placeholder="cliente@email.com"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
@@ -223,7 +302,7 @@ export function IdentificarClienteModal({
               </button>
               <button
                 type="submit"
-                disabled={criar.isPending || !novo.nome.trim()}
+                disabled={criar.isPending || !podeRegistar || !!duplicados?.length}
                 className="flex-1 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {criar.isPending ? t('identificar.a_registar') : t('identificar.registar_associar')}
@@ -271,7 +350,7 @@ export function IdentificarClienteModal({
                       )}
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-slate-900">{c.nome}</p>
+                        <p className="truncate font-semibold text-slate-900">{nomeDeExibicao(c)}</p>
                         <p className="truncate text-sm text-slate-500">
                           {c.telefone || c.email || c.nuit || t('identificar.sem_contacto')}
                         </p>

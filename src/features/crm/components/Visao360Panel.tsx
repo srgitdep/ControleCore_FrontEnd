@@ -6,12 +6,12 @@ import {
   Calendar,
   ChevronLeft,
   CreditCard,
+  Edit2,
   Fingerprint,
   Mail,
   MessageSquare,
   Phone,
   Plus,
-  ShieldCheck,
   Smartphone,
   Sparkles,
   Trash2,
@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import {
   useVisao360,
-  useRegistarConsentimento,
   useAdicionarIdentidade,
   useRemoverIdentidade,
   useSaldoPontos,
@@ -29,7 +28,7 @@ import {
   useGuardarPreferencia,
 } from '../hooks/useClientes';
 import type {
-  CanalComunicacao,
+  ClienteContacto,
   EstadoRelacionamento,
   TipoIdentidade,
   TipoMovimentoPontos,
@@ -37,8 +36,20 @@ import type {
 } from '../api/clientes.api';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { cn, formatData, formatDataHora, formatInteiro, formatMoeda } from '@/shared/utils';
+import { cn, formatData, formatDataHora, formatInteiro, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
+import { usePermissions } from '@/features/auth';
+import { ClienteFormModal } from './ClienteFormModal';
+import { ContactosCliente } from './ContactosCliente';
+import { ContactoFormModal } from './ContactoFormModal';
+import { NotasCliente } from './NotasCliente';
+import { PreferenciasDeContacto } from './PreferenciasDeContacto';
+import { resumoDoEventoDeConsentimento } from '../domain/preferencias-contacto';
+import {
+  resumoDoEventoDeNota,
+  resumoDoEventoDeResponsavel,
+  type LadoDaMudanca,
+} from '../domain/notas';
 
 const moeda = (valor: number) => formatMoeda(Number(valor));
 
@@ -98,14 +109,63 @@ const ROTULO_IDENTIDADE = {
   ECOMMERCE: 'visao.identidade_ecommerce',
 } as const satisfies Record<TipoIdentidade, string>;
 
-const CANAIS: CanalComunicacao[] = ['WHATSAPP', 'SMS', 'EMAIL', 'CHAMADA'];
-
 const ROTULO_MOVIMENTO = {
   GANHO: 'visao.movimento_ganho',
   RESGATE: 'visao.movimento_resgate',
   ESTORNO: 'visao.movimento_estorno',
   AJUSTE: 'visao.movimento_ajuste',
 } as const satisfies Record<TipoMovimentoPontos, string>;
+
+/** «Bloqueado · Promoções · WhatsApp · Rui», e a evidência por baixo, quando a há. */
+function DetalheDoConsentimento({ dados }: { dados: unknown }) {
+  const { t } = useTranslation('crm');
+  const resumo = resumoDoEventoDeConsentimento(dados);
+  if (!resumo) return null;
+
+  const partes = [
+    t(`visao.preferencias.estado.${resumo.concedido ? 'AUTORIZADO' : 'BLOQUEADO'}`),
+    t(`visao.preferencias.finalidade.${resumo.finalidade}`),
+    t(`visao.contactos.canal.${resumo.canal}`),
+    resumo.contactoNome,
+  ].filter(Boolean);
+
+  return (
+    <div className="mt-0.5 text-xs text-slate-500">
+      <p>{partes.join(' · ')}</p>
+      {resumo.evidencia && <p className="italic">«{resumo.evidencia}»</p>}
+    </div>
+  );
+}
+
+/** «Pediu orçamento para 20 cadeiras…» e, por baixo, quem a escreveu. */
+function DetalheDaNota({ dados }: { dados: unknown }) {
+  const { t } = useTranslation('crm');
+  const resumo = resumoDoEventoDeNota(dados);
+  if (!resumo) return null;
+
+  return (
+    <div className="mt-0.5 text-xs text-slate-500">
+      <p className="break-words">«{resumo.excerto}»</p>
+      <p>{resumo.autorNome ?? t('visao.notas.autor_removido')}</p>
+    </div>
+  );
+}
+
+/** «Rui → Sara», ou com «ninguém» de um dos lados. */
+function DetalheDoResponsavel({ dados }: { dados: unknown }) {
+  const { t } = useTranslation('crm');
+  const resumo = resumoDoEventoDeResponsavel(dados);
+  if (!resumo) return null;
+
+  const nome = (lado: LadoDaMudanca) =>
+    lado === null ? t('visao.responsavel_ninguem') : (lado.nome ?? t('visao.responsavel_desconhecido'));
+
+  return (
+    <p className="mt-0.5 text-xs text-slate-500">
+      {t('visao.responsavel_de_para', { de: nome(resumo.de), para: nome(resumo.para) })}
+    </p>
+  );
+}
 
 // Tipos de evento que o servidor pode acrescentar sem avisar: os que não estão aqui
 // mostram-se com o código tal como vem.
@@ -119,6 +179,8 @@ const ROTULO_EVENTO = {
   CONSENTIMENTO_ALTERADO: 'visao.evento_consentimento_alterado',
   MENSAGEM_ENVIADA: 'visao.evento_mensagem_enviada',
   CAMPANHA_ENTRADA: 'visao.evento_campanha_entrada',
+  NOTA_ADICIONADA: 'visao.evento_nota_adicionada',
+  RESPONSAVEL_ALTERADO: 'visao.evento_responsavel_alterado',
 } as const;
 
 // ──── Peças ───────────────────────────────────────────────────────────────────
@@ -271,12 +333,16 @@ export function Visao360Panel({
 }) {
   const { t } = useTranslation('crm');
   const { data: visao, isLoading, isError } = useVisao360(clienteId);
+  const { hasPermission } = usePermissions();
+  const podeEditar = hasPermission('write', 'clientes');
+  const [aEditar, setAEditar] = useState(false);
+  /** O contacto aberto no formulário: um existente, um novo, ou nenhum. */
+  const [contactoAberto, setContactoAberto] = useState<ClienteContacto | 'novo' | null>(null);
   const [showIdentidade, setShowIdentidade] = useState(false);
   // O `confirm()` nativo do browser bloqueia a janela e não se estiliza; o
   // projecto já tem um `ConfirmDialog` para isto.
   const [identidadeARemover, setIdentidadeARemover] = useState<string | null>(null);
 
-  const consentimento = useRegistarConsentimento(clienteId);
   const novaIdentidade = useAdicionarIdentidade(clienteId);
   const removerId = useRemoverIdentidade(clienteId);
   const guardarPreferencia = useGuardarPreferencia(clienteId);
@@ -303,12 +369,51 @@ export function Visao360Panel({
 
   return (
     <div className="flex h-full flex-col">
-      <Cabecalho visao={visao} onBack={onBack} />
+      <Cabecalho visao={visao} onBack={onBack} onEditar={podeEditar ? () => setAEditar(true) : undefined} />
 
       <div className="custom-scrollbar flex-1 space-y-6 overflow-y-auto p-5">
         <Recomendacao visao={visao} />
 
         <Comportamento visao={visao} />
+
+        <Seccao
+          titulo={t('visao.comercial.titulo')}
+          accao={
+            podeEditar ? (
+              <button
+                onClick={() => setAEditar(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                <Edit2 size={13} /> {t('visao.comercial.editar')}
+              </button>
+            ) : undefined
+          }
+        >
+          <DadosComerciais visao={visao} onCompletar={podeEditar ? () => setAEditar(true) : undefined} />
+        </Seccao>
+
+        <Seccao
+          titulo={t('visao.contactos.titulo')}
+          accao={
+            podeEditar ? (
+              <button
+                onClick={() => setContactoAberto('novo')}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                <Plus size={13} /> {t('visao.contactos.adicionar')}
+              </button>
+            ) : undefined
+          }
+        >
+          <ContactosCliente
+            clienteId={clienteId}
+            onEditar={podeEditar ? (contacto) => setContactoAberto(contacto) : undefined}
+          />
+        </Seccao>
+
+        <Seccao titulo={t('visao.notas.titulo')}>
+          <NotasCliente clienteId={clienteId} podeEscrever={podeEditar} />
+        </Seccao>
 
         {extra}
 
@@ -333,12 +438,10 @@ export function Visao360Panel({
         </Seccao>
 
         <Seccao titulo={t('visao.seccao_consentimentos')}>
-          <Consentimentos
-            visao={visao}
-            onAlternar={(canal, concedido) =>
-              consentimento.mutate({ finalidade: 'MARKETING', canal, concedido })
-            }
-            aGuardar={consentimento.isPending}
+          <PreferenciasDeContacto
+            clienteId={clienteId}
+            nome={nomeDeExibicao(visao.cliente)}
+            podeEditar={podeEditar}
           />
         </Seccao>
 
@@ -379,6 +482,16 @@ export function Visao360Panel({
         </Seccao>
       </div>
 
+      {aEditar && <ClienteFormModal cliente={visao.cliente} onClose={() => setAEditar(false)} />}
+
+      {contactoAberto && (
+        <ContactoFormModal
+          clienteId={clienteId}
+          contacto={contactoAberto === 'novo' ? null : contactoAberto}
+          onClose={() => setContactoAberto(null)}
+        />
+      )}
+
       {showIdentidade && (
         <IdentidadeModal
           onClose={() => setShowIdentidade(false)}
@@ -408,7 +521,16 @@ export function Visao360Panel({
 
 // ──── Blocos do painel ────────────────────────────────────────────────────────
 
-function Cabecalho({ visao, onBack }: { visao: Visao360; onBack: () => void }) {
+function Cabecalho({
+  visao,
+  onBack,
+  onEditar,
+}: {
+  visao: Visao360;
+  onBack: () => void;
+  /** Ausente quando quem vê não pode editar clientes. */
+  onEditar?: () => void;
+}) {
   const { t } = useTranslation('crm');
   const { cliente, comportamento } = visao;
   const estado = ESTADOS[comportamento.estado];
@@ -421,7 +543,13 @@ function Cabecalho({ visao, onBack }: { visao: Visao360; onBack: () => void }) {
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-lg font-bold text-slate-900">{cliente.nome}</h2>
+            <h2 className="truncate text-lg font-bold text-slate-900">{nomeDeExibicao(cliente)}</h2>
+            {/* Sem nome, o título é o telefone: diz-se que falta, para alguém o pedir. */}
+            {!cliente.nome?.trim() && (
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-500">
+                {t('visao.comercial.sem_nome')}
+              </span>
+            )}
             <span
               title={t(estado.descricao)}
               className={cn('rounded-full border px-2 py-0.5 text-xs font-semibold', estado.classe)}
@@ -440,11 +568,82 @@ function Cabecalho({ visao, onBack }: { visao: Visao360; onBack: () => void }) {
               ` · ${t('visao.loja_habitual', { nome: comportamento.lojaPreferidaNome })}`}
           </p>
         </div>
+        {onEditar && (
+          <button
+            onClick={onEditar}
+            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            aria-label={t('visao.comercial.editar_cliente')}
+            title={t('visao.comercial.editar_cliente')}
+          >
+            <Edit2 size={16} />
+          </button>
+        )}
         <div className="shrink-0 text-right">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('visao.pontos')}</p>
           <p className="text-lg font-bold tabular-nums text-amber-600">{cliente.pontos}</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Os dados comerciais do cliente (plano §4.17, F1.2): quem é, por onde chegou, onde está,
+ * quem o acompanha. Só o que está preenchido; vazio, convida a completar.
+ */
+function DadosComerciais({ visao, onCompletar }: { visao: Visao360; onCompletar?: () => void }) {
+  const { t } = useTranslation('crm');
+  const c = visao.cliente;
+  const etiquetas = c.etiquetas ?? [];
+  const origem = [c.canalOrigem && t(`clientes.canal_comercial.${c.canalOrigem}`), c.referenciaOrigem]
+    .filter(Boolean)
+    .join(' · ');
+  const localizacao = [c.zona, c.cidade, c.pais].filter(Boolean).join(', ');
+
+  const linhas = [
+    { rotulo: t('visao.comercial.tipo'), valor: c.tipo ? t(`clientes.tipo_cliente.${c.tipo}`) : '' },
+    { rotulo: t('visao.comercial.origem'), valor: origem },
+    { rotulo: t('visao.comercial.localizacao'), valor: localizacao },
+    { rotulo: t('visao.comercial.loja_origem'), valor: c.lojaOrigem?.nome ?? '' },
+    { rotulo: t('visao.comercial.responsavel'), valor: c.responsavel?.nome ?? '' },
+    { rotulo: t('visao.comercial.perfil'), valor: c.perfilComercial ?? '' },
+  ].filter((l) => l.valor);
+
+  if (linhas.length === 0 && etiquetas.length === 0) {
+    return (
+      <Vazio>
+        {t('visao.comercial.vazio')}
+        {onCompletar && (
+          <button onClick={onCompletar} className="ml-1.5 font-medium text-slate-700 underline">
+            {t('visao.comercial.completar')}
+          </button>
+        )}
+      </Vazio>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+        {linhas.map((l) => (
+          <div key={l.rotulo}>
+            <dt className="text-xs text-slate-400">{l.rotulo}</dt>
+            <dd className="text-sm text-slate-800">{l.valor}</dd>
+          </div>
+        ))}
+      </dl>
+      {etiquetas.length > 0 && (
+        <div className={cn(linhas.length > 0 && 'mt-3 border-t border-slate-100 pt-3')}>
+          <p className="mb-1.5 text-xs text-slate-400">{t('visao.comercial.etiquetas')}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {etiquetas.map((e) => (
+              <span key={e} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                {e}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -869,55 +1068,22 @@ function Identidades({
   );
 }
 
-function Consentimentos({
-  visao,
-  onAlternar,
-  aGuardar,
-}: {
-  visao: Visao360;
-  onAlternar: (canal: CanalComunicacao, concedido: boolean) => void;
-  aGuardar: boolean;
-}) {
-  const { t } = useTranslation('crm');
-  const concedidos = new Set(
-    visao.consentimentos.filter((c) => c.finalidade === 'MARKETING').map((c) => c.canal),
-  );
-
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {CANAIS.map((canal) => {
-          const activo = concedidos.has(canal);
-
-          return (
-            <button
-              key={canal}
-              disabled={aGuardar}
-              onClick={() => onAlternar(canal, !activo)}
-              className={cn(
-                'flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors disabled:opacity-50',
-                activo
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                  : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50',
-              )}
-            >
-              <span className="capitalize">
-                {canal === 'CHAMADA' ? t('visao.canal_chamada') : canal.toLowerCase()}
-              </span>
-              {activo ? <ShieldCheck size={15} /> : <Ban size={15} className="text-slate-300" />}
-            </button>
-          );
-        })}
-      </div>
-      <p className="mt-2 text-xs text-slate-400">
-        {t('visao.consentimentos_nota')}
-      </p>
-    </>
-  );
-}
-
 /** Sugestões de chave — o backend aceita qualquer texto, isto é só para não começar em branco. */
-const CHAVES_SUGERIDAS = ['canal_preferido', 'loja_habitual', 'idioma'];
+const CHAVES_SUGERIDAS = ['canal_preferido', 'horario_preferido', 'loja_habitual', 'idioma'];
+
+/** O rótulo das chaves conhecidas; as outras mostram-se como foram escritas. */
+const ROTULO_PREFERENCIA = {
+  canal_preferido: 'visao.preferencia_chave.canal_preferido',
+  horario_preferido: 'visao.preferencia_chave.horario_preferido',
+  loja_habitual: 'visao.preferencia_chave.loja_habitual',
+  idioma: 'visao.preferencia_chave.idioma',
+} as const;
+
+function rotuloPreferencia(chave: string, t: TFunction<'crm'>): string {
+  return chave in ROTULO_PREFERENCIA
+    ? t(ROTULO_PREFERENCIA[chave as keyof typeof ROTULO_PREFERENCIA])
+    : chave.replace(/_/g, ' ');
+}
 
 /**
  * Preferências de relacionamento: pares chave/valor livres — canal preferido, loja
@@ -957,7 +1123,7 @@ function Preferencias({
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {entradas.map(([k, v]) => (
             <div key={k} className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-              <dt className="text-xs capitalize text-slate-400">{k.replace(/_/g, ' ')}</dt>
+              <dt className="text-xs first-letter:uppercase text-slate-400">{rotuloPreferencia(k, t)}</dt>
               <dd className="text-sm font-medium text-slate-800">{v}</dd>
             </div>
           ))}
@@ -1125,6 +1291,13 @@ function Timeline({ visao }: { visao: Visao360 }) {
                   </p>
                 )}
               </div>
+              {evento.tipo === 'CONSENTIMENTO_ALTERADO' && (
+                <DetalheDoConsentimento dados={evento.dados} />
+              )}
+              {evento.tipo === 'NOTA_ADICIONADA' && <DetalheDaNota dados={evento.dados} />}
+              {evento.tipo === 'RESPONSAVEL_ALTERADO' && (
+                <DetalheDoResponsavel dados={evento.dados} />
+              )}
               <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
                 <Calendar size={11} />
                 {formatDataHora(evento.ocorridoEm)}

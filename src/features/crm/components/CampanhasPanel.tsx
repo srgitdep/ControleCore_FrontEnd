@@ -35,7 +35,7 @@ import type {
   SugestaoMensagem,
 } from '../api/clientes.api';
 import { useTranslation } from 'react-i18next';
-import { cn, formatData, formatMoeda } from '@/shared/utils';
+import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
 
@@ -639,7 +639,7 @@ function DetalheCampanha({ id, onVoltar }: { id: string; onVoltar: () => void })
                     const r = RESULTADOS[e.resultado];
                     return (
                       <tr key={e.cliente.id} className="border-b border-slate-50 last:border-0">
-                        <td className="px-4 py-2.5 font-semibold text-slate-900">{e.cliente.nome}</td>
+                        <td className="px-4 py-2.5 font-semibold text-slate-900">{nomeDeExibicao(e.cliente)}</td>
                         <td className="px-4 py-2.5 text-slate-500">
                           {e.cliente.telefone || e.cliente.email || '—'}
                         </td>

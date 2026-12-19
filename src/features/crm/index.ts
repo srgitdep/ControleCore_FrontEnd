@@ -8,6 +8,8 @@ export * from './hooks/useClientes';
 export * from './components/Visao360Panel';
 export * from './components/SegmentosPanel';
 export * from './components/CampanhasPanel';
+export * from './components/AvisoDuplicados';
+export * from './domain/duplicados';
 
 // Export Pages
 export * from './pages/ClientesPage';

@@ -9,7 +9,7 @@ import {
 } from '../hooks/useClientes';
 import type { CandidatoFusao, EstadoCandidatoFusao, Cliente } from '../api/clientes.api';
 import { useTranslation } from 'react-i18next';
-import { cn, formatData, formatMoeda } from '@/shared/utils';
+import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 
 const mt = (v: number) => formatMoeda(Number(v));
 
@@ -176,7 +176,7 @@ function ClienteResumo({ cliente }: { cliente: CandidatoFusao['clienteA'] }) {
         cliente.fundidoEmId ? 'border-slate-200 bg-slate-50 opacity-60' : 'border-slate-200',
       )}
     >
-      <p className="font-medium text-slate-900">{cliente.nome}</p>
+      <p className="font-medium text-slate-900">{nomeDeExibicao(cliente)}</p>
       <dl className="mt-1 space-y-0.5 text-xs text-slate-500">
         {cliente.telefone && <p>{cliente.telefone}</p>}
         {cliente.email && <p>{cliente.email}</p>}
@@ -255,7 +255,7 @@ function ResolverModal({
                       className="mt-1"
                     />
                     <div className="text-sm">
-                      <p className="font-medium text-slate-900">{cliente.nome}</p>
+                      <p className="font-medium text-slate-900">{nomeDeExibicao(cliente)}</p>
                       <p className="text-xs text-slate-500">
                         {cliente.telefone || cliente.email || '—'} · {t('fusao.pontos_abrev', { n: cliente.pontos })} ·{' '}
                         {mt(cliente.totalGasto)}
@@ -410,7 +410,7 @@ function ClienteSelector({
       <label className="mb-1 block text-xs font-medium text-slate-600">{label}</label>
       {selecionado ? (
         <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm">
-          <span className="font-medium text-slate-900">{selecionado.nome}</span>
+          <span className="font-medium text-slate-900">{nomeDeExibicao(selecionado)}</span>
           <button
             onClick={() => onSelecionar(null as unknown as Cliente)}
             className="text-xs text-blue-600 hover:underline"
@@ -436,7 +436,7 @@ function ClienteSelector({
                   onClick={() => onSelecionar(c)}
                   className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-slate-50"
                 >
-                  <span className="text-slate-800">{c.nome}</span>
+                  <span className="text-slate-800">{nomeDeExibicao(c)}</span>
                   <span className="text-xs text-slate-400">
                     {c.telefone || c.email || c.nuit || ''}
                   </span>
