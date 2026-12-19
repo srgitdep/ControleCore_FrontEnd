@@ -10,6 +10,7 @@ import {
   Sparkles,
   SlidersHorizontal,
   GitMerge,
+  ClipboardList,
   Trash2,
   Edit2,
   ChevronLeft,
@@ -25,6 +26,7 @@ import { CampanhasPanel } from '../components/CampanhasPanel';
 import { AnalisePanel } from '../components/AnalisePanel';
 import { ConfiguracaoPanel } from '../components/ConfiguracaoPanel';
 import { FusaoDuplicadosPanel } from '../components/FusaoDuplicadosPanel';
+import { ProcuraPanel } from '../components/ProcuraPanel';
 import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { useTranslation } from 'react-i18next';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
@@ -42,7 +44,7 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 // ──â”€ Tab Definition ──────────────────────────────────────────────────────────â”€
-type Tab = 'clientes' | 'analise' | 'segmentos' | 'campanhas' | 'duplicados' | 'definicoes' | 'detalhes';
+type Tab = 'clientes' | 'procura' | 'analise' | 'segmentos' | 'campanhas' | 'duplicados' | 'definicoes' | 'detalhes';
 
 // ── A origem do cliente: online, balcão ou ambos ───────────────────────────────
 function BadgeOrigem({ origem }: { origem: OrigemCliente }) {
@@ -64,10 +66,14 @@ export function ClientesPage() {
   const { t } = useTranslation('crm');
   const { hasPermission } = usePermissions();
   const podeFundir = hasPermission('manage', 'clientes');
+  const podeVerProcura = hasPermission('read', 'oportunidades');
   // `?cliente=<id>` abre direito o detalhe (é por onde se chega dos pedidos online).
   const [searchParams, setSearchParams] = useSearchParams();
   const clienteDoUrl = searchParams.get('cliente');
-  const [activeTab, setActiveTab] = useState<Tab>(clienteDoUrl ? 'detalhes' : 'clientes');
+  const abaDoUrl = searchParams.get('aba');
+  const [activeTab, setActiveTab] = useState<Tab>(
+    clienteDoUrl ? 'detalhes' : abaDoUrl === 'procura' && podeVerProcura ? 'procura' : 'clientes',
+  );
   const [selectedClienteId, setSelectedClienteId] = useState<string | null>(clienteDoUrl);
   const [search, setSearch] = useState('');
   // Quem comprou online, ao balcão ou nos dois (plano §4.13, D2). Vazio = todos.
@@ -110,6 +116,9 @@ export function ClientesPage() {
 
   const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'clientes', label: t('clientes.aba_clientes'), icon: Users },
+    ...(podeVerProcura
+      ? [{ id: 'procura' as Tab, label: t('clientes.aba_procura'), icon: ClipboardList }]
+      : []),
     { id: 'analise', label: 'MAYRA', icon: Sparkles },
     { id: 'segmentos', label: t('clientes.aba_segmentos'), icon: PieChart },
     { id: 'campanhas', label: t('clientes.aba_campanhas'), icon: Megaphone },
@@ -147,7 +156,7 @@ export function ClientesPage() {
         </div>
 
         {/* ── Tabs (Anatomia conforme imagem referência) ──────────────────── */}
-        <div className="flex gap-1 relative">
+        <div className="relative flex gap-1 overflow-x-auto">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             const Icon = tab.icon;
@@ -160,7 +169,7 @@ export function ClientesPage() {
                 disabled={isDisabled}
                 onClick={() => !isDisabled && setActiveTab(tab.id)}
                 className={cn(
-                  'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all duration-150 -mb-px',
+                  'relative z-10 -mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-all duration-150',
                   isActive
                     ? 'border-slate-900 text-slate-900'
                     : 'border-transparent text-slate-500 hover:text-slate-700',
@@ -417,6 +426,11 @@ export function ClientesPage() {
               )}
             </div>
           </div>
+        )}
+
+        {/* Tab: Procura */}
+        {activeTab === 'procura' && podeVerProcura && (
+          <ProcuraPanel onVerCliente={handleSelectCliente} />
         )}
 
         {/* Tab: Segmentos */}
