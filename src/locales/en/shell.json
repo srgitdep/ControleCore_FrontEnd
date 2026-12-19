@@ -193,6 +193,21 @@
       "oportunidades": "Opportunities and sales agenda",
       "crm_regras": "CRM sales rules"
     },
+    "lojas": {
+      "titulo": "Stores in the sales CRM",
+      "ajuda": "The stores whose product requests and opportunities this role sees. With none ticked, it sees all of them. Company administrators always see all stores.",
+      "todas": "All stores",
+      "n_lojas_one": "{{count}} store",
+      "n_lojas_other": "{{count}} stores",
+      "inactiva": "inactive",
+      "sem_lojas": "The company has no stores yet.",
+      "guardar": "Save stores",
+      "descartar": "Discard",
+      "limpar": "Untick all (see all)",
+      "sucesso": "Role stores saved.",
+      "erro_guardar": "Could not save the role's stores.",
+      "erro_carregar": "Could not load the role's stores."
+    },
     "gerir": {
       "novo": "New role",
       "novo_titulo": "New company role",

@@ -28,6 +28,15 @@ export interface CriarPerfilPayload {
   copiarDe?: string;
 }
 
+/**
+ * As lojas que um perfil vê no CRM comercial. Vazio = todas. `perfilId` é o perfil onde
+ * as lojas ficam: num perfil de sistema é a cópia da empresa (a que vale), se existir.
+ */
+export interface LojasDoPerfilGravadas {
+  perfilId: string;
+  lojaIds: string[];
+}
+
 export const permissoesApi = {
   listarPerfis: async () => {
     const { data } = await api.get<PerfilDeAcesso[]>('/perfis');
@@ -55,6 +64,17 @@ export const permissoesApi = {
    */
   listarRecursos: async () => {
     const { data } = await api.get<RecursoDePermissao[]>('/perfis/recursos');
+    return data;
+  },
+
+  lojasDoPerfil: async (perfilId: string) => {
+    const { data } = await api.get<LojasDoPerfilGravadas>(`/perfis/${perfilId}/lojas`);
+    return data;
+  },
+
+  /** Num perfil de sistema, o servidor grava na cópia da empresa e devolve o id dela. */
+  definirLojasDoPerfil: async (perfilId: string, lojaIds: string[]) => {
+    const { data } = await api.put<LojasDoPerfilGravadas>(`/perfis/${perfilId}/lojas`, { lojaIds });
     return data;
   },
 };
