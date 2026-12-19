@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import {
 } from '../api/clientes.api';
 import { duplicadosDoErro } from '../domain/duplicados';
 import { AvisoDuplicados } from './AvisoDuplicados';
+import { Campo } from './CampoFormulario';
 import {
   eCampoDoFormulario,
   formularioDoCliente,
@@ -39,37 +40,6 @@ const BASICOS: CampoFormularioCliente[] = ['nome', 'telefone', 'email', 'nuit'];
 
 /** Os campos por onde se procuram duplicados: mudá-los torna o aviso antigo inválido. */
 const CONTACTOS: CampoFormularioCliente[] = ['telefone', 'email', 'nuit'];
-
-/** Um campo com rótulo, e por baixo o erro ou a ajuda. */
-function Campo({
-  id,
-  rotulo,
-  erro,
-  ajuda,
-  children,
-}: {
-  id: string;
-  rotulo: string;
-  erro?: string;
-  ajuda?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
-        {rotulo}
-      </label>
-      {children}
-      {erro ? (
-        <p id={`${id}-erro`} className="mt-1 text-xs text-rose-600">
-          {erro}
-        </p>
-      ) : (
-        ajuda && <p className="mt-1 text-xs text-slate-400">{ajuda}</p>
-      )}
-    </div>
-  );
-}
 
 /**
  * Texto livre com os valores que a empresa já usa como sugestão (plano §4.17, F1.2): sem

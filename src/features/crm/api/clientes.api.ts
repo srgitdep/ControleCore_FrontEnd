@@ -519,6 +519,64 @@ export const guardarPreferencia = async (
   await api.put(`/crm/identidade/clientes/${clienteId}/preferencias`, payload);
 };
 
+// ──── Contactos do cliente (plano §4.17, F1.4) ────────────────────────────────
+// Numa empresa cliente, quem pede, quem decide e quem recebe são muitas vezes pessoas
+// diferentes; a mesma pessoa pode ter vários destes papéis.
+
+export type PapelContacto = 'SOLICITA' | 'DECIDE' | 'RECEBE';
+export const PAPEIS_CONTACTO: PapelContacto[] = ['SOLICITA', 'DECIDE', 'RECEBE'];
+
+/** Os canais por que se fala com uma pessoa. `PUSH` vai para a aplicação, não para uma pessoa. */
+export const CANAIS_DE_CONTACTO: CanalComunicacao[] = ['WHATSAPP', 'CHAMADA', 'SMS', 'EMAIL'];
+
+export interface DadosContacto {
+  nome: string;
+  cargo: string | null;
+  papeis: PapelContacto[];
+  telefone: string | null;
+  email: string | null;
+  canalPreferido: CanalComunicacao | null;
+  /** Texto livre («manhãs», «depois das 15h»). */
+  horarioPreferido: string | null;
+  /** `pt`, `en` ou `zh`. */
+  idioma: string | null;
+}
+
+export interface ClienteContacto extends DadosContacto {
+  id: string;
+  clienteId: string;
+  /** Um contacto não se apaga: desactiva-se. */
+  activo: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CriarContactoDto = Partial<DadosContacto> & { nome: string };
+
+/** `null` apaga o campo; um campo ausente fica como está. */
+export type ActualizarContactoDto = Partial<DadosContacto> & { activo?: boolean };
+
+export const listarContactosCliente = async (clienteId: string): Promise<ClienteContacto[]> => {
+  const { data } = await api.get(`/crm/identidade/clientes/${clienteId}/contactos`);
+  return data;
+};
+
+export const criarContactoCliente = async (
+  clienteId: string,
+  payload: CriarContactoDto,
+): Promise<ClienteContacto> => {
+  const { data } = await api.post(`/crm/identidade/clientes/${clienteId}/contactos`, payload);
+  return data;
+};
+
+export const actualizarContactoCliente = async (
+  id: string,
+  payload: ActualizarContactoDto,
+): Promise<ClienteContacto> => {
+  const { data } = await api.patch(`/crm/identidade/contactos/${id}`, payload);
+  return data;
+};
+
 // ──── Fusão de clientes duplicados ────────────────────────────────────────────
 //
 // Um candidato nasce sozinho: ao ligar uma identidade (telefone, email, NUIT...) já

@@ -13,6 +13,9 @@ import {
   removerIdentidade,
   registarClienteNoBalcao,
   guardarPreferencia,
+  listarContactosCliente,
+  criarContactoCliente,
+  actualizarContactoCliente,
   listarCandidatosFusao,
   resolverCandidatoFusao,
   fundirClientes,
@@ -40,6 +43,8 @@ import {
   sugerirMensagens,
   listarSugestoesCliente,
   type ActualizarClienteDto,
+  type ActualizarContactoDto,
+  type CriarContactoDto,
   type CampoSugeridoCliente,
   type CanalComunicacao,
   type OrigemCliente,
@@ -263,6 +268,60 @@ export function useGuardarPreferencia(clienteId: string) {
     },
     onError: (error: any) => {
       toast.error(mensagemDeErro(error, t('hooks.erro_preferencia')));
+    },
+  });
+}
+
+// ──── Contactos do cliente (plano §4.17, F1.4) ────────────────────────────────
+
+export function useContactosCliente(clienteId: string) {
+  return useQuery({
+    queryKey: ['cliente-contactos', clienteId],
+    queryFn: () => listarContactosCliente(clienteId),
+    enabled: !!clienteId,
+  });
+}
+
+/** O formulário mostra os erros junto ao campo: por isso, sem toast de erro. */
+export function useCriarContacto(clienteId: string) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CriarContactoDto) => criarContactoCliente(clienteId, payload),
+    onSuccess: () => {
+      toast.success(t('visao.contactos.adicionado'));
+      queryClient.invalidateQueries({ queryKey: ['cliente-contactos', clienteId] });
+    },
+  });
+}
+
+/**
+ * Altera, desactiva ou reactiva um contacto. `avisarErros: false` no formulário, que os
+ * mostra junto ao campo; a lista (desactivar, reactivar) avisa com um toast.
+ */
+export function useActualizarContacto(
+  clienteId: string,
+  { avisarErros = true }: OpcoesMutacaoCliente = {},
+) {
+  const { t } = useTranslation('crm');
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: ActualizarContactoDto }) =>
+      actualizarContactoCliente(id, data),
+    onSuccess: (_, { data }) => {
+      toast.success(
+        data.activo === false
+          ? t('visao.contactos.desactivado')
+          : data.activo === true
+            ? t('visao.contactos.reactivado')
+            : t('visao.contactos.guardado'),
+      );
+      queryClient.invalidateQueries({ queryKey: ['cliente-contactos', clienteId] });
+    },
+    onError: (error: unknown) => {
+      if (avisarErros) toast.error(mensagemDeErro(error, t('visao.contactos.erro_gravar')));
     },
   });
 }

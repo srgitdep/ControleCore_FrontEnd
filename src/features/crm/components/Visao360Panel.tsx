@@ -31,6 +31,7 @@ import {
 } from '../hooks/useClientes';
 import type {
   CanalComunicacao,
+  ClienteContacto,
   EstadoRelacionamento,
   TipoIdentidade,
   TipoMovimentoPontos,
@@ -42,6 +43,8 @@ import { cn, formatData, formatDataHora, formatInteiro, formatMoeda, nomeDeExibi
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
 import { usePermissions } from '@/features/auth';
 import { ClienteFormModal } from './ClienteFormModal';
+import { ContactosCliente } from './ContactosCliente';
+import { ContactoFormModal } from './ContactoFormModal';
 
 const moeda = (valor: number) => formatMoeda(Number(valor));
 
@@ -277,6 +280,8 @@ export function Visao360Panel({
   const { hasPermission } = usePermissions();
   const podeEditar = hasPermission('write', 'clientes');
   const [aEditar, setAEditar] = useState(false);
+  /** O contacto aberto no formulário: um existente, um novo, ou nenhum. */
+  const [contactoAberto, setContactoAberto] = useState<ClienteContacto | 'novo' | null>(null);
   const [showIdentidade, setShowIdentidade] = useState(false);
   // O `confirm()` nativo do browser bloqueia a janela e não se estiliza; o
   // projecto já tem um `ConfirmDialog` para isto.
@@ -330,6 +335,25 @@ export function Visao360Panel({
           }
         >
           <DadosComerciais visao={visao} onCompletar={podeEditar ? () => setAEditar(true) : undefined} />
+        </Seccao>
+
+        <Seccao
+          titulo={t('visao.contactos.titulo')}
+          accao={
+            podeEditar ? (
+              <button
+                onClick={() => setContactoAberto('novo')}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                <Plus size={13} /> {t('visao.contactos.adicionar')}
+              </button>
+            ) : undefined
+          }
+        >
+          <ContactosCliente
+            clienteId={clienteId}
+            onEditar={podeEditar ? (contacto) => setContactoAberto(contacto) : undefined}
+          />
         </Seccao>
 
         {extra}
@@ -402,6 +426,14 @@ export function Visao360Panel({
       </div>
 
       {aEditar && <ClienteFormModal cliente={visao.cliente} onClose={() => setAEditar(false)} />}
+
+      {contactoAberto && (
+        <ContactoFormModal
+          clienteId={clienteId}
+          contacto={contactoAberto === 'novo' ? null : contactoAberto}
+          onClose={() => setContactoAberto(null)}
+        />
+      )}
 
       {showIdentidade && (
         <IdentidadeModal
@@ -1027,7 +1059,21 @@ function Consentimentos({
 }
 
 /** Sugestões de chave — o backend aceita qualquer texto, isto é só para não começar em branco. */
-const CHAVES_SUGERIDAS = ['canal_preferido', 'loja_habitual', 'idioma'];
+const CHAVES_SUGERIDAS = ['canal_preferido', 'horario_preferido', 'loja_habitual', 'idioma'];
+
+/** O rótulo das chaves conhecidas; as outras mostram-se como foram escritas. */
+const ROTULO_PREFERENCIA = {
+  canal_preferido: 'visao.preferencia_chave.canal_preferido',
+  horario_preferido: 'visao.preferencia_chave.horario_preferido',
+  loja_habitual: 'visao.preferencia_chave.loja_habitual',
+  idioma: 'visao.preferencia_chave.idioma',
+} as const;
+
+function rotuloPreferencia(chave: string, t: TFunction<'crm'>): string {
+  return chave in ROTULO_PREFERENCIA
+    ? t(ROTULO_PREFERENCIA[chave as keyof typeof ROTULO_PREFERENCIA])
+    : chave.replace(/_/g, ' ');
+}
 
 /**
  * Preferências de relacionamento: pares chave/valor livres — canal preferido, loja
@@ -1067,7 +1113,7 @@ function Preferencias({
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {entradas.map(([k, v]) => (
             <div key={k} className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-              <dt className="text-xs capitalize text-slate-400">{k.replace(/_/g, ' ')}</dt>
+              <dt className="text-xs first-letter:uppercase text-slate-400">{rotuloPreferencia(k, t)}</dt>
               <dd className="text-sm font-medium text-slate-800">{v}</dd>
             </div>
           ))}
