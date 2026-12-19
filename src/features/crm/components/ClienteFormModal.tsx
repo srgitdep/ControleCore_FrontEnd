@@ -26,7 +26,7 @@ import {
   formularioDoCliente,
   juntarEtiqueta,
   payloadDoFormulario,
-  problemaDoFormulario,
+  problemasDoFormulario,
   temDadosComerciais,
   type CampoFormularioCliente,
   type ClienteEditavel,
@@ -36,7 +36,7 @@ import {
 const ENTRADA =
   'w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900';
 
-const BASICOS: CampoFormularioCliente[] = ['nome', 'telefone', 'email', 'nuit'];
+const BASICOS: CampoFormularioCliente[] = ['nome', 'telefone', 'email'];
 
 /** Os campos por onde se procuram duplicados: mudá-los torna o aviso antigo inválido. */
 const CONTACTOS: CampoFormularioCliente[] = ['telefone', 'email', 'nuit'];
@@ -161,9 +161,10 @@ function CampoEtiquetas({
 }
 
 /**
- * Criar ou editar um cliente (plano §4.17, F1.1/F1.2).
+ * Criar ou editar um cliente no CRM (plano §4.17, F1.1/F1.2).
  *
- * - Basta o nome **ou** o telefone; os dados comerciais ficam em «Mais dados», opcionais.
+ * - No formulário do CRM, nome e telefone são obrigatórios; e-mail, NUIT e dados
+ *   comerciais são opcionais (NUIT e dados comerciais ficam recolhidos em «Mais dados»).
  * - Os erros do servidor aparecem junto ao campo, e o que foi escrito nunca se perde: o
  *   formulário só fecha quando grava.
  * - Se outra pessoa gravou entretanto (409), diz-se — e escolhe-se entre gravar por cima
@@ -254,9 +255,12 @@ export function ClienteFormModal({
   ) => {
     setErroGeral(null);
     setErroMotivo(undefined);
-    const problema = problemaDoFormulario(form, cliente?.telefone);
-    if (problema) {
-      setErros({ [problema.campo]: t(`clientes.form.${problema.chave}`) });
+    const problemas = problemasDoFormulario(form, cliente?.telefone);
+    if (Object.keys(problemas).length > 0) {
+      setErros({
+        ...(problemas.nome ? { nome: t(`clientes.form.${problemas.nome}`) } : {}),
+        ...(problemas.telefone ? { telefone: t(`clientes.form.${problemas.telefone}`) } : {}),
+      });
       return;
     }
     const quando = {
@@ -340,7 +344,7 @@ export function ClienteFormModal({
           </button>
         </div>
 
-        <form onSubmit={submeter} className="flex min-h-0 flex-1 flex-col">
+        <form onSubmit={submeter} className="flex min-h-0 flex-1 flex-col" noValidate>
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {conflito && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm" role="alert">
@@ -397,12 +401,13 @@ export function ClienteFormModal({
             <Campo
               id="cliente-nome"
               rotulo={t('clientes.campo_nome')}
+              obrigatorio
               erro={erros.nome}
-              ajuda={t('clientes.form.nome_ou_telefone')}
             >
               <input
                 id="cliente-nome"
                 autoFocus
+                required
                 value={form.nome}
                 onChange={(e) => muda('nome', e.target.value)}
                 placeholder={t('clientes.exemplo_nome')}
@@ -410,11 +415,17 @@ export function ClienteFormModal({
                 className={entrada('nome')}
               />
             </Campo>
-            <Campo id="cliente-telefone" rotulo={t('clientes.campo_telefone')} erro={erros.telefone}>
+            <Campo
+              id="cliente-telefone"
+              rotulo={t('clientes.campo_telefone')}
+              obrigatorio
+              erro={erros.telefone}
+            >
               <input
                 id="cliente-telefone"
                 type="tel"
                 inputMode="tel"
+                required
                 value={form.telefone}
                 onChange={(e) => muda('telefone', e.target.value)}
                 placeholder="+258 84 000 0000"
@@ -422,7 +433,7 @@ export function ClienteFormModal({
                 className={entrada('telefone')}
               />
             </Campo>
-            <Campo id="cliente-email" rotulo={t('clientes.campo_email')} erro={erros.email}>
+            <Campo id="cliente-email" rotulo={t('clientes.form.email_opcional')} erro={erros.email}>
               <input
                 id="cliente-email"
                 type="email"
@@ -431,16 +442,6 @@ export function ClienteFormModal({
                 placeholder={t('clientes.exemplo_email')}
                 aria-invalid={!!erros.email}
                 className={entrada('email')}
-              />
-            </Campo>
-            <Campo id="cliente-nuit" rotulo={t('clientes.campo_nuit')} erro={erros.nuit}>
-              <input
-                id="cliente-nuit"
-                value={form.nuit}
-                onChange={(e) => muda('nuit', e.target.value)}
-                placeholder="000000000"
-                aria-invalid={!!erros.nuit}
-                className={entrada('nuit')}
               />
             </Campo>
 
@@ -479,6 +480,16 @@ export function ClienteFormModal({
                         </option>
                       ))}
                     </select>
+                  </Campo>
+                  <Campo id="cliente-nuit" rotulo={t('clientes.campo_nuit')} erro={erros.nuit}>
+                    <input
+                      id="cliente-nuit"
+                      value={form.nuit}
+                      onChange={(e) => muda('nuit', e.target.value)}
+                      placeholder="000000000"
+                      aria-invalid={!!erros.nuit}
+                      className={entrada('nuit')}
+                    />
                   </Campo>
                   <Campo id="cliente-canal" rotulo={t('clientes.form.canal_origem')} erro={erros.canalOrigem}>
                     <select

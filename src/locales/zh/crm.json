@@ -97,7 +97,10 @@
     "pedidos_online_resumo_other": "{{count}} 笔线上订单 · {{total}}",
     "form": {
       "nome_ou_telefone": "填写姓名或电话其中一项即可。",
+      "nome_obrigatorio": "请填写客户姓名。",
+      "telefone_obrigatorio": "请填写客户电话。",
       "telefone_invalido": "电话号码必须为 7 到 15 位数字。",
+      "email_opcional": "邮箱（可选）",
       "mais_dados": "更多信息",
       "mais_dados_ajuda": "选填。之后可在客户档案中补充。",
       "tipo": "类型",

@@ -99,7 +99,10 @@
     "pedidos_online_resumo_other": "{{count}} online orders · {{total}}",
     "form": {
       "nome_ou_telefone": "The name or the phone number is enough.",
+      "nome_obrigatorio": "Enter the customer's name.",
+      "telefone_obrigatorio": "Enter the customer's phone number.",
       "telefone_invalido": "The phone number must have between 7 and 15 digits.",
+      "email_opcional": "Email (optional)",
       "mais_dados": "More details",
       "mais_dados_ajuda": "Optional. You can complete it later, in the customer record.",
       "tipo": "Type",
