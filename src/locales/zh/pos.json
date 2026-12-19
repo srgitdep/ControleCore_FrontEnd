@@ -100,6 +100,8 @@
     "nome_exemplo": "例如：João Silva",
     "nome_ou_telefone": "填写姓名或电话其中一项即可。",
     "telefone_invalido": "电话号码必须为 7 到 15 位数字。",
+    "usar_este": "使用该客户",
+    "erro_registar": "无法登记客户。",
     "telefone": "电话",
     "telefone_ajuda": "客户下次购买时，将通过它被再次识别。",
     "email": "邮箱",

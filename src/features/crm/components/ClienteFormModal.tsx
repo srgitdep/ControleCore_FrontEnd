@@ -15,8 +15,11 @@ import {
   type CampoSugeridoCliente,
   type CanalComercial,
   type Cliente,
+  type ClienteCoincidente,
   type TipoCliente,
 } from '../api/clientes.api';
+import { duplicadosDoErro } from '../domain/duplicados';
+import { AvisoDuplicados } from './AvisoDuplicados';
 import {
   eCampoDoFormulario,
   formularioDoCliente,
@@ -33,6 +36,9 @@ const ENTRADA =
   'w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900';
 
 const BASICOS: CampoFormularioCliente[] = ['nome', 'telefone', 'email', 'nuit'];
+
+/** Os campos por onde se procuram duplicados: mudá-los torna o aviso antigo inválido. */
+const CONTACTOS: CampoFormularioCliente[] = ['telefone', 'email', 'nuit'];
 
 /** Um campo com rótulo, e por baixo o erro ou a ajuda. */
 function Campo({
@@ -192,6 +198,8 @@ function CampoEtiquetas({
  *   formulário só fecha quando grava.
  * - Se outra pessoa gravou entretanto (409), diz-se — e escolhe-se entre gravar por cima
  *   ou ver a versão actual, em vez de apagar em silêncio o que a outra gravou.
+ * - Ao criar, se já há clientes com o mesmo telefone, e-mail ou NUIT (F1.3), mostram-se:
+ *   abre-se a ficha do que existe, ou cria-se mesmo assim com um motivo.
  *
  * Serve a lista de clientes e a ficha (Visão 360), que passam o cliente na forma que têm.
  */
@@ -199,10 +207,13 @@ export function ClienteFormModal({
   cliente,
   onClose,
   onGuardado,
+  onVerCliente,
 }: {
   cliente?: ClienteEditavel | null;
   onClose: () => void;
   onGuardado?: (cliente: Cliente) => void;
+  /** Abrir a ficha de um cliente que já existe (no aviso de duplicados). */
+  onVerCliente?: (id: string) => void;
 }) {
   const { t } = useTranslation('crm');
   const { hasPermission } = usePermissions();
@@ -213,6 +224,8 @@ export function ClienteFormModal({
   const [erros, setErros] = useState<Partial<Record<CampoFormularioCliente, string>>>({});
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [conflito, setConflito] = useState(false);
+  const [duplicados, setDuplicados] = useState<ClienteCoincidente[] | null>(null);
+  const [erroMotivo, setErroMotivo] = useState<string | undefined>();
 
   const criar = useCreateCliente({ avisarErros: false });
   const actualizar = useUpdateCliente({ avisarErros: false });
@@ -237,6 +250,7 @@ export function ClienteFormModal({
   const muda = <K extends CampoFormularioCliente>(campo: K, valor: FormularioCliente[K]) => {
     setForm((f) => ({ ...f, [campo]: valor }));
     setErros((e) => (e[campo] ? { ...e, [campo]: undefined } : e));
+    if (CONTACTOS.includes(campo)) setDuplicados(null);
   };
 
   const tratarErro = (erro: unknown) => {
@@ -247,9 +261,16 @@ export function ClienteFormModal({
       setConflito(true);
       return;
     }
+    const lista = duplicadosDoErro(erro);
+    if (lista && lista.length > 0) {
+      setDuplicados(lista);
+      return;
+    }
     const mensagem = mensagemDeErro(erro, t('clientes.form.erro_gravar'));
     const campo = resposta?.data?.campo;
-    if (eCampoDoFormulario(campo)) {
+    if (campo === 'motivoDuplicado') {
+      setErroMotivo(mensagem);
+    } else if (eCampoDoFormulario(campo)) {
       setErros((e) => ({ ...e, [campo]: mensagem }));
       if (!BASICOS.includes(campo)) setMaisDados(true);
     } else {
@@ -257,8 +278,12 @@ export function ClienteFormModal({
     }
   };
 
-  const gravar = (versao = cliente?.versao) => {
+  const gravar = (
+    versao = cliente?.versao,
+    duplicado?: { confirmarDuplicado: true; motivoDuplicado: string },
+  ) => {
     setErroGeral(null);
+    setErroMotivo(undefined);
     const problema = problemaDoFormulario(form, cliente?.telefone);
     if (problema) {
       setErros({ [problema.campo]: t(`clientes.form.${problema.chave}`) });
@@ -274,7 +299,7 @@ export function ClienteFormModal({
     if (cliente && versao !== undefined) {
       actualizar.mutate({ id: cliente.id, data: payloadDoFormulario(form, versao) }, quando);
     } else {
-      criar.mutate(payloadDoFormulario(form), quando);
+      criar.mutate({ ...payloadDoFormulario(form), ...duplicado }, quando);
     }
   };
 
@@ -371,6 +396,26 @@ export function ClienteFormModal({
                   </button>
                 </div>
               </div>
+            )}
+
+            {duplicados && duplicados.length > 0 && (
+              <AvisoDuplicados
+                duplicados={duplicados}
+                rotuloAccao={onVerCliente ? t('clientes.duplicados.ver_ficha') : undefined}
+                onAccao={
+                  onVerCliente
+                    ? (id) => {
+                        onVerCliente(id);
+                        onClose();
+                      }
+                    : undefined
+                }
+                onCriarMesmoAssim={(motivo) =>
+                  gravar(undefined, { confirmarDuplicado: true, motivoDuplicado: motivo })
+                }
+                aGravar={aGravar}
+                erroMotivo={erroMotivo}
+              />
             )}
 
             {erroGeral && (
@@ -618,7 +663,7 @@ export function ClienteFormModal({
             </button>
             <button
               type="submit"
-              disabled={aGravar || conflito}
+              disabled={aGravar || conflito || !!duplicados?.length}
               className="flex-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
             >
               {aGravar ? t('comum.a_guardar') : t('comum.guardar')}

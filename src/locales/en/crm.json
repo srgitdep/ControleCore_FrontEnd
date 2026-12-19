@@ -139,6 +139,24 @@
       "CAMPANHA": "Campaign",
       "VISITA": "Visit",
       "OUTRO": "Other"
+    },
+    "duplicados": {
+      "titulo": "This customer may already exist",
+      "texto_one": "There is {{count}} customer with the same phone number, email or NUIT.",
+      "texto_other": "There are {{count}} customers with the same phone number, email or NUIT.",
+      "coincide": {
+        "TELEFONE": "same phone",
+        "EMAIL": "same email",
+        "NUIT": "same NUIT"
+      },
+      "ver_ficha": "View record",
+      "usar_este": "Use this customer",
+      "e_outro": "It's a different customer",
+      "motivo": "Why is this a different customer?",
+      "motivo_exemplo": "E.g.: mother and daughter share the phone",
+      "motivo_ajuda": "It is recorded, and the pair goes to the duplicates queue for someone to confirm.",
+      "motivo_curto": "Write at least 3 letters.",
+      "criar_mesmo_assim": "Create anyway"
     }
   },
   "analise": {

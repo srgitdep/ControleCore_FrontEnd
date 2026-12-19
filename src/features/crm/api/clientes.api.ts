@@ -397,11 +397,31 @@ export interface CriarClienteDto extends DadosComerciaisCliente {
   nuit?: string | null;
   lojaOrigemId?: string | null;
   responsavelId?: string | null;
+  /** Criar mesmo havendo clientes com o mesmo telefone, e-mail ou NUIT (ver `ClienteCoincidente`). */
+  confirmarDuplicado?: boolean;
+  /** Porque é outro cliente; obrigatório com `confirmarDuplicado`. */
+  motivoDuplicado?: string;
 }
 
 /** Uma edição leva a versão lida: se outra pessoa gravou entretanto, a API responde 409. */
-export interface ActualizarClienteDto extends CriarClienteDto {
+export interface ActualizarClienteDto extends Omit<CriarClienteDto, 'confirmarDuplicado' | 'motivoDuplicado'> {
   versao?: number;
+}
+
+/** O que um cliente existente tem em comum com o cadastro novo. */
+export type CampoCoincidente = 'TELEFONE' | 'EMAIL' | 'NUIT';
+
+/**
+ * Um cliente que já existe com o mesmo telefone, e-mail ou NUIT, como vem no 409
+ * `crm.cliente.possivel_duplicado` (plano §4.17, F1.3): os contactos já vêm mascarados.
+ */
+export interface ClienteCoincidente {
+  id: string;
+  nome: string | null;
+  telefone: string | null;
+  email: string | null;
+  nuit: string | null;
+  coincide: CampoCoincidente[];
 }
 
 /** Os campos com sugestões ao escrever: os valores que a empresa já usa. */
@@ -571,6 +591,8 @@ export const registarClienteNoBalcao = async (payload: {
   email?: string;
   nuit?: string;
   canaisConsentidos?: CanalComunicacao[];
+  confirmarDuplicado?: boolean;
+  motivoDuplicado?: string;
 }): Promise<Cliente> => {
   const { data } = await api.post('/crm/identidade/clientes', payload);
   return data;

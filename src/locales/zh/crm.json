@@ -137,6 +137,23 @@
       "CAMPANHA": "营销活动",
       "VISITA": "拜访",
       "OUTRO": "其他"
+    },
+    "duplicados": {
+      "titulo": "该客户可能已存在",
+      "texto_other": "有 {{count}} 位客户的电话、电子邮件或 NUIT 相同。",
+      "coincide": {
+        "TELEFONE": "电话相同",
+        "EMAIL": "电子邮件相同",
+        "NUIT": "NUIT 相同"
+      },
+      "ver_ficha": "查看档案",
+      "usar_este": "使用该客户",
+      "e_outro": "这是另一位客户",
+      "motivo": "为何这是另一位客户？",
+      "motivo_exemplo": "例如：母女共用一个电话",
+      "motivo_ajuda": "此说明会被记录，这对客户将进入重复队列，等待他人确认。",
+      "motivo_curto": "请至少填写 3 个字。",
+      "criar_mesmo_assim": "仍然创建"
     }
   },
   "analise": {

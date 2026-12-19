@@ -100,6 +100,8 @@
     "nome_exemplo": "E.g.: John Smith",
     "nome_ou_telefone": "The name or the phone number is enough.",
     "telefone_invalido": "The phone number must have between 7 and 15 digits.",
+    "usar_este": "Use this customer",
+    "erro_registar": "Could not register the customer.",
     "telefone": "Phone",
     "telefone_ajuda": "This is how the customer is recognised on their next purchase.",
     "email": "Email",

@@ -234,7 +234,7 @@ export function useRemoverIdentidade(clienteId: string) {
   });
 }
 
-export function useRegistarClienteNoBalcao() {
+export function useRegistarClienteNoBalcao({ avisarErros = true }: OpcoesMutacaoCliente = {}) {
   const { t } = useTranslation('crm');
   const queryClient = useQueryClient();
 
@@ -245,7 +245,7 @@ export function useRegistarClienteNoBalcao() {
       queryClient.invalidateQueries({ queryKey: ['clientes-search'] });
     },
     onError: (error: any) => {
-      toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
+      if (avisarErros) toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
     },
   });
 }

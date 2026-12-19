@@ -441,6 +441,7 @@ export function ClientesPage() {
         <ClienteFormModal
           cliente={editingCliente}
           onClose={() => { setShowModal(false); setEditingCliente(null); }}
+          onVerCliente={handleSelectCliente}
         />
       )}
 

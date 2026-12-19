@@ -139,6 +139,24 @@
       "CAMPANHA": "Campanha",
       "VISITA": "Visita",
       "OUTRO": "Outro"
+    },
+    "duplicados": {
+      "titulo": "Este cliente pode já existir",
+      "texto_one": "Há {{count}} cliente com o mesmo telefone, e-mail ou NUIT.",
+      "texto_other": "Há {{count}} clientes com o mesmo telefone, e-mail ou NUIT.",
+      "coincide": {
+        "TELEFONE": "mesmo telefone",
+        "EMAIL": "mesmo e-mail",
+        "NUIT": "mesmo NUIT"
+      },
+      "ver_ficha": "Ver ficha",
+      "usar_este": "Usar este cliente",
+      "e_outro": "É outro cliente",
+      "motivo": "Porque é outro cliente?",
+      "motivo_exemplo": "Ex.: mãe e filha partilham o telefone",
+      "motivo_ajuda": "Fica registado, e o par vai para a fila de duplicados para alguém confirmar.",
+      "motivo_curto": "Escreva pelo menos 3 letras.",
+      "criar_mesmo_assim": "Criar mesmo assim"
     }
   },
   "analise": {
