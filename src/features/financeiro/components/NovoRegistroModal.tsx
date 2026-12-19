@@ -8,6 +8,7 @@ import { suppliersApi } from '@/features/fornecedores';
 import { useSearchClientes } from '@/features/crm';
 import { useDebounce } from '@/shared/hooks';
 import type { TipoLancamento } from '../types';
+import { nomeDeExibicao } from '@/shared/utils';
 
 interface Props {
   tipo: TipoLancamento;
@@ -172,11 +173,11 @@ export function NovoRegistroModal({ tipo, onClose }: Props) {
                             type="button"
                             onClick={() => {
                               setClienteId(c.id);
-                              setNomeContraparte(c.nome);
+                              setNomeContraparte(nomeDeExibicao(c));
                             }}
                             className="flex w-full items-center px-4 py-2 text-left text-sm hover:bg-slate-50"
                           >
-                            {c.nome}
+                            {nomeDeExibicao(c)}
                           </button>
                         ))}
                   </div>

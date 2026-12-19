@@ -50,7 +50,7 @@
     "nome_obrigatorio": "O nome é obrigatório.",
     "editar_cliente": "Editar Cliente",
     "novo_cliente": "Novo Cliente",
-    "campo_nome": "Nome Completo *",
+    "campo_nome": "Nome",
     "exemplo_nome": "Ex: João Silva",
     "campo_telefone": "Telefone",
     "campo_email": "Email",
@@ -95,7 +95,51 @@
     "pedidos_online_one": "{{count}} pedido",
     "pedidos_online_other": "{{count}} pedidos",
     "pedidos_online_resumo_one": "{{count}} pedido online · {{total}}",
-    "pedidos_online_resumo_other": "{{count}} pedidos online · {{total}}"
+    "pedidos_online_resumo_other": "{{count}} pedidos online · {{total}}",
+    "form": {
+      "nome_ou_telefone": "Basta o nome ou o telefone.",
+      "telefone_invalido": "O telefone tem de ter entre 7 e 15 algarismos.",
+      "mais_dados": "Mais dados",
+      "mais_dados_ajuda": "Opcional. Pode completar depois, na ficha do cliente.",
+      "tipo": "Tipo",
+      "canal_origem": "Como chegou",
+      "referencia_origem": "Referência",
+      "referencia_exemplo": "Quem indicou, que campanha, que evento",
+      "zona": "Zona ou bairro",
+      "cidade": "Cidade",
+      "pais": "País",
+      "pais_exemplo": "MZ",
+      "loja_origem": "Loja de origem",
+      "responsavel": "Responsável",
+      "nenhum": "—",
+      "sem_permissao_mudar": "Sem permissão para mudar este campo.",
+      "etiquetas": "Etiquetas",
+      "etiquetas_ajuda": "Escreva e carregue em Enter para juntar.",
+      "etiqueta_remover": "Remover {{etiqueta}}",
+      "perfil_comercial": "Perfil comercial",
+      "perfil_exemplo": "Ex.: revendedor, consumidor final",
+      "conflito_titulo": "Outra pessoa alterou este cliente",
+      "conflito_texto": "Gravou enquanto editava. O que escreveu continua aqui: pode gravar por cima, ou fechar e ver a versão actual.",
+      "conflito_gravar_por_cima": "Gravar por cima",
+      "conflito_ver_actual": "Fechar e ver a versão actual",
+      "erro_gravar": "Não foi possível gravar o cliente."
+    },
+    "tipo_cliente": {
+      "PESSOA": "Pessoa",
+      "EMPRESA": "Empresa"
+    },
+    "canal_comercial": {
+      "BALCAO": "Balcão",
+      "TELEFONE": "Telefone",
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "E-mail",
+      "ONLINE": "Loja online",
+      "REDES_SOCIAIS": "Redes sociais",
+      "INDICACAO": "Indicação",
+      "CAMPANHA": "Campanha",
+      "VISITA": "Visita",
+      "OUTRO": "Outro"
+    }
   },
   "analise": {
     "urgencia_urgente": "Agir agora",
@@ -483,7 +527,22 @@
     "col_data": "Data",
     "col_itens": "Itens",
     "col_estado": "Estado",
-    "sem_actividade": "Ainda sem actividade registada. As compras passam a aparecer aqui à medida que acontecem."
+    "sem_actividade": "Ainda sem actividade registada. As compras passam a aparecer aqui à medida que acontecem.",
+    "comercial": {
+      "titulo": "Dados comerciais",
+      "vazio": "Ainda sem dados comerciais.",
+      "completar": "Completar",
+      "editar": "Editar",
+      "editar_cliente": "Editar cliente",
+      "sem_nome": "Sem nome registado",
+      "tipo": "Tipo",
+      "origem": "Como chegou",
+      "localizacao": "Localização",
+      "loja_origem": "Loja de origem",
+      "responsavel": "Responsável",
+      "etiquetas": "Etiquetas",
+      "perfil": "Perfil comercial"
+    }
   },
   "compras_online": {
     "titulo": "Compras na loja online",

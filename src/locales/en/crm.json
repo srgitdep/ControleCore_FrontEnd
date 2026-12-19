@@ -50,7 +50,7 @@
     "nome_obrigatorio": "The name is required.",
     "editar_cliente": "Edit Customer",
     "novo_cliente": "New Customer",
-    "campo_nome": "Full Name *",
+    "campo_nome": "Name",
     "exemplo_nome": "E.g. João Silva",
     "campo_telefone": "Phone",
     "campo_email": "Email",
@@ -95,7 +95,51 @@
     "pedidos_online_one": "{{count}} order",
     "pedidos_online_other": "{{count}} orders",
     "pedidos_online_resumo_one": "{{count}} online order · {{total}}",
-    "pedidos_online_resumo_other": "{{count}} online orders · {{total}}"
+    "pedidos_online_resumo_other": "{{count}} online orders · {{total}}",
+    "form": {
+      "nome_ou_telefone": "The name or the phone number is enough.",
+      "telefone_invalido": "The phone number must have between 7 and 15 digits.",
+      "mais_dados": "More details",
+      "mais_dados_ajuda": "Optional. You can complete it later, in the customer record.",
+      "tipo": "Type",
+      "canal_origem": "How they found us",
+      "referencia_origem": "Reference",
+      "referencia_exemplo": "Who referred them, which campaign, which event",
+      "zona": "Area or neighbourhood",
+      "cidade": "City",
+      "pais": "Country",
+      "pais_exemplo": "MZ",
+      "loja_origem": "Store of origin",
+      "responsavel": "Account owner",
+      "nenhum": "—",
+      "sem_permissao_mudar": "You don't have permission to change this field.",
+      "etiquetas": "Tags",
+      "etiquetas_ajuda": "Type and press Enter to add.",
+      "etiqueta_remover": "Remove {{etiqueta}}",
+      "perfil_comercial": "Commercial profile",
+      "perfil_exemplo": "E.g.: reseller, end consumer",
+      "conflito_titulo": "Someone else changed this customer",
+      "conflito_texto": "They saved while you were editing. What you typed is still here: you can save over it, or close and see the current version.",
+      "conflito_gravar_por_cima": "Save over it",
+      "conflito_ver_actual": "Close and see the current version",
+      "erro_gravar": "Could not save the customer."
+    },
+    "tipo_cliente": {
+      "PESSOA": "Person",
+      "EMPRESA": "Company"
+    },
+    "canal_comercial": {
+      "BALCAO": "Counter",
+      "TELEFONE": "Phone",
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Email",
+      "ONLINE": "Online store",
+      "REDES_SOCIAIS": "Social media",
+      "INDICACAO": "Referral",
+      "CAMPANHA": "Campaign",
+      "VISITA": "Visit",
+      "OUTRO": "Other"
+    }
   },
   "analise": {
     "urgencia_urgente": "Act now",
@@ -483,7 +527,22 @@
     "col_data": "Date",
     "col_itens": "Items",
     "col_estado": "Status",
-    "sem_actividade": "No activity recorded yet. Purchases will appear here as they happen."
+    "sem_actividade": "No activity recorded yet. Purchases will appear here as they happen.",
+    "comercial": {
+      "titulo": "Commercial details",
+      "vazio": "No commercial details yet.",
+      "completar": "Complete",
+      "editar": "Edit",
+      "editar_cliente": "Edit customer",
+      "sem_nome": "No name on record",
+      "tipo": "Type",
+      "origem": "How they found us",
+      "localizacao": "Location",
+      "loja_origem": "Store of origin",
+      "responsavel": "Account owner",
+      "etiquetas": "Tags",
+      "perfil": "Commercial profile"
+    }
   },
   "compras_online": {
     "titulo": "Online store purchases",

@@ -38,6 +38,9 @@ import {
   resgatarPontos,
   ajustarPontos,
   sugerirMensagens,
+  listarSugestoesCliente,
+  type ActualizarClienteDto,
+  type CampoSugeridoCliente,
   type CanalComunicacao,
   type OrigemCliente,
   type DimensaoSegmento,
@@ -83,7 +86,15 @@ export function useSearchClientes(search: string) {
   });
 }
 
-export function useCreateCliente() {
+/**
+ * `avisarErros: false` quando o ecrã mostra o erro ele próprio, junto ao campo (o
+ * formulário de cliente): senão o mesmo erro aparecia duas vezes.
+ */
+interface OpcoesMutacaoCliente {
+  avisarErros?: boolean;
+}
+
+export function useCreateCliente({ avisarErros = true }: OpcoesMutacaoCliente = {}) {
   const { t } = useTranslation('crm');
   const queryClient = useQueryClient();
 
@@ -93,28 +104,44 @@ export function useCreateCliente() {
       toast.success(t('hooks.cliente_registado'));
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       queryClient.invalidateQueries({ queryKey: ['clientes-search'] });
+      queryClient.invalidateQueries({ queryKey: ['clientes-sugestoes'] });
     },
     onError: (error: any) => {
-      toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
+      if (avisarErros) toast.error(mensagemDeErro(error, t('hooks.erro_registar_cliente')));
     }
   });
 }
 
-export function useUpdateCliente() {
+export function useUpdateCliente({ avisarErros = true }: OpcoesMutacaoCliente = {}) {
   const { t } = useTranslation('crm');
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => atualizarCliente(id, data),
+    mutationFn: ({ id, data }: { id: string; data: ActualizarClienteDto }) => atualizarCliente(id, data),
     onSuccess: (_, variables) => {
       toast.success(t('hooks.cliente_actualizado'));
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       queryClient.invalidateQueries({ queryKey: ['cliente', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['cliente-360', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['clientes-search'] });
+      queryClient.invalidateQueries({ queryKey: ['clientes-sugestoes'] });
     },
     onError: (error: any) => {
-      toast.error(mensagemDeErro(error, t('hooks.erro_actualizar_cliente')));
+      if (avisarErros) toast.error(mensagemDeErro(error, t('hooks.erro_actualizar_cliente')));
     }
+  });
+}
+
+/**
+ * Os valores que a empresa já usa num campo do cliente (zona, cidade, etiquetas, perfil),
+ * para sugerir ao escrever e não nascerem «Polana» e «polana» como duas zonas.
+ */
+export function useSugestoesCliente(campo: CampoSugeridoCliente, termo: string, enabled = true) {
+  return useQuery({
+    queryKey: ['clientes-sugestoes', campo, termo],
+    queryFn: () => listarSugestoesCliente(campo, termo || undefined),
+    enabled,
+    staleTime: 5 * 60_000,
   });
 }
 

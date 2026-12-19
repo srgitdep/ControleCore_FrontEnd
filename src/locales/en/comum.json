@@ -28,5 +28,8 @@
     "sem_numero": "The password must contain at least one number.",
     "comum": "That password is too common. Choose another one.",
     "regra": "At least 8 characters, with letters and numbers."
+  },
+  "cliente": {
+    "sem_nome": "Unnamed customer"
   }
 }

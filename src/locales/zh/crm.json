@@ -50,7 +50,7 @@
     "nome_obrigatorio": "姓名为必填项。",
     "editar_cliente": "编辑客户",
     "novo_cliente": "新建客户",
-    "campo_nome": "姓名全称 *",
+    "campo_nome": "姓名",
     "exemplo_nome": "例如：João Silva",
     "campo_telefone": "电话",
     "campo_email": "邮箱",
@@ -93,7 +93,51 @@
     "col_origem": "来源",
     "col_compras_online": "线上购买",
     "pedidos_online_other": "{{count}} 单",
-    "pedidos_online_resumo_other": "{{count}} 笔线上订单 · {{total}}"
+    "pedidos_online_resumo_other": "{{count}} 笔线上订单 · {{total}}",
+    "form": {
+      "nome_ou_telefone": "填写姓名或电话其中一项即可。",
+      "telefone_invalido": "电话号码必须为 7 到 15 位数字。",
+      "mais_dados": "更多信息",
+      "mais_dados_ajuda": "选填。之后可在客户档案中补充。",
+      "tipo": "类型",
+      "canal_origem": "来源渠道",
+      "referencia_origem": "来源说明",
+      "referencia_exemplo": "谁推荐的、哪个活动、哪次展会",
+      "zona": "区域或街区",
+      "cidade": "城市",
+      "pais": "国家",
+      "pais_exemplo": "MZ",
+      "loja_origem": "来源门店",
+      "responsavel": "负责人",
+      "nenhum": "—",
+      "sem_permissao_mudar": "您没有修改此字段的权限。",
+      "etiquetas": "标签",
+      "etiquetas_ajuda": "输入后按回车添加。",
+      "etiqueta_remover": "移除 {{etiqueta}}",
+      "perfil_comercial": "商业类型",
+      "perfil_exemplo": "例如：经销商、终端消费者",
+      "conflito_titulo": "其他人修改了该客户",
+      "conflito_texto": "在您编辑期间，对方已保存。您填写的内容仍在此处：可以覆盖保存，或关闭后查看当前版本。",
+      "conflito_gravar_por_cima": "覆盖保存",
+      "conflito_ver_actual": "关闭并查看当前版本",
+      "erro_gravar": "无法保存客户。"
+    },
+    "tipo_cliente": {
+      "PESSOA": "个人",
+      "EMPRESA": "企业"
+    },
+    "canal_comercial": {
+      "BALCAO": "柜台",
+      "TELEFONE": "电话",
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "电子邮件",
+      "ONLINE": "网店",
+      "REDES_SOCIAIS": "社交媒体",
+      "INDICACAO": "推荐",
+      "CAMPANHA": "营销活动",
+      "VISITA": "拜访",
+      "OUTRO": "其他"
+    }
   },
   "analise": {
     "urgencia_urgente": "立即行动",
@@ -477,7 +521,22 @@
     "col_data": "日期",
     "col_itens": "项目数",
     "col_estado": "状态",
-    "sem_actividade": "还没有登记任何动态。购买发生后，会陆续显示在这里。"
+    "sem_actividade": "还没有登记任何动态。购买发生后，会陆续显示在这里。",
+    "comercial": {
+      "titulo": "商业信息",
+      "vazio": "暂无商业信息。",
+      "completar": "补充",
+      "editar": "编辑",
+      "editar_cliente": "编辑客户",
+      "sem_nome": "未登记姓名",
+      "tipo": "类型",
+      "origem": "来源渠道",
+      "localizacao": "所在地",
+      "loja_origem": "来源门店",
+      "responsavel": "负责人",
+      "etiquetas": "标签",
+      "perfil": "商业类型"
+    }
   },
   "compras_online": {
     "titulo": "网上商店购买",

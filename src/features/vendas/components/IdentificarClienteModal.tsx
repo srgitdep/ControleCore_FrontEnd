@@ -3,7 +3,7 @@ import { Check, Loader2, Search, UserPlus, X } from 'lucide-react';
 import { useSearchClientes, useRegistarClienteNoBalcao } from '@/features/crm';
 import type { CanalComunicacao, Cliente } from '@/features/crm';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/shared/utils';
+import { cn, nomeDeExibicao, telefoneValido } from '@/shared/utils';
 
 /**
  * Canais que o cliente pode aceitar no balcão.
@@ -49,8 +49,13 @@ export function IdentificarClienteModal({
   const { data: resultados, isFetching } = useSearchClientes(procura);
   const criar = useRegistarClienteNoBalcao();
 
-  const temTelefone = novo.telefone.trim().length > 0;
+  const nomeEscrito = novo.nome.trim();
+  const telefoneEscrito = novo.telefone.trim();
+  const temTelefone = telefoneEscrito.length > 0;
   const temEmail = novo.email.trim().length > 0;
+  // Basta o nome ou o telefone (plano §4.17): ao balcão, muitas vezes só se sabe o número.
+  const telefoneInvalido = temTelefone && !telefoneValido(telefoneEscrito);
+  const podeRegistar = (nomeEscrito.length > 0 || temTelefone) && !telefoneInvalido;
 
   /** Um canal só se pode consentir se houver por onde o usar. */
   const canalUsavel = (precisaDe: 'telefone' | 'email') =>
@@ -66,7 +71,7 @@ export function IdentificarClienteModal({
 
   const registar = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!novo.nome.trim()) return;
+    if (!podeRegistar) return;
 
     // Só envia consentimentos de canais que o cliente pode mesmo receber: um
     // consentimento de SMS sem telefone seria um registo falso.
@@ -77,8 +82,8 @@ export function IdentificarClienteModal({
 
     criar.mutate(
       {
-        nome: novo.nome.trim(),
-        telefone: novo.telefone.trim() || undefined,
+        nome: nomeEscrito || undefined,
+        telefone: telefoneEscrito || undefined,
         email: novo.email.trim() || undefined,
         canaisConsentidos: consentidos.length > 0 ? consentidos : undefined,
       },
@@ -128,6 +133,7 @@ export function IdentificarClienteModal({
                 placeholder={t('identificar.nome_exemplo')}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
+              <p className="mt-1.5 text-xs text-slate-400">{t('identificar.nome_ou_telefone')}</p>
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">{t('identificar.telefone')}</label>
@@ -136,11 +142,19 @@ export function IdentificarClienteModal({
                 value={novo.telefone}
                 onChange={(e) => setNovo((n) => ({ ...n, telefone: e.target.value }))}
                 placeholder="+258 84 000 0000"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
+                aria-invalid={telefoneInvalido}
+                className={cn(
+                  'w-full rounded-lg border px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-blue-600',
+                  telefoneInvalido ? 'border-rose-400' : 'border-slate-300',
+                )}
               />
-              <p className="mt-1.5 text-xs text-slate-400">
-                {t('identificar.telefone_ajuda')}
-              </p>
+              {telefoneInvalido ? (
+                <p className="mt-1.5 text-xs text-rose-600">{t('identificar.telefone_invalido')}</p>
+              ) : (
+                <p className="mt-1.5 text-xs text-slate-400">
+                  {t('identificar.telefone_ajuda')}
+                </p>
+              )}
             </div>
 
             <div>
@@ -223,7 +237,7 @@ export function IdentificarClienteModal({
               </button>
               <button
                 type="submit"
-                disabled={criar.isPending || !novo.nome.trim()}
+                disabled={criar.isPending || !podeRegistar}
                 className="flex-1 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {criar.isPending ? t('identificar.a_registar') : t('identificar.registar_associar')}
@@ -271,7 +285,7 @@ export function IdentificarClienteModal({
                       )}
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-slate-900">{c.nome}</p>
+                        <p className="truncate font-semibold text-slate-900">{nomeDeExibicao(c)}</p>
                         <p className="truncate text-sm text-slate-500">
                           {c.telefone || c.email || c.nuit || t('identificar.sem_contacto')}
                         </p>

@@ -6,6 +6,7 @@ import {
   Calendar,
   ChevronLeft,
   CreditCard,
+  Edit2,
   Fingerprint,
   Mail,
   MessageSquare,
@@ -37,8 +38,10 @@ import type {
 } from '../api/clientes.api';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { cn, formatData, formatDataHora, formatInteiro, formatMoeda } from '@/shared/utils';
+import { cn, formatData, formatDataHora, formatInteiro, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
+import { usePermissions } from '@/features/auth';
+import { ClienteFormModal } from './ClienteFormModal';
 
 const moeda = (valor: number) => formatMoeda(Number(valor));
 
@@ -271,6 +274,9 @@ export function Visao360Panel({
 }) {
   const { t } = useTranslation('crm');
   const { data: visao, isLoading, isError } = useVisao360(clienteId);
+  const { hasPermission } = usePermissions();
+  const podeEditar = hasPermission('write', 'clientes');
+  const [aEditar, setAEditar] = useState(false);
   const [showIdentidade, setShowIdentidade] = useState(false);
   // O `confirm()` nativo do browser bloqueia a janela e não se estiliza; o
   // projecto já tem um `ConfirmDialog` para isto.
@@ -303,12 +309,28 @@ export function Visao360Panel({
 
   return (
     <div className="flex h-full flex-col">
-      <Cabecalho visao={visao} onBack={onBack} />
+      <Cabecalho visao={visao} onBack={onBack} onEditar={podeEditar ? () => setAEditar(true) : undefined} />
 
       <div className="custom-scrollbar flex-1 space-y-6 overflow-y-auto p-5">
         <Recomendacao visao={visao} />
 
         <Comportamento visao={visao} />
+
+        <Seccao
+          titulo={t('visao.comercial.titulo')}
+          accao={
+            podeEditar ? (
+              <button
+                onClick={() => setAEditar(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                <Edit2 size={13} /> {t('visao.comercial.editar')}
+              </button>
+            ) : undefined
+          }
+        >
+          <DadosComerciais visao={visao} onCompletar={podeEditar ? () => setAEditar(true) : undefined} />
+        </Seccao>
 
         {extra}
 
@@ -379,6 +401,8 @@ export function Visao360Panel({
         </Seccao>
       </div>
 
+      {aEditar && <ClienteFormModal cliente={visao.cliente} onClose={() => setAEditar(false)} />}
+
       {showIdentidade && (
         <IdentidadeModal
           onClose={() => setShowIdentidade(false)}
@@ -408,7 +432,16 @@ export function Visao360Panel({
 
 // ──── Blocos do painel ────────────────────────────────────────────────────────
 
-function Cabecalho({ visao, onBack }: { visao: Visao360; onBack: () => void }) {
+function Cabecalho({
+  visao,
+  onBack,
+  onEditar,
+}: {
+  visao: Visao360;
+  onBack: () => void;
+  /** Ausente quando quem vê não pode editar clientes. */
+  onEditar?: () => void;
+}) {
   const { t } = useTranslation('crm');
   const { cliente, comportamento } = visao;
   const estado = ESTADOS[comportamento.estado];
@@ -421,7 +454,13 @@ function Cabecalho({ visao, onBack }: { visao: Visao360; onBack: () => void }) {
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-lg font-bold text-slate-900">{cliente.nome}</h2>
+            <h2 className="truncate text-lg font-bold text-slate-900">{nomeDeExibicao(cliente)}</h2>
+            {/* Sem nome, o título é o telefone: diz-se que falta, para alguém o pedir. */}
+            {!cliente.nome?.trim() && (
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-500">
+                {t('visao.comercial.sem_nome')}
+              </span>
+            )}
             <span
               title={t(estado.descricao)}
               className={cn('rounded-full border px-2 py-0.5 text-xs font-semibold', estado.classe)}
@@ -440,11 +479,82 @@ function Cabecalho({ visao, onBack }: { visao: Visao360; onBack: () => void }) {
               ` · ${t('visao.loja_habitual', { nome: comportamento.lojaPreferidaNome })}`}
           </p>
         </div>
+        {onEditar && (
+          <button
+            onClick={onEditar}
+            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            aria-label={t('visao.comercial.editar_cliente')}
+            title={t('visao.comercial.editar_cliente')}
+          >
+            <Edit2 size={16} />
+          </button>
+        )}
         <div className="shrink-0 text-right">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('visao.pontos')}</p>
           <p className="text-lg font-bold tabular-nums text-amber-600">{cliente.pontos}</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Os dados comerciais do cliente (plano §4.17, F1.2): quem é, por onde chegou, onde está,
+ * quem o acompanha. Só o que está preenchido; vazio, convida a completar.
+ */
+function DadosComerciais({ visao, onCompletar }: { visao: Visao360; onCompletar?: () => void }) {
+  const { t } = useTranslation('crm');
+  const c = visao.cliente;
+  const etiquetas = c.etiquetas ?? [];
+  const origem = [c.canalOrigem && t(`clientes.canal_comercial.${c.canalOrigem}`), c.referenciaOrigem]
+    .filter(Boolean)
+    .join(' · ');
+  const localizacao = [c.zona, c.cidade, c.pais].filter(Boolean).join(', ');
+
+  const linhas = [
+    { rotulo: t('visao.comercial.tipo'), valor: c.tipo ? t(`clientes.tipo_cliente.${c.tipo}`) : '' },
+    { rotulo: t('visao.comercial.origem'), valor: origem },
+    { rotulo: t('visao.comercial.localizacao'), valor: localizacao },
+    { rotulo: t('visao.comercial.loja_origem'), valor: c.lojaOrigem?.nome ?? '' },
+    { rotulo: t('visao.comercial.responsavel'), valor: c.responsavel?.nome ?? '' },
+    { rotulo: t('visao.comercial.perfil'), valor: c.perfilComercial ?? '' },
+  ].filter((l) => l.valor);
+
+  if (linhas.length === 0 && etiquetas.length === 0) {
+    return (
+      <Vazio>
+        {t('visao.comercial.vazio')}
+        {onCompletar && (
+          <button onClick={onCompletar} className="ml-1.5 font-medium text-slate-700 underline">
+            {t('visao.comercial.completar')}
+          </button>
+        )}
+      </Vazio>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+        {linhas.map((l) => (
+          <div key={l.rotulo}>
+            <dt className="text-xs text-slate-400">{l.rotulo}</dt>
+            <dd className="text-sm text-slate-800">{l.valor}</dd>
+          </div>
+        ))}
+      </dl>
+      {etiquetas.length > 0 && (
+        <div className={cn(linhas.length > 0 && 'mt-3 border-t border-slate-100 pt-3')}>
+          <p className="mb-1.5 text-xs text-slate-400">{t('visao.comercial.etiquetas')}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {etiquetas.map((e) => (
+              <span key={e} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                {e}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
