@@ -52,8 +52,8 @@
 
 **Fase 125 — CRM comercial, F0 e F1: fundações e cadastro progressivo** (plano completo em **§4.17**, aprovado em 2026-12-19; branch `feat/crm-comercial-fundacoes` nos dois repositórios, backend primeiro). Pára no fim da F1 para validação antes da F2.
 
-- [ ] **F0.1 — Permissões.** Recursos `oportunidades` (read/write/manage) e `crm_regras` (manage) no catálogo; a migração cria as linhas e dá, perfil a perfil, `X:oportunidades` a quem tem `X:clientes` e `manage:crm_regras` a quem tem `manage:clientes`.
-- [ ] **F0.2 — Motivos comerciais.** Tabela `crm_motivos` (perda, espera, procura), com os motivos iniciais da especificação criados por empresa à primeira leitura; desactivar sem apagar; `GET/POST/PATCH /crm/motivos`; secção «Motivos» nas Definições do CRM.
+- [x] **F0.1 — Permissões.** Recursos `oportunidades` (read/write/manage) e `crm_regras` (manage) no catálogo; a migração cria as linhas e dá, perfil a perfil, `X:oportunidades` a quem tem `X:clientes` e `manage:crm_regras` a quem tem `manage:clientes`.
+- [x] **F0.2 — Motivos comerciais.** Tabela `crm_motivos` (perda, espera, procura), com os motivos iniciais da especificação criados por empresa à primeira leitura; desactivar sem apagar; `GET/POST/PATCH /crm/motivos`; secção «Motivos» nas Definições do CRM.
 - [ ] **F1.1 — Cadastro mínimo.** `clientes.nome` opcional; nome ou telefone obrigatório, validado no servidor nas duas rotas de criação e na edição; `nomeDeExibicao` no backend e no frontend em vez de `cliente.nome` cru.
 - [ ] **F1.2 — Dados do cadastro.** Tipo (pessoa/empresa/por classificar), zona, cidade, país, canal e referência de origem, loja de origem, responsável, etiquetas e perfil comercial; `versao` com 409 `crm.conflito_versao` na edição concorrente.
 - [ ] **F1.3 — Duplicados na criação.** A criação devolve as fichas coincidentes (telefone, e-mail, NUIT) da mesma empresa; criar mesmo assim exige motivo, e o par fica na fila de fusão.
