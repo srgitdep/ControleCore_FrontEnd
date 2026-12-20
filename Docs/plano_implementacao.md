@@ -3020,7 +3020,7 @@ esse merge trouxe.
 
   > **Verificação.** Backend: `tsc`, 435 suites (5405 testes, incluindo `rentabilidade-lojas.spec.ts` e `inventory-loss.listener.spec.ts`), `nest build` limpo. Frontend: `tsc`, 53 ficheiros (687 testes, incl. `paridade.test.ts` e `rentabilidade.test.ts`), `oxlint` sem nada nos ficheiros mexidos, `tsc -b && vite build` limpo; o separador renderizado com dados de exemplo em `pt`, `en` e `zh`, sem chaves por traduzir.
   >
-  > **Notas de deploy.** Migração aditiva `20261220100000_rentabilidade_lojas` (16 valores de `CategoriaDespesa`, `users.lojaId`, `recibos_vencimento.lojaId`), **ainda não aplicada em produção** à data do merge: a máquina do merge não tinha credenciais da base nem `pg_dump`. Corre no arranque do Fly.io (`prisma migrate deploy` no `CMD` do `Dockerfile`); fazer o `pg_dump` antes do push. Backend primeiro; frontend só depois de `GET /api/v1/health` responder 200 (o frontend antigo continua a funcionar com o backend novo).
+  > **Notas de deploy.** Migração aditiva `20261220100000_rentabilidade_lojas` (16 valores de `CategoriaDespesa`, `users.lojaId`, `recibos_vencimento.lojaId`), **aplicada em produção a 2026-12-20 pelo arranque do Fly.io** (`prisma migrate deploy` no `CMD` do `Dockerfile`), no deploy do merge `214e3fa` (Actions `50635980780`, máquina `8656465f714468` saudável às 14:22 UTC). **Sem `pg_dump` antes**, por decisão do utilizador: a máquina do merge não tinha credenciais da base nem `pg_dump`. Confirmação indirecta: o `CMD` só arranca a API se a migração passar, e a rota nova passou de 404 a 401 (existe, pede sessão), com `GET /api/v1/health` a 200. Frontend publicado depois (merge `2d3fce7`, Vercel).
 
 ---
 
@@ -3556,7 +3556,7 @@ Plano completo em **§4.17** (aprovado em 2026-12-19). Uma branch por fase nos d
 Plano completo em **§4.18** (aprovado em 2026-12-20).
 
 - [x] **Custos e rentabilidade por loja** (Fase 130). Separador no Financeiro com o resultado de cada loja no mês ou acumulado, a sede à parte, o stock investido, salários do RH e categorias de custo alargadas. *(Concluída em 2026-12-20, Fase 130.)*
-- [ ] **Depois do deploy da Fase 130.** Confirmar que a migração `20261220100000_rentabilidade_lojas` correu (`prisma migrate status`); indicar no RH a loja de cada funcionário (até lá, os salários contam na sede); rever o separador no browser com dados reais.
+- [ ] **Depois do deploy da Fase 130.** Confirmar directamente que a migração `20261220100000_rentabilidade_lojas` está registada (`prisma migrate status` ou `_prisma_migrations`; só foi confirmada de forma indirecta); indicar no RH a loja de cada funcionário (até lá, os salários contam na sede); rever o separador no browser com dados reais.
 - [ ] **`Venda.grossMargin` inclui o IVA.** É `totalFinal − taxaEntrega − totalCogs`, e `totalFinal` traz o IVA quando a empresa o cobra. O DRE (`get-dre-summary`), o relatório diário e a Mayra mostram a margem bruta e o lucro operacional inflacionados pelo IVA. A rentabilidade das lojas não usa este campo. Corrigir à parte: margem a partir de `totalFinal − totalIva − taxaEntrega − totalCogs`, e decidir se as vendas antigas se recalculam.
 - [ ] **Depois da Fase 130** (fora do primeiro âmbito, §4.18 §7): rateio da sede pelas lojas; fotografia mensal do valor do stock (stock no fim de cada mês, rotação); orçamento por loja e desvio; ferramenta da Mayra para a rentabilidade; exportar o ranking.
 
@@ -3589,7 +3589,7 @@ Plano completo em **§4.18** (aprovado em 2026-12-20).
 | 4.13 | Clientes online no CRM e pedidos online com os dados completos do cliente | **Implementado** (Fase 58, 2026-10-13) | Secção 3 → «Clientes online e pedidos» |
 | 4.16 | Precificação (DT-07): políticas, decisão de preço e fila de excepções | **Primeiro âmbito concluído** — D7-0 a D7-4 fundidas em `main` (19–21 Nov, Fases 77 a 79); o que fica é «Mais tarde» | Secção 3 → «Precificação (DT-07)» |
 | 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0, F1 e F2 concluídas (Fases 128 e 129); próxima: F3 | Secção 3 → «CRM comercial (P0)» |
-| 4.18 | Rentabilidade das lojas: custos, resultado e stock investido por loja | **Implementado** (Fase 130, 2026-12-20) — migração por aplicar em produção | Secção 3 → «Rentabilidade das lojas» |
+| 4.18 | Rentabilidade das lojas: custos, resultado e stock investido por loja | **Implementado** (Fase 130, 2026-12-20) — em produção desde 2026-12-20 | Secção 3 → «Rentabilidade das lojas» |
 
 ### 4.1 Entrega ao domicílio (Compra Fácil)
 
@@ -7125,7 +7125,7 @@ Cada fase: testes Jest das regras e dos casos de uso, Vitest no frontend, textos
 ### 4.18 Rentabilidade das lojas: custos, resultado e stock investido por loja
 
 - **Data**: 2026-12-20
-- **Estado**: Aprovado pelo utilizador em 2026-12-20 (D1, D2 e D3 escolhidas por ele). Implementado na Fase 130 (2026-12-20); migração `20261220100000_rentabilidade_lojas` por aplicar em produção.
+- **Estado**: Aprovado pelo utilizador em 2026-12-20 (D1, D2 e D3 escolhidas por ele). Implementado na Fase 130 (2026-12-20) e em produção no mesmo dia (migração `20261220100000_rentabilidade_lojas` aplicada no arranque do Fly.io).
 - **Âmbito**: Fullstack (Backend + Frontend). Branch `feat/rentabilidade-lojas` nos dois repositórios.
 
 #### 1. Pedido e interpretação
