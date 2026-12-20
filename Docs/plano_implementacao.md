@@ -3022,6 +3022,20 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Migração aditiva `20261220100000_rentabilidade_lojas` (16 valores de `CategoriaDespesa`, `users.lojaId`, `recibos_vencimento.lojaId`), **aplicada em produção a 2026-12-20 pelo arranque do Fly.io** (`prisma migrate deploy` no `CMD` do `Dockerfile`), no deploy do merge `214e3fa` (Actions `50635980780`, máquina `8656465f714468` saudável às 14:22 UTC). **Sem `pg_dump` antes**, por decisão do utilizador: a máquina do merge não tinha credenciais da base nem `pg_dump`. Confirmação indirecta: o `CMD` só arranca a API se a migração passar, e a rota nova passou de 404 a 401 (existe, pede sessão), com `GET /api/v1/health` a 200. Frontend publicado depois (merge `2d3fce7`, Vercel).
 
+### Fase 131 — Margem bruta sem IVA e compras a fornecedores fora do lucro do DRE (20 Dez 2026)
+
+- **2026-12-20 · [BE+FE] · Antonio Mambo** — `fix/margem-bruta-sem-iva` nos dois repositórios (backlog §3, «Rentabilidade das lojas»)
+  - fix(vendas) [BE]: `Venda.grossMargin` passa a ser `totalFinal − totalIva − taxaEntrega − totalCogs` (= subtotal − descontos − CMV). Incluía o IVA, que é do Estado, quando a empresa o cobra. Migração de dados `20261220120000_margem_bruta_sem_iva` recalcula **todas** as vendas antigas (decisão do utilizador); o SQL para desfazer está no cabeçalho da migração.
+  - fix(financeiro) [BE]: o DRE (`GET /finance/dre-summary`) passa a ter as linhas que fecham umas com as outras — facturação − IVA cobrado − taxas de entrega = vendas líquidas; − CMV = margem bruta (% sobre as vendas líquidas); + taxas de entrega − despesas pagas = lucro operacional estimado. Regras puras em `domain/dre.ts`, somas em cêntimos. Campos novos: `ivaCobrado`, `taxasEntrega`, `vendasLiquidas`, `comprasFornecedoresPagas`.
+  - fix(financeiro) [BE]: as contas a fornecedores criadas pelo sistema (`createdBySystem` com `fornecedorId`: compras de stock) deixam de contar como despesa no lucro do DRE e no DRE da Mayra — o custo dessa mercadoria já entra pelo CMV quando é vendida, e contá-las também descontava a mesma mercadoria duas vezes (decisão do utilizador). Mostram-se à parte, só para informação. O critério está num só sítio (`domain/compras-fornecedor.ts`) e a rentabilidade das lojas passa a usá-lo. As perdas em trânsito não têm fornecedor e continuam a contar.
+  - fix(vendas) [BE]: o relatório diário por e-mail calcula a margem % sobre as vendas sem IVA nem taxas de entrega.
+  - fix(ai-copilot) [BE]: a Mayra deixa de ler o IVA como lucro — `get_dre_report` usa as regras do DRE (e diz quanto se pagou a fornecedores, fora do resultado), `get_profit_margin` e o desempenho das lojas calculam a % sobre as vendas sem IVA, e a margem das promoções activas é sem IVA. As frases faladas dizem «as vendas sem IVA foram de…».
+  - fix(financeiro) [FE]: a demonstração de resultados mostra o IVA cobrado, as taxas de entrega e as vendas líquidas (só quando há IVA ou entregas no mês), a margem como «% das vendas líquidas», a receita das entregas e uma nota com as compras a fornecedores pagas, em `pt`/`en`/`zh`.
+
+  > **Verificação.** Backend: `tsc`, 436 suites (5412 testes, incluindo `dre.spec.ts`, `processar-venda.use-case.spec.ts`, `relatorio-diario.spec.ts`, `resumos-falados.spec.ts` e `desempenho-lojas.spec.ts`), `nest build` limpo; o ESLint não tem problemas novos nos ficheiros mexidos, além de três acessos a `any` no *spec* da venda, no padrão que o ficheiro já usa. Frontend: 53 ficheiros (687 testes, incl. `paridade.test.ts`), `oxlint` limpo nos ficheiros mexidos, `tsc -b && vite build` limpo. **Não testei:** o DRE no browser com dados reais.
+  >
+  > **Notas de deploy.** Migração só de dados (`UPDATE "vendas"`, sem mudar o esquema), aplicada pelo arranque do Fly.io como as outras. Backend primeiro, como sempre; o frontend aguenta o backend antigo (sem os campos novos, as linhas novas só não aparecem). Os números de margem e de lucro do DRE descem nas empresas que cobram IVA e nos meses com compras a fornecedores pagas: é a correcção, não um erro.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3557,7 +3571,8 @@ Plano completo em **§4.18** (aprovado em 2026-12-20).
 
 - [x] **Custos e rentabilidade por loja** (Fase 130). Separador no Financeiro com o resultado de cada loja no mês ou acumulado, a sede à parte, o stock investido, salários do RH e categorias de custo alargadas. *(Concluída em 2026-12-20, Fase 130.)*
 - [ ] **Depois do deploy da Fase 130.** Confirmar directamente que a migração `20261220100000_rentabilidade_lojas` está registada (`prisma migrate status` ou `_prisma_migrations`; só foi confirmada de forma indirecta); indicar no RH a loja de cada funcionário (até lá, os salários contam na sede); rever o separador no browser com dados reais.
-- [ ] **`Venda.grossMargin` inclui o IVA.** É `totalFinal − taxaEntrega − totalCogs`, e `totalFinal` traz o IVA quando a empresa o cobra. O DRE (`get-dre-summary`), o relatório diário e a Mayra mostram a margem bruta e o lucro operacional inflacionados pelo IVA. A rentabilidade das lojas não usa este campo. Corrigir à parte: margem a partir de `totalFinal − totalIva − taxaEntrega − totalCogs`, e decidir se as vendas antigas se recalculam.
+- [x] **`Venda.grossMargin` inclui o IVA.** Passa a ser `totalFinal − totalIva − taxaEntrega − totalCogs`, e as vendas antigas foram recalculadas. O DRE também deixou de contar as compras a fornecedores como despesa (já estão no CMV). *(Concluída em 2026-12-20, Fase 131.)*
+- [ ] **O desconto sobre o total não reduz o IVA da venda.** Em `processar-venda`, o IVA calcula-se por linha antes do `descontoGlobal`, e o desconto sai do total já com IVA: o `totalIva` gravado (e o da factura) fica acima do IVA do valor realmente cobrado. A margem já está certa (Fase 131); o que falta é fiscal — decidir se o desconto se reparte pelas linhas antes do IVA, e o que fazer às facturas já emitidas.
 - [ ] **Depois da Fase 130** (fora do primeiro âmbito, §4.18 §7): rateio da sede pelas lojas; fotografia mensal do valor do stock (stock no fim de cada mês, rotação); orçamento por loja e desvio; ferramenta da Mayra para a rentabilidade; exportar o ranking.
 
 ---
@@ -7138,7 +7153,7 @@ Uma cadeia de supermercados tem N lojas. O gestor quer saber, no fim de cada mê
 | --- | --- | --- |
 | Despesas por loja, recorrentes e avulsas (Fase 109) | `RegistroFinanceiro.lojaId/categoriaDespesa/competencia`, `DespesaRecorrente`, separador «Despesas das lojas» | Sim: é onde se lançam os custos. 11 categorias |
 | Vendas por loja | `Venda → sessao → caixa.lojaId` (as do Compra Fácil também passam por um caixa da loja) | Sim. `totalFinal` traz o IVA; `totalIva`, `taxaEntrega`, `totalCogs` à parte |
-| Margem gravada na venda | `Venda.grossMargin = totalFinal − taxaEntrega − totalCogs` | **Não**: inclui o IVA (ver backlog §3) |
+| Margem gravada na venda | `Venda.grossMargin = totalFinal − taxaEntrega − totalCogs` | **Não**: inclui o IVA (ver backlog §3). *Corrigida na Fase 131: `totalFinal − totalIva − taxaEntrega − totalCogs`.* |
 | Salários | `ReciboVencimento` por funcionário e mês (`totalLiquido` = base − faltas + bónus; sem INSS nem IRPS) | Só com loja: `User` e `Contrato` não têm loja |
 | Quebras e sobras de caixa | `RegistroFinanceiro` com `lojaId`, sem categoria | Sim |
 | Perdas de inventário | `inventory-loss.listener.ts`: despesa sem loja | O stock tem armazém → loja: dá para atribuir |
@@ -7200,7 +7215,7 @@ Fontes: no retalho alimentar do Canadá, o CMV é cerca de 76% das despesas, o p
 
 #### 7. Fora de âmbito
 
-Rateio da sede; fotografia mensal do stock e rotação; orçamento e desvio por loja; ferramenta da Mayra; exportar o ranking; corrigir `Venda.grossMargin` (backlog §3).
+Rateio da sede; fotografia mensal do stock e rotação; orçamento e desvio por loja; ferramenta da Mayra; exportar o ranking; corrigir `Venda.grossMargin` (backlog §3; feito na Fase 131).
 
 ## 5. Convenção para novas entradas
 

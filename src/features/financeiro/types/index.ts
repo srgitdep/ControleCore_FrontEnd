@@ -16,13 +16,22 @@ export interface TopProduto {
 export interface DreSummary {
   periodo: { mes: number; ano: number };
   // Linha DRE
+  /** O total cobrado: com IVA e com as taxas de entrega. */
   faturamentoBruto: number;
+  ivaCobrado: number;
+  taxasEntrega: number;
+  /** Facturação − IVA − taxas de entrega: a mercadoria vendida. */
+  vendasLiquidas: number;
   cmv: number;
   margemBruta: number;
+  /** Sobre as vendas líquidas. */
   margemBrutaPercentagem: number;
   // Despesas
+  /** Sem as compras a fornecedores: essas já estão no CMV. */
   despesasPagas: number;
   despesasPendentes: number;
+  /** As contas de fornecedor pagas no mês — só para informação, não entram no lucro. */
+  comprasFornecedoresPagas: number;
   // RecebÍveis
   receitasReceber: number;
   // Resultado
