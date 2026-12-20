@@ -210,6 +210,7 @@
     "acumulado_ano": "年初至今",
     "periodo_ano": "{{ano}}年1月至{{mes}}",
     "actualizar": "刷新",
+    "titulo_exportar": "门店盈利能力——{{periodo}}",
     "erro_carregar": "无法计算门店盈利。",
     "sem_lojas": "尚未登记任何门店。",
     "indicadores": "盈利指标",

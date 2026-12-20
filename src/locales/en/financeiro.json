@@ -212,6 +212,7 @@
     "acumulado_ano": "Year to date",
     "periodo_ano": "January to {{mes}} {{ano}}",
     "actualizar": "Refresh",
+    "titulo_exportar": "Store profitability — {{periodo}}",
     "erro_carregar": "Could not calculate store profitability.",
     "sem_lojas": "No stores registered yet.",
     "indicadores": "Profitability indicators",

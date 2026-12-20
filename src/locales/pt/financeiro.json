@@ -212,6 +212,7 @@
     "acumulado_ano": "Acumulado do ano",
     "periodo_ano": "Janeiro a {{mes}} {{ano}}",
     "actualizar": "Actualizar",
+    "titulo_exportar": "Rentabilidade das lojas — {{periodo}}",
     "erro_carregar": "Não foi possível calcular a rentabilidade das lojas.",
     "sem_lojas": "Ainda não há lojas registadas.",
     "indicadores": "Indicadores da rentabilidade",
