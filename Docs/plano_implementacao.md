@@ -3034,7 +3034,7 @@ esse merge trouxe.
 
   > **Verificação.** Backend: `tsc`, 436 suites (5412 testes, incluindo `dre.spec.ts`, `processar-venda.use-case.spec.ts`, `relatorio-diario.spec.ts`, `resumos-falados.spec.ts` e `desempenho-lojas.spec.ts`), `nest build` limpo; o ESLint não tem problemas novos nos ficheiros mexidos, além de três acessos a `any` no *spec* da venda, no padrão que o ficheiro já usa. Frontend: 53 ficheiros (687 testes, incl. `paridade.test.ts`), `oxlint` limpo nos ficheiros mexidos, `tsc -b && vite build` limpo. **Não testei:** o DRE no browser com dados reais.
   >
-  > **Notas de deploy.** Migração só de dados (`UPDATE "vendas"`, sem mudar o esquema), aplicada pelo arranque do Fly.io como as outras. Backend primeiro, como sempre; o frontend aguenta o backend antigo (sem os campos novos, as linhas novas só não aparecem). Os números de margem e de lucro do DRE descem nas empresas que cobram IVA e nos meses com compras a fornecedores pagas: é a correcção, não um erro.
+  > **Notas de deploy.** Migração só de dados (`UPDATE "vendas"`, sem mudar o esquema), **aplicada em produção a 2026-12-20 pelo arranque do Fly.io**, no deploy do merge `ecab064` (Actions `50643537581`; `GET /api/v1/health` a 200 depois). Sem `pg_dump` antes: a máquina do merge não tem credenciais da base nem `pg_dump` (decisão do utilizador). O `CMD` só arranca a API se a migração passar. Backend primeiro, como sempre; o frontend aguenta o backend antigo (sem os campos novos, as linhas novas só não aparecem). Os números de margem e de lucro do DRE descem nas empresas que cobram IVA e nos meses com compras a fornecedores pagas: é a correcção, não um erro.
 
 ### Fase 132 — Exportar a rentabilidade das lojas (20 Dez 2026)
 
@@ -3046,7 +3046,7 @@ esse merge trouxe.
 
   > **Verificação.** Backend: `tsc`, 437 suites (5420 testes, incluindo `rentabilidade-lojas.exportacao.spec.ts`, o catálogo das exportações nas três línguas e o arranque da aplicação com a lista inscrita), `nest build` limpo; PDF, Excel e CSV gerados com dados de exemplo e o PDF visto (paisagem, legível). Frontend: 53 ficheiros (687 testes), `oxlint` limpo, `tsc -b && vite build` limpo. **Não testei:** o descarregamento no browser contra a API.
   >
-  > **Notas de deploy.** Sem migração. Backend primeiro: sem ele, o botão responde que a lista não existe.
+  > **Notas de deploy.** Sem migração. Em produção a 2026-12-20: backend no mesmo deploy da Fase 131 (merge `ecab064`), frontend depois (merge `3243503`, Vercel).
 
 ---
 
