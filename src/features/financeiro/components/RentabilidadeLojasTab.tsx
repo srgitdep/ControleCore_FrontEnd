@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { localeIntl } from '@/i18n';
 import { CardCarousel, KpiCard, TableScroll } from '@/shared/ui';
+import { MenuExportar } from '@/shared/exportacao';
 import { formatMoeda } from '@/shared/utils';
 import type {
   GrupoCusto,
@@ -149,6 +150,16 @@ export function RentabilidadeLojasTab() {
         >
           <RefreshCw className={`h-4 w-4 ${query.isFetching ? 'animate-spin' : ''}`} />
         </button>
+
+        {/* O ficheiro sai do servidor com o mesmo período do ecrã: a conta de resultados de
+            cada loja lado a lado, com cada custo na sua linha (lista `rentabilidade-lojas`). */}
+        <MenuExportar
+          lista="rentabilidade-lojas"
+          titulo={t('rentabilidade.titulo_exportar', { periodo })}
+          filtros={{ de, ate }}
+          desactivado={!dados}
+          className="ml-auto"
+        />
       </div>
 
       {query.isLoading && (
