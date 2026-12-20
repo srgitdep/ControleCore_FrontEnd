@@ -3036,6 +3036,18 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Migração só de dados (`UPDATE "vendas"`, sem mudar o esquema), aplicada pelo arranque do Fly.io como as outras. Backend primeiro, como sempre; o frontend aguenta o backend antigo (sem os campos novos, as linhas novas só não aparecem). Os números de margem e de lucro do DRE descem nas empresas que cobram IVA e nos meses com compras a fornecedores pagas: é a correcção, não um erro.
 
+### Fase 132 — Exportar a rentabilidade das lojas (20 Dez 2026)
+
+- **2026-12-20 · [BE+FE] · Antonio Mambo** — `feat/exportar-rentabilidade-lojas` nos dois repositórios (a partir de `fix/margem-bruta-sem-iva`; pedido do utilizador)
+  - feat(financeiro) [BE]: lista exportável `rentabilidade-lojas` (`GET /exportacoes/rentabilidade-lojas?de=AAAA-MM&ate=AAAA-MM`, `VER_FINANCEIRO`), no mecanismo partilhado das exportações (Fase 125) — PDF, Excel, CSV, imprimir, partilhar e e-mail, sem lógica de exportação nova. Lê o mesmo `RentabilidadeLojasService` do ecrã. A tabela é a conta de resultados de cada loja lado a lado: uma coluna por loja pela ordem do ranking, os custos sem loja (só quando os há) e a empresa; linhas das vendas líquidas, CMV, margem bruta (e %), outras receitas, **cada custo por categoria** (com o grupo; os do RH à parte), total dos custos e resultado (e %). A linha do resultado soma na horizontal (lojas − sede = empresa). Regras puras em `tabelaDaRentabilidade`, com testes.
+  - refactor(financeiro) [BE]: os rótulos das categorias de despesa e o mês por extenso das exportações passam para `rotulos-financeiro.ts`, partilhados pela `despesas-loja` e pela nova lista.
+  - feat(financeiro) [FE]: o menu «Exportar» (`MenuExportar`, o mesmo de todas as listas) no separador «Rentabilidade das lojas», com o período do ecrã (mês ou acumulado do ano).
+  - i18n [BE+FE]: `exportacoes.rentabilidade_lojas`, colunas `rubrica` e `grupo`, `valores.grupo_despesa` e `rentabilidade.titulo_exportar`, em `pt`/`en`/`zh` (os termos de `en` e `zh` são os do separador).
+
+  > **Verificação.** Backend: `tsc`, 437 suites (5420 testes, incluindo `rentabilidade-lojas.exportacao.spec.ts`, o catálogo das exportações nas três línguas e o arranque da aplicação com a lista inscrita), `nest build` limpo; PDF, Excel e CSV gerados com dados de exemplo e o PDF visto (paisagem, legível). Frontend: 53 ficheiros (687 testes), `oxlint` limpo, `tsc -b && vite build` limpo. **Não testei:** o descarregamento no browser contra a API.
+  >
+  > **Notas de deploy.** Sem migração. Backend primeiro: sem ele, o botão responde que a lista não existe.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3573,7 +3585,7 @@ Plano completo em **§4.18** (aprovado em 2026-12-20).
 - [ ] **Depois do deploy da Fase 130.** Confirmar directamente que a migração `20261220100000_rentabilidade_lojas` está registada (`prisma migrate status` ou `_prisma_migrations`; só foi confirmada de forma indirecta); indicar no RH a loja de cada funcionário (até lá, os salários contam na sede); rever o separador no browser com dados reais.
 - [x] **`Venda.grossMargin` inclui o IVA.** Passa a ser `totalFinal − totalIva − taxaEntrega − totalCogs`, e as vendas antigas foram recalculadas. O DRE também deixou de contar as compras a fornecedores como despesa (já estão no CMV). *(Concluída em 2026-12-20, Fase 131.)*
 - [ ] **O desconto sobre o total não reduz o IVA da venda.** Em `processar-venda`, o IVA calcula-se por linha antes do `descontoGlobal`, e o desconto sai do total já com IVA: o `totalIva` gravado (e o da factura) fica acima do IVA do valor realmente cobrado. A margem já está certa (Fase 131); o que falta é fiscal — decidir se o desconto se reparte pelas linhas antes do IVA, e o que fazer às facturas já emitidas.
-- [ ] **Depois da Fase 130** (fora do primeiro âmbito, §4.18 §7): rateio da sede pelas lojas; fotografia mensal do valor do stock (stock no fim de cada mês, rotação); orçamento por loja e desvio; ferramenta da Mayra para a rentabilidade; exportar o ranking.
+- [ ] **Depois da Fase 130** (fora do primeiro âmbito, §4.18 §7): rateio da sede pelas lojas; fotografia mensal do valor do stock (stock no fim de cada mês, rotação); orçamento por loja e desvio; ferramenta da Mayra para a rentabilidade. *(Exportar o ranking e os custos de cada loja: feito na Fase 132.)*
 
 ---
 
@@ -7215,7 +7227,7 @@ Fontes: no retalho alimentar do Canadá, o CMV é cerca de 76% das despesas, o p
 
 #### 7. Fora de âmbito
 
-Rateio da sede; fotografia mensal do stock e rotação; orçamento e desvio por loja; ferramenta da Mayra; exportar o ranking; corrigir `Venda.grossMargin` (backlog §3; feito na Fase 131).
+Rateio da sede; fotografia mensal do stock e rotação; orçamento e desvio por loja; ferramenta da Mayra; exportar o ranking (feito na Fase 132); corrigir `Venda.grossMargin` (backlog §3; feito na Fase 131).
 
 ## 5. Convenção para novas entradas
 
