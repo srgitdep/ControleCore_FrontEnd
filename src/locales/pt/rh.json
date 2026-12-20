@@ -50,7 +50,7 @@
     "inactivo": "Inactivo",
     "col_nome": "Nome",
     "col_email": "Email",
-    "col_cargo": "Cargo",
+    "col_cargo": "Cargo e loja",
     "col_estado": "Estado",
     "col_acoes": "Acções",
     "ver_360": "Ver Visão 360º"
@@ -268,11 +268,14 @@
     "cargo_exemplo": "Ex.: Segurança, Repositor, Caixa, Gerente de loja",
     "indique_cargo": "Indique o cargo do funcionário.",
     "sem_cargo": "Sem cargo definido",
-    "editar_cargo": "Editar cargo",
-    "titulo_cargo": "Cargo de {{nome}}",
+    "editar_cargo": "Editar cargo e loja",
+    "titulo_cargo": "Cargo e loja de {{nome}}",
     "guardar": "Guardar",
     "cargo_ajuda": "O cargo na empresa — tem-no quem usa e quem não usa o sistema. Um contrato novo actualiza-o.",
-    "toast_cargo": "Cargo actualizado.",
-    "erro_cargo": "Não foi possível actualizar o cargo."
+    "toast_cargo": "Funcionário actualizado.",
+    "erro_cargo": "Não foi possível actualizar o funcionário.",
+    "loja": "Loja onde trabalha",
+    "sem_loja": "Sem loja (sede)",
+    "loja_ajuda": "Os salários dos recibos contam nos custos desta loja, na rentabilidade das lojas. Sem loja, contam nos custos da sede."
   }
 }

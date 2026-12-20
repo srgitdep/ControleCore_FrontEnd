@@ -16,6 +16,11 @@ export interface Employee {
   /** Entra no sistema; `false` = só existe no RH (contratos, salários, escalas, ponto). */
   acessoSistema: boolean;
   telefone: string | null;
+  /**
+   * A loja onde trabalha: os salários dos seus recibos contam nos custos dela, na
+   * rentabilidade das lojas. `null` = sede (escritório, administração) ou por definir.
+   */
+  loja: { id: string; nome: string } | null;
 }
 
 /** Um funcionário novo. Com acesso ao sistema, `email` e `perfilId` são obrigatórios. */
@@ -29,6 +34,14 @@ export interface CriarFuncionarioPayload {
   acessoSistema: boolean;
   email?: string;
   perfilId?: string;
+  /** A loja onde trabalha; omitido = sem loja. */
+  lojaId?: string;
+}
+
+/** O que se pode corrigir num funcionário. `lojaId: null` tira-lhe a loja. */
+export interface ActualizarFuncionarioPayload {
+  cargo?: string;
+  lojaId?: string | null;
 }
 
 export interface DarAcessoPayload {

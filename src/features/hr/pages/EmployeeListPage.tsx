@@ -6,7 +6,7 @@ import type { Employee } from '../types';
 import { EmployeeProfileDrawer } from '../components/EmployeeProfileDrawer';
 import {
   DarAcessoModal,
-  EditarCargoModal,
+  EditarFuncionarioModal,
   NovoFuncionarioModal,
 } from '../components/FuncionarioModais';
 import { TableScroll } from '@/shared/ui';
@@ -19,6 +19,16 @@ function Cargo({ emp }: { emp: Employee }) {
     <span className="text-slate-700">{emp.cargo}</span>
   ) : (
     <span className="italic text-slate-400">{t('funcionario.sem_cargo')}</span>
+  );
+}
+
+/** A loja onde trabalha, por baixo do cargo; sem loja, os salários contam na sede. */
+function LojaDoFuncionario({ emp }: { emp: Employee }) {
+  const { t } = useTranslation('rh');
+  return (
+    <span className="block text-xs text-slate-500">
+      {emp.loja ? emp.loja.nome : t('funcionario.sem_loja')}
+    </span>
   );
 }
 
@@ -61,6 +71,7 @@ export function EmployeeListPage() {
       e.nome.toLowerCase().includes(termo) ||
       (e.email ?? '').toLowerCase().includes(termo) ||
       (e.cargo ?? '').toLowerCase().includes(termo) ||
+      (e.loja?.nome ?? '').toLowerCase().includes(termo) ||
       (e.telefone ?? '').includes(search),
   );
 
@@ -156,6 +167,7 @@ export function EmployeeListPage() {
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="text-xs">
                     <Cargo emp={emp} />
+                    {emp.loja && <span className="text-slate-500"> · {emp.loja.nome}</span>}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 text-xs font-medium ${
@@ -249,6 +261,7 @@ export function EmployeeListPage() {
                   </td>
                   <td className="px-6 py-4">
                     <Cargo emp={emp} />
+                    <LojaDoFuncionario emp={emp} />
                   </td>
                   <td className="px-6 py-4">
                     <span
@@ -304,7 +317,10 @@ export function EmployeeListPage() {
         <DarAcessoModal funcionario={aDarAcesso} onClose={() => setADarAcesso(null)} />
       )}
       {aEditarCargo && (
-        <EditarCargoModal funcionario={aEditarCargo} onClose={() => setAEditarCargo(null)} />
+        <EditarFuncionarioModal
+          funcionario={aEditarCargo}
+          onClose={() => setAEditarCargo(null)}
+        />
       )}
 
       <EmployeeProfileDrawer
