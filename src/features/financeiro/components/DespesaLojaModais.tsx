@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, PlusCircle, Loader2, Repeat } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { CATEGORIAS_DESPESA } from '../api/despesasLoja.api';
+import { CATEGORIAS_POR_GRUPO, GRUPOS_DESPESA } from '../api/despesasLoja.api';
 import type { CategoriaDespesa, DespesaRecorrente } from '../api/despesasLoja.api';
 import { useCriarDespesaAvulsa, useGuardarDespesaRecorrente } from '../hooks/useDespesasLoja';
 
@@ -70,6 +70,11 @@ function Moldura({
   );
 }
 
+/**
+ * Vinte e sete categorias numa lista corrida não se lêem: arrumam-se pelos grupos da
+ * rentabilidade (Pessoal, Ocupação do espaço…), para quem procura «gerador» o achar ao pé
+ * da energia e da renda.
+ */
 function SeletorCategoria({
   valor,
   onChange,
@@ -86,10 +91,14 @@ function SeletorCategoria({
         onChange={(e) => onChange(e.target.value as CategoriaDespesa)}
         className={campo}
       >
-        {CATEGORIAS_DESPESA.map((c) => (
-          <option key={c} value={c}>
-            {t(`despesas_loja.categorias.${c}`)}
-          </option>
+        {GRUPOS_DESPESA.map((g) => (
+          <optgroup key={g} label={t(`rentabilidade.grupos.${g}`)}>
+            {CATEGORIAS_POR_GRUPO[g].map((c) => (
+              <option key={c} value={c}>
+                {t(`despesas_loja.categorias.${c}`)}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </div>
@@ -100,15 +109,17 @@ function SeletorCategoria({
 export function NovaDespesaLojaModal({
   lojaId,
   vencimentoSugerido,
+  categoriaInicial = 'OUTRAS',
   onClose,
 }: {
   lojaId: string;
   /** `AAAA-MM-DD` — o dia de hoje se o mês escolhido é o corrente, senão o dia 1 desse mês. */
   vencimentoSugerido: string;
+  categoriaInicial?: CategoriaDespesa;
   onClose: () => void;
 }) {
   const { t } = useTranslation('financeiro');
-  const [categoria, setCategoria] = useState<CategoriaDespesa>('OUTRAS');
+  const [categoria, setCategoria] = useState<CategoriaDespesa>(categoriaInicial);
   const [descricao, setDescricao] = useState('');
   const [valor, setValor] = useState('');
   const [dataVencimento, setDataVencimento] = useState(vencimentoSugerido);

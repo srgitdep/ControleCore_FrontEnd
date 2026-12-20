@@ -1,5 +1,6 @@
 import { api } from '@/shared/config';
 import type {
+  ActualizarFuncionarioPayload,
   CriarFuncionarioPayload,
   DarAcessoPayload,
   Employee,
@@ -28,11 +29,16 @@ export const criarFuncionario = async (payload: CriarFuncionarioPayload) => {
   return data;
 };
 
-/** Corrige o cargo de um funcionário. O contrato activo mantém o seu, como histórico. */
-export const actualizarCargoFuncionario = async (id: string, cargo: string) => {
-  const { data } = await api.patch<{ id: string; cargo: string }>(`/hr/funcionarios/${id}`, {
-    cargo,
-  });
+/**
+ * Corrige o cargo ou a loja de um funcionário. O contrato activo mantém o cargo que tinha,
+ * como histórico. Cada recibo guarda a loja do funcionário quando é processado: mudá-lo de
+ * loja não mexe nos recibos que já a têm, só nos antigos, de antes de haver loja.
+ */
+export const actualizarFuncionario = async (id: string, payload: ActualizarFuncionarioPayload) => {
+  const { data } = await api.patch<{ id: string; cargo: string | null; lojaId: string | null }>(
+    `/hr/funcionarios/${id}`,
+    payload,
+  );
   return data;
 };
 

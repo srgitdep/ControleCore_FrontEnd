@@ -50,7 +50,7 @@
     "inactivo": "Inactive",
     "col_nome": "Name",
     "col_email": "Email",
-    "col_cargo": "Role",
+    "col_cargo": "Role and store",
     "col_estado": "Status",
     "col_acoes": "Actions",
     "ver_360": "View 360° profile"
@@ -268,11 +268,14 @@
     "cargo_exemplo": "E.g. Security guard, Stocker, Cashier, Store manager",
     "indique_cargo": "Enter the employee's job title.",
     "sem_cargo": "No job title set",
-    "editar_cargo": "Edit job title",
-    "titulo_cargo": "{{nome}}'s job title",
+    "editar_cargo": "Edit job title and store",
+    "titulo_cargo": "{{nome}}'s job title and store",
     "guardar": "Save",
     "cargo_ajuda": "The job title in the company — employees have one whether or not they use the system. A new contract updates it.",
-    "toast_cargo": "Job title updated.",
-    "erro_cargo": "The job title could not be updated."
+    "toast_cargo": "Employee updated.",
+    "erro_cargo": "The employee could not be updated.",
+    "loja": "Store where they work",
+    "sem_loja": "No store (head office)",
+    "loja_ajuda": "Payslip salaries count in this store's costs, in store profitability. With no store, they count as head-office costs."
   }
 }

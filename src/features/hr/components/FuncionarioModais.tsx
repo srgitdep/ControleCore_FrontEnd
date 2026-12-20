@@ -1,10 +1,12 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Briefcase, KeyRound, Loader2, UserPlus, X } from 'lucide-react';
 import { usePerfis } from '@/features/permissoes';
+import { getLojas } from '@/features/lojas/api/lojas.api';
 import {
-  useActualizarCargo,
+  useActualizarFuncionario,
   useCriarFuncionario,
   useDarAcessoAoSistema,
   useFuncionarios,
@@ -114,6 +116,47 @@ function CampoCargo({ valor, onChange }: { valor: string; onChange: (v: string) 
   );
 }
 
+/**
+ * A loja onde o funcionário trabalha. Decide onde contam os seus salários na rentabilidade
+ * das lojas; sem loja, contam nos custos da sede. Só as lojas activas, mais a que ele já
+ * tem — para uma loja fechada não desaparecer do formulário de quem ainda lá está.
+ */
+function CampoLoja({
+  valor,
+  onChange,
+  lojaActual,
+}: {
+  valor: string;
+  onChange: (v: string) => void;
+  lojaActual?: string | null;
+}) {
+  const { t } = useTranslation('rh');
+  const { data: lojas = [], isLoading } = useQuery<
+    { id: string; nome: string; isActive?: boolean }[]
+  >({ queryKey: ['lojas'], queryFn: getLojas });
+  const visiveis = lojas.filter((l) => l.isActive !== false || l.id === lojaActual);
+
+  return (
+    <div>
+      <label className={rotulo}>{t('funcionario.loja')}</label>
+      <select
+        value={valor}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={isLoading}
+        className={campo}
+      >
+        <option value="">{t('funcionario.sem_loja')}</option>
+        {visiveis.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.nome}
+          </option>
+        ))}
+      </select>
+      <p className="mt-1 text-xs text-slate-500">{t('funcionario.loja_ajuda')}</p>
+    </div>
+  );
+}
+
 /** E-mail e perfil: o que quem vai usar o sistema precisa — na criação e ao dar acesso. */
 function CamposDeAcesso({
   email,
@@ -181,6 +224,7 @@ export function NovoFuncionarioModal({ onClose }: { onClose: () => void }) {
   const [nuit, setNuit] = useState('');
   const [telefone, setTelefone] = useState('');
   const [cargo, setCargo] = useState('');
+  const [lojaId, setLojaId] = useState('');
   const [acessoSistema, setAcessoSistema] = useState(false);
   const [email, setEmail] = useState('');
   const [perfilId, setPerfilId] = useState('');
@@ -199,6 +243,7 @@ export function NovoFuncionarioModal({ onClose }: { onClose: () => void }) {
         nuit: nuit.trim() || undefined,
         telefone: telefone.trim() || undefined,
         cargo: cargo.trim(),
+        lojaId: lojaId || undefined,
         acessoSistema,
         ...(acessoSistema ? { email: email.trim(), perfilId } : {}),
       },
@@ -225,6 +270,7 @@ export function NovoFuncionarioModal({ onClose }: { onClose: () => void }) {
         />
       </div>
       <CampoCargo valor={cargo} onChange={setCargo} />
+      <CampoLoja valor={lojaId} onChange={setLojaId} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label className={rotulo}>{t('funcionario.bi')}</label>
@@ -322,22 +368,31 @@ export function DarAcessoModal({
   );
 }
 
-/** Corrigir o cargo de um funcionário. Um contrato novo também o actualiza. */
-export function EditarCargoModal({
+/** Corrigir o cargo ou a loja de um funcionário. Um contrato novo também actualiza o cargo. */
+export function EditarFuncionarioModal({
   funcionario,
   onClose,
 }: {
-  funcionario: { id: string; nome: string; cargo: string | null };
+  funcionario: {
+    id: string;
+    nome: string;
+    cargo: string | null;
+    loja: { id: string; nome: string } | null;
+  };
   onClose: () => void;
 }) {
   const { t } = useTranslation('rh');
-  const actualizar = useActualizarCargo();
+  const actualizar = useActualizarFuncionario();
   const [cargo, setCargo] = useState(funcionario.cargo ?? '');
+  const [lojaId, setLojaId] = useState(funcionario.loja?.id ?? '');
 
   const submeter = (e: React.FormEvent) => {
     e.preventDefault();
     if (!cargo.trim()) return toast.error(t('funcionario.indique_cargo'));
-    actualizar.mutate({ id: funcionario.id, cargo: cargo.trim() }, { onSuccess: onClose });
+    actualizar.mutate(
+      { id: funcionario.id, cargo: cargo.trim(), lojaId: lojaId || null },
+      { onSuccess: onClose },
+    );
   };
 
   return (
@@ -351,6 +406,7 @@ export function EditarCargoModal({
     >
       <CampoCargo valor={cargo} onChange={setCargo} />
       <p className="text-xs text-slate-500">{t('funcionario.cargo_ajuda')}</p>
+      <CampoLoja valor={lojaId} onChange={setLojaId} lojaActual={funcionario.loja?.id} />
     </Moldura>
   );
 }

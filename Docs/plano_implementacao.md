@@ -3008,6 +3008,20 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Backup de produção `backups/supabase-producao-2026-12-19-antes-fase128.dump` (1,52 MB) e ensaio em `ROLLBACK` da migração aditiva `20261219150000_pedidos_procura` concluídos sem erros em 2026-12-19. Backend primeiro (migração corre no arranque do Fly.io); frontend só depois de `GET /api/v1/health` responder 200.
 
+### Fase 130 — Rentabilidade das lojas: custos, resultado e stock investido por loja (20 Dez 2026)
+
+- **2026-12-20 · [BE+FE] · Antonio Mambo** — `feat/rentabilidade-lojas` nos dois repositórios (plano §4.18)
+  - feat(financeiro) [BE]: `GET /finance/rentabilidade-lojas?de=AAAA-MM&ate=AAAA-MM` (`VER_FINANCEIRO`, até 12 meses). Domínio puro `rentabilidade-lojas.ts`: vendas líquidas (sem IVA nem taxas de entrega), CMV (`Venda.totalCogs`), margem bruta, taxas de entrega e sobras de caixa como outras receitas, custos por categoria e por grupo com o peso nas vendas, resultado «de porta», ranking, custos da sede à parte, resultado da empresa, stock investido (recepções e transferências a custo) e valor do stock hoje; avisos `salarios_duplicados`, `sem_vendas`, `sem_custos`, `margem_negativa` e `recibos_sem_loja`. Somas em cêntimos.
+  - feat(financeiro) [BE+FE]: 16 categorias de despesa novas (encargos sociais, subsídios, formação e fardamento, condomínio, gerador, sistemas, controlo de pragas, recolha de lixo, embalagens, marketing, comissões de pagamento, seguros, serviços profissionais, encargos bancários, amortizações, quebras e perdas), arrumadas em 7 grupos; selector com `optgroup`.
+  - feat(hr+salario) [BE+FE]: «Loja onde trabalha» (`users.lojaId`) ao criar e ao editar um funcionário (`PATCH /hr/funcionarios/:id` aceita `cargo` e `lojaId`, `null` tira a loja); o recibo de vencimento grava a loja (`recibos_vencimento.lojaId`); os salários do RH contam na loja com 4% de INSS patronal (`TAXA_INSS_PATRONAL`).
+  - feat(inventory+caixa) [BE]: as perdas de inventário passam a ter a loja do armazém e `QUEBRAS_PERDAS`; quebras de caixa e perdas em trânsito ganham `QUEBRAS_PERDAS`; as despesas antigas do sistema sem categoria lêem-se como `QUEBRAS_PERDAS`.
+  - feat(financeiro) [FE]: separador «Rentabilidade das lojas» no Financeiro (mês ou acumulado do ano; indicadores; lojas por resultado com a mais rentável destacada; sede e empresa; conta de resultados, custos por grupo e categoria, stock investido e avisos por loja; «Adicionar custo» e «Custo fixo mensal»), em `pt`/`en`/`zh`.
+  - fix(i18n) [BE]: o `pt` de `financeiro.mes_invalido` dizia «Ms invlido».
+
+  > **Verificação.** Backend: `tsc`, 435 suites (5405 testes, incluindo `rentabilidade-lojas.spec.ts` e `inventory-loss.listener.spec.ts`), `nest build` limpo. Frontend: `tsc`, 53 ficheiros (687 testes, incl. `paridade.test.ts` e `rentabilidade.test.ts`), `oxlint` sem nada nos ficheiros mexidos, `tsc -b && vite build` limpo; o separador renderizado com dados de exemplo em `pt`, `en` e `zh`, sem chaves por traduzir.
+  >
+  > **Notas de deploy.** Migração aditiva `20261220100000_rentabilidade_lojas` (16 valores de `CategoriaDespesa`, `users.lojaId`, `recibos_vencimento.lojaId`), **ainda não aplicada em produção** à data do merge: a máquina do merge não tinha credenciais da base nem `pg_dump`. Corre no arranque do Fly.io (`prisma migrate deploy` no `CMD` do `Dockerfile`); fazer o `pg_dump` antes do push. Backend primeiro; frontend só depois de `GET /api/v1/health` responder 200 (o frontend antigo continua a funcionar com o backend novo).
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3537,6 +3551,15 @@ Plano completo em **§4.17** (aprovado em 2026-12-19). Uma branch por fase nos d
 - [ ] **Pendentes por falta de contrato** (ficam desligados com estado explícito): aprovação de desconto em proposta; módulo de serviços (ordens, contratos, visitas); integração «Conecta»; devolução parcial no POS; conversão entre unidades; perfil de auditor com dados mascarados; exportação.
 - [ ] **Antes de ligar em produção, confirmar com a direcção:** nomes finais, canais activos, vigência das regras comerciais, políticas de contacto, prazos, limites e prioridades P1/P2 (especificação §11).
 
+### Rentabilidade das lojas — pedida a 2026-12-20
+
+Plano completo em **§4.18** (aprovado em 2026-12-20).
+
+- [x] **Custos e rentabilidade por loja** (Fase 130). Separador no Financeiro com o resultado de cada loja no mês ou acumulado, a sede à parte, o stock investido, salários do RH e categorias de custo alargadas. *(Concluída em 2026-12-20, Fase 130.)*
+- [ ] **Depois do deploy da Fase 130.** Confirmar que a migração `20261220100000_rentabilidade_lojas` correu (`prisma migrate status`); indicar no RH a loja de cada funcionário (até lá, os salários contam na sede); rever o separador no browser com dados reais.
+- [ ] **`Venda.grossMargin` inclui o IVA.** É `totalFinal − taxaEntrega − totalCogs`, e `totalFinal` traz o IVA quando a empresa o cobra. O DRE (`get-dre-summary`), o relatório diário e a Mayra mostram a margem bruta e o lucro operacional inflacionados pelo IVA. A rentabilidade das lojas não usa este campo. Corrigir à parte: margem a partir de `totalFinal − totalIva − taxaEntrega − totalCogs`, e decidir se as vendas antigas se recalculam.
+- [ ] **Depois da Fase 130** (fora do primeiro âmbito, §4.18 §7): rateio da sede pelas lojas; fotografia mensal do valor do stock (stock no fim de cada mês, rotação); orçamento por loja e desvio; ferramenta da Mayra para a rentabilidade; exportar o ranking.
+
 ---
 
 ## 4. Planos de funcionalidades
@@ -3566,6 +3589,7 @@ Plano completo em **§4.17** (aprovado em 2026-12-19). Uma branch por fase nos d
 | 4.13 | Clientes online no CRM e pedidos online com os dados completos do cliente | **Implementado** (Fase 58, 2026-10-13) | Secção 3 → «Clientes online e pedidos» |
 | 4.16 | Precificação (DT-07): políticas, decisão de preço e fila de excepções | **Primeiro âmbito concluído** — D7-0 a D7-4 fundidas em `main` (19–21 Nov, Fases 77 a 79); o que fica é «Mais tarde» | Secção 3 → «Precificação (DT-07)» |
 | 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0, F1 e F2 concluídas (Fases 128 e 129); próxima: F3 | Secção 3 → «CRM comercial (P0)» |
+| 4.18 | Rentabilidade das lojas: custos, resultado e stock investido por loja | **Implementado** (Fase 130, 2026-12-20) — migração por aplicar em produção | Secção 3 → «Rentabilidade das lojas» |
 
 ### 4.1 Entrega ao domicílio (Compra Fácil)
 
@@ -7097,6 +7121,86 @@ Moeda única MZN (o campo `moeda` é guardado; não se consolidam moedas). A uni
 | F8 | Relatórios (§9 da especificação), activação por loja, reconciliação, evidência e percursos | AC08, AC10 |
 
 Cada fase: testes Jest das regras e dos casos de uso, Vitest no frontend, textos em `pt`/`en`/`zh`, erros `{ codigo, message }` com tradução, `graphify update .` no fim.
+
+### 4.18 Rentabilidade das lojas: custos, resultado e stock investido por loja
+
+- **Data**: 2026-12-20
+- **Estado**: Aprovado pelo utilizador em 2026-12-20 (D1, D2 e D3 escolhidas por ele). Implementado na Fase 130 (2026-12-20); migração `20261220100000_rentabilidade_lojas` por aplicar em produção.
+- **Âmbito**: Fullstack (Backend + Frontend). Branch `feat/rentabilidade-lojas` nos dois repositórios.
+
+#### 1. Pedido e interpretação
+
+Uma cadeia de supermercados tem N lojas. O gestor quer saber, no fim de cada mês, quanto custou cada loja (energia, salários, renda, mercadoria e o resto) e qual foi a mais rentável. O ecrã é um **separador novo no Financeiro**, decidido pelo utilizador (e não em «Lojas & Caixas»). Os custos lançam-se a partir desse separador.
+
+#### 2. O que já existe (verificado no código, 2026-12-20)
+
+| Peça | Onde | Serve? |
+| --- | --- | --- |
+| Despesas por loja, recorrentes e avulsas (Fase 109) | `RegistroFinanceiro.lojaId/categoriaDespesa/competencia`, `DespesaRecorrente`, separador «Despesas das lojas» | Sim: é onde se lançam os custos. 11 categorias |
+| Vendas por loja | `Venda → sessao → caixa.lojaId` (as do Compra Fácil também passam por um caixa da loja) | Sim. `totalFinal` traz o IVA; `totalIva`, `taxaEntrega`, `totalCogs` à parte |
+| Margem gravada na venda | `Venda.grossMargin = totalFinal − taxaEntrega − totalCogs` | **Não**: inclui o IVA (ver backlog §3) |
+| Salários | `ReciboVencimento` por funcionário e mês (`totalLiquido` = base − faltas + bónus; sem INSS nem IRPS) | Só com loja: `User` e `Contrato` não têm loja |
+| Quebras e sobras de caixa | `RegistroFinanceiro` com `lojaId`, sem categoria | Sim |
+| Perdas de inventário | `inventory-loss.listener.ts`: despesa sem loja | O stock tem armazém → loja: dá para atribuir |
+| Perdas em trânsito | Sem loja, por decisão da Fase 127 (não se sabe onde faltou) | Ficam na sede |
+| Compras de stock | Conta a pagar ao fornecedor, sem loja | Não é custo do mês (D3). A recepção tem armazém → loja |
+| Transferências | `TransferenciaLoja.custoUnitario` × quantidade expedida ou recebida | Sim, para o stock investido |
+| Branches por integrar | `feat/fundacoes-operacionais` tem um ecrã de lucro **da empresa** (`/finance/lucro`) | Não é por loja; nada a reaproveitar |
+
+#### 3. Decisões
+
+- **D1 — Salários: RH automático e manual** (escolhida pelo utilizador). O funcionário ganha `lojaId` («loja onde trabalha»). O recibo grava a loja do funcionário quando é processado (`recibos_vencimento.lojaId`), para uma mudança de loja não reescrever os meses passados; os recibos antigos usam a loja actual. Custo = `totalLiquido` + INSS patronal de 4% sobre esse valor (constante `TAXA_INSS_PATRONAL`). Quem não processa salários no sistema lança-os como despesa `SALARIOS`. Se a mesma loja tiver as duas coisas no período, aparece o aviso `salarios_duplicados`.
+- **D2 — A sede fica à parte** (escolhida pelo utilizador). O resultado de cada loja é «de porta» (*four-wall*): só os custos que são dela. Custos da empresa sem loja = despesas sem `lojaId` e não canceladas, **excepto** as contas a pagar a fornecedores criadas pelo sistema (são compras de stock, D3), mais os recibos de funcionários sem loja. Resultado da empresa = soma das lojas − sede.
+- **D3 — O custo da mercadoria é o CMV** (escolhida pelo utilizador). O stock investido mostra-se à parte, só para informação: recepções de fornecedores (não anuladas), transferências recebidas e enviadas a custo, e o valor do stock **hoje** (`currentQuantity × custoMedio` dos armazéns activos). Não há valor do stock no fim de um mês passado: não existe fotografia histórica (backlog).
+- **D4 — Receitas.** Vendas líquidas = `totalFinal − totalIva − taxaEntrega` das vendas `CONCLUIDA`. As taxas de entrega e as sobras de caixa entram como «outras receitas». A margem bruta calcula-se aqui e não se lê de `grossMargin`.
+- **D5 — Competência.** Uma despesa conta no mês a que respeita (`competencia`, senão `dataVencimento`), paga ou por pagar, com a mesma regra do separador «Despesas das lojas». As canceladas não contam.
+- **D6 — Categorias alargadas e agrupadas** (§4). O grupo é derivado da categoria no código, não fica gravado.
+- **D7 — Perdas.** As perdas de inventário passam a ter a loja do armazém contado e a categoria `QUEBRAS_PERDAS`; as quebras de caixa também ganham `QUEBRAS_PERDAS`. Uma despesa antiga sem categoria e criada pelo sistema lê-se como `QUEBRAS_PERDAS`: não há *backfill*, porque um valor novo de *enum* não se pode usar na migração que o cria. As perdas em trânsito continuam sem loja (Fase 127) e ganham a categoria.
+- **D8 — Período.** Um mês, ou vários (`de`, `ate`, até 12, para o acumulado do ano). Meses em hora de Maputo (`despesas-loja.ts`).
+- **D9 — Permissões.** Ler pede `VER_FINANCEIRO`. Lançar custos usa os modais e as rotas da Fase 109 (`GERIR_FINANCEIRO`). A loja do funcionário é do RH (`GERIR_RH`).
+
+#### 4. Categorias de custo (pesquisa de 2026-12-20)
+
+Fontes: no retalho alimentar do Canadá, o CMV é cerca de 76% das despesas, o pessoal 11,8% e os outros custos de funcionamento 12,2% ([Statistics Canada, 2024](https://ised-isde.canada.ca/app/ixb/cis/retail-detail/445)). O resultado «de porta» exclui os custos centrais. As quebras andam entre 1% e 3,5% das vendas. As comissões de cartão ficam entre 1,5% e 3,5% de cada venda ([Shopify](https://www.shopify.com/blog/retail-store-monthly-expenses)). O INSS patronal é de 4% em Moçambique ([PwC](https://taxsummaries.pwc.com/mozambique/individual/other-taxes)). Fora do sul a rede eléctrica é menos fiável, e o gerador pesa ([The Conversation](https://theconversation.com/mozambiques-unstable-and-expensive-power-supply-is-devastating-small-businesses-study-examines-whats-gone-wrong-222642)). Os números de referência variam muito entre fontes: servem para orientar, não para comparar.
+
+| Grupo | Categorias (as novas a **negrito**) |
+| --- | --- |
+| Pessoal | `SALARIOS`, **`ENCARGOS_SOCIAIS`** (INSS patronal, seguro de acidentes de trabalho), **`SUBSIDIOS_BENEFICIOS`** (alimentação, transporte, horas extra, prémios), **`FORMACAO_FARDAMENTO`** |
+| Ocupação | `RENDA`, **`CONDOMINIO_ESPACO`** (condomínio ou taxas do centro comercial), `ENERGIA`, `AGUA`, **`GERADOR_COMBUSTIVEL`** |
+| Funcionamento | `INTERNET_TELEFONE`, **`SISTEMAS_SOFTWARE`**, `SEGURANCA`, `LIMPEZA`, **`CONTROLO_PRAGAS`**, **`RECOLHA_LIXO`**, `MANUTENCAO` (frio, equipamento, edifício), **`EMBALAGENS_CONSUMIVEIS`** (sacos, papel de talão, etiquetas), `TRANSPORTE_COMBUSTIVEL` |
+| Comercial | **`MARKETING_PUBLICIDADE`**, **`COMISSOES_PAGAMENTO`** (POS bancário, M-Pesa, e-Mola) |
+| Administração e financeiros | **`SEGUROS`**, `IMPOSTOS_TAXAS`, **`SERVICOS_PROFISSIONAIS`** (contabilidade, jurídico), **`ENCARGOS_BANCARIOS`**, **`AMORTIZACOES`** (arcas, balcões, equipamento, em prestação mensal) |
+| Perdas | **`QUEBRAS_PERDAS`** (inventário, caixa, fora de validade, estragados) |
+| Outras | `OUTRAS` |
+
+#### 5. Plano
+
+- **R1 — Dados.** Migração `20261220100000_rentabilidade_lojas`: os 16 valores novos de `CategoriaDespesa`; `users.lojaId` e `recibos_vencimento.lojaId` (`TEXT NULL`, FK para `lojas` com `ON DELETE SET NULL`, índice). Só acrescenta.
+- **R2 — Servidor.**
+  - `financeiro/domain/despesas-loja.ts`: categorias novas e `grupoDaCategoria`.
+  - `financeiro/domain/rentabilidade-lojas.ts` (puro): receitas, margem, custos por categoria e grupo, peso de cada grupo nas vendas, resultado, ranking, sede, avisos (`salarios_duplicados`, `sem_vendas`, `sem_custos`, `margem_negativa`; e `recibos_sem_loja`, geral). Somas em cêntimos, porque as vendas são `Float`.
+  - `financeiro/application/services/rentabilidade-lojas.service.ts`: agregações por loja (vendas, despesas, recibos, recepções, transferências, valor do stock) e a sede.
+  - `GET /finance/rentabilidade-lojas?de=AAAA-MM&ate=AAAA-MM` (`VER_FINANCEIRO`). Erros `financeiro.rentabilidade.periodo_invalido` e `financeiro.rentabilidade.periodo_longo`.
+  - `inventory-loss.listener.ts`: loja do armazém e `QUEBRAS_PERDAS`. Fecho de caixa e perda em trânsito: `QUEBRAS_PERDAS`.
+  - RH: `lojaId` em `POST /hr/funcionarios` e `PATCH /hr/funcionarios/:id` (a loja tem de ser da empresa; `null` tira a loja); a lista devolve a loja. O processamento de salário grava `lojaId` no recibo.
+- **R3 — Ecrãs.**
+  - Separador «Rentabilidade das lojas» no Financeiro (`RentabilidadeLojasTab.tsx`): navegação por mês e «acumulado do ano»; indicadores (vendas líquidas, custos das lojas, resultado das lojas, resultado da empresa, loja mais rentável; a margem bruta fica na tabela); ranking por resultado, com a melhor loja destacada por ícone e texto; colunas pessoal, ocupação e outros custos; linhas da sede e da empresa; detalhe da loja com a conta de resultados, os custos por grupo e por categoria (as do RH marcadas), o stock investido e os avisos; «Adicionar custo» e «Custo fixo mensal» reutilizam os modais da Fase 109. Regras do ecrã em `financeiro/domain/rentabilidade.ts`.
+  - Selector de categoria agrupado (`optgroup`) nos modais existentes; `CATEGORIAS_POR_GRUPO` espelha o `GRUPO_DE` do backend.
+  - RH: «Loja onde trabalha» ao criar e ao editar um funcionário (o modal «Editar cargo» passa a «Editar cargo e loja»); a lista mostra a loja por baixo do cargo. Mudar a loja invalida a rentabilidade.
+  - Textos em `pt`/`en`/`zh`; testes Vitest das regras do ecrã.
+- **R4 — Fecho.** `jest`, `lint` e `build` no backend; `test`, `lint` e `build` no frontend; Secção 2; o bloco da «Fase em curso» apaga-se.
+
+#### 6. Riscos
+
+- **O backend local corre contra a produção**: a migração não se corre aqui. Vai no *deploy*, com `pg_dump` antes.
+- Até cada funcionário ter loja, os salários do RH caem na sede. O ecrã diz quantos recibos estão sem loja.
+- Os recibos processados antes da Fase 130 contam na loja actual do funcionário.
+- O CMV usa `Venda.totalCogs`, o custo dos produtos no momento da venda, e não o custo médio actual do armazém.
+- Desempenho: uma consulta agregada por fonte, agrupada por loja, e não linha a linha.
+
+#### 7. Fora de âmbito
+
+Rateio da sede; fotografia mensal do stock e rotação; orçamento e desvio por loja; ferramenta da Mayra; exportar o ranking; corrigir `Venda.grossMargin` (backlog §3).
 
 ## 5. Convenção para novas entradas
 

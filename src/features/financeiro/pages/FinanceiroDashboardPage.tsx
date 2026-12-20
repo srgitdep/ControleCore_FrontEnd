@@ -42,6 +42,7 @@ import { formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { MenuExportar } from '@/shared/exportacao';
 import { NovoRegistroModal } from '../components/NovoRegistroModal';
 import { DespesasLojaTab } from '../components/DespesasLojaTab';
+import { RentabilidadeLojasTab } from '../components/RentabilidadeLojasTab';
 
 // ─── Helpers ───
 
@@ -222,7 +223,7 @@ function CustomCashFlowTooltip({ active, payload, label }: any) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-type Tab = 'dre' | 'cashflow' | 'receber' | 'pagar' | 'lojas';
+type Tab = 'dre' | 'cashflow' | 'receber' | 'pagar' | 'lojas' | 'rentabilidade';
 
 export function FinanceiroDashboardPage() {
   const { t } = useTranslation('financeiro');
@@ -258,6 +259,7 @@ export function FinanceiroDashboardPage() {
     { id: 'receber', label: t('abas.receber') },
     { id: 'pagar', label: t('abas.pagar') },
     { id: 'lojas', label: t('abas.lojas') },
+    { id: 'rentabilidade', label: t('abas.rentabilidade') },
   ];
   const periodo = `${t(`meses.${MONTH_KEYS[mes - 1]}`)} ${ano}`;
 
@@ -567,6 +569,8 @@ export function FinanceiroDashboardPage() {
 
       {/* ─── TAB: DESPESAS DAS LOJAS ────────────────────────────────────────── */}
       {tab === 'lojas' && <DespesasLojaTab />}
+
+      {tab === 'rentabilidade' && <RentabilidadeLojasTab />}
     </div>
   );
 }

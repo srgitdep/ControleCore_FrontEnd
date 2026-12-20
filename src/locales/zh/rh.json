@@ -49,7 +49,7 @@
     "inactivo": "离职",
     "col_nome": "姓名",
     "col_email": "邮箱",
-    "col_cargo": "职位",
+    "col_cargo": "职位与门店",
     "col_estado": "状态",
     "col_acoes": "操作",
     "ver_360": "查看 360° 视图"
@@ -264,11 +264,14 @@
     "cargo_exemplo": "例如：保安、理货员、收银员、门店经理",
     "indique_cargo": "请填写员工的职位。",
     "sem_cargo": "未设置职位",
-    "editar_cargo": "编辑职位",
-    "titulo_cargo": "{{nome}} 的职位",
+    "editar_cargo": "编辑职位与门店",
+    "titulo_cargo": "{{nome}} 的职位与门店",
     "guardar": "保存",
     "cargo_ajuda": "员工在公司中的职位——无论是否使用系统都有职位。新合同会更新职位。",
-    "toast_cargo": "职位已更新。",
-    "erro_cargo": "无法更新职位。"
+    "toast_cargo": "员工已更新。",
+    "erro_cargo": "无法更新员工。",
+    "loja": "工作门店",
+    "sem_loja": "无门店（总部）",
+    "loja_ajuda": "工资单上的工资计入该门店的成本（门店盈利）。未分配门店时，计入总部成本。"
   }
 }

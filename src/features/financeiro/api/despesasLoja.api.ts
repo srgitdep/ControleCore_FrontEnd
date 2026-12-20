@@ -1,22 +1,47 @@
 import { api } from '@/shared/config';
 import type { EstadoLancamento } from '../types';
 
-/** As categorias de despesa de uma loja — as mesmas do backend (`CategoriaDespesa`). */
-export const CATEGORIAS_DESPESA = [
-  'RENDA',
-  'ENERGIA',
-  'AGUA',
-  'INTERNET_TELEFONE',
-  'SALARIOS',
-  'SEGURANCA',
-  'LIMPEZA',
-  'MANUTENCAO',
-  'TRANSPORTE_COMBUSTIVEL',
-  'IMPOSTOS_TAXAS',
-  'OUTRAS',
-] as const;
+/**
+ * As categorias de despesa de uma loja, arrumadas pelo grupo a que pertencem — as mesmas
+ * do backend (`CategoriaDespesa` e `GRUPO_DE` em `financeiro/domain/despesas-loja.ts`).
+ * Os grupos são as colunas da rentabilidade das lojas: pessoal, ocupação do espaço,
+ * funcionamento, comercial, administração e perdas.
+ */
+export const CATEGORIAS_POR_GRUPO = {
+  PESSOAL: ['SALARIOS', 'ENCARGOS_SOCIAIS', 'SUBSIDIOS_BENEFICIOS', 'FORMACAO_FARDAMENTO'],
+  OCUPACAO: ['RENDA', 'CONDOMINIO_ESPACO', 'ENERGIA', 'AGUA', 'GERADOR_COMBUSTIVEL'],
+  FUNCIONAMENTO: [
+    'INTERNET_TELEFONE',
+    'SISTEMAS_SOFTWARE',
+    'SEGURANCA',
+    'LIMPEZA',
+    'CONTROLO_PRAGAS',
+    'RECOLHA_LIXO',
+    'MANUTENCAO',
+    'EMBALAGENS_CONSUMIVEIS',
+    'TRANSPORTE_COMBUSTIVEL',
+  ],
+  COMERCIAL: ['MARKETING_PUBLICIDADE', 'COMISSOES_PAGAMENTO'],
+  ADMINISTRACAO: [
+    'SEGUROS',
+    'IMPOSTOS_TAXAS',
+    'SERVICOS_PROFISSIONAIS',
+    'ENCARGOS_BANCARIOS',
+    'AMORTIZACOES',
+  ],
+  PERDAS: ['QUEBRAS_PERDAS'],
+  OUTRAS: ['OUTRAS'],
+} as const;
 
-export type CategoriaDespesa = (typeof CATEGORIAS_DESPESA)[number];
+export type GrupoDespesa = keyof typeof CATEGORIAS_POR_GRUPO;
+export type CategoriaDespesa = (typeof CATEGORIAS_POR_GRUPO)[GrupoDespesa][number];
+
+export const GRUPOS_DESPESA = Object.keys(CATEGORIAS_POR_GRUPO) as GrupoDespesa[];
+
+/** Todas as categorias, pela ordem dos grupos. */
+export const CATEGORIAS_DESPESA: readonly CategoriaDespesa[] = GRUPOS_DESPESA.flatMap(
+  (g) => CATEGORIAS_POR_GRUPO[g],
+);
 
 export interface DespesaLoja {
   id: string;

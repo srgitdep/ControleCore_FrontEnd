@@ -7,6 +7,7 @@ import type {
   CriarDespesaAvulsaDto,
   CriarDespesaRecorrenteDto,
 } from '../api/despesasLoja.api';
+import { CHAVE_RENTABILIDADE } from './useRentabilidadeLojas';
 
 const CHAVE = 'despesas-loja';
 
@@ -15,6 +16,7 @@ function useInvalidarDespesas() {
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: [CHAVE] });
+    queryClient.invalidateQueries({ queryKey: [CHAVE_RENTABILIDADE] });
     queryClient.invalidateQueries({ queryKey: ['contas-pagar'] });
     queryClient.invalidateQueries({ queryKey: ['dre-summary'] });
     queryClient.invalidateQueries({ queryKey: ['cash-flow'] });

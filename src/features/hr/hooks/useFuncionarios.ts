@@ -3,12 +3,16 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { mensagemDeErro } from '@/shared/utils';
 import {
-  actualizarCargoFuncionario,
+  actualizarFuncionario,
   criarFuncionario,
   darAcessoAoSistema,
   getEmployees,
 } from '../api/hr.api';
-import type { CriarFuncionarioPayload, DarAcessoPayload } from '../types';
+import type {
+  ActualizarFuncionarioPayload,
+  CriarFuncionarioPayload,
+  DarAcessoPayload,
+} from '../types';
 
 const CHAVE = ['hr-funcionarios'] as const;
 
@@ -58,15 +62,18 @@ export function useDarAcessoAoSistema() {
   });
 }
 
-export function useActualizarCargo() {
+export function useActualizarFuncionario() {
   const { t } = useTranslation('rh');
+  const queryClient = useQueryClient();
   const invalidar = useInvalidarFuncionarios();
   return useMutation({
-    mutationFn: ({ id, cargo }: { id: string; cargo: string }) =>
-      actualizarCargoFuncionario(id, cargo),
+    mutationFn: ({ id, ...payload }: ActualizarFuncionarioPayload & { id: string }) =>
+      actualizarFuncionario(id, payload),
     onSuccess: () => {
       toast.success(t('funcionario.toast_cargo'));
       invalidar();
+      // A loja do funcionário decide onde contam os salários na rentabilidade das lojas.
+      void queryClient.invalidateQueries({ queryKey: ['rentabilidade-lojas'] });
     },
     onError: (e) => toast.error(mensagemDeErro(e, t('funcionario.erro_cargo'))),
   });
