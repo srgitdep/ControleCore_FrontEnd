@@ -343,17 +343,38 @@ export function FinanceiroDashboardPage() {
                   {t('dre.titulo', { periodo })}
                 </h2>
 
+                {/* A margem é da mercadoria: o IVA é do Estado e a taxa de entrega paga o
+                    transporte. Sem IVA nem entregas no mês, as vendas líquidas são a própria
+                    facturação, e as linhas a zero só fariam ruído. */}
                 <dl className="space-y-0">
                   <LinhaDre rotulo={t('dre.faturacao_bruta')} valor={dre.faturamentoBruto} />
+                  {dre.ivaCobrado > 0 && (
+                    <LinhaDre rotulo={t('dre.iva_cobrado')} valor={-dre.ivaCobrado} />
+                  )}
+                  {dre.taxasEntrega > 0 && (
+                    <LinhaDre rotulo={t('dre.taxas_entrega')} valor={-dre.taxasEntrega} />
+                  )}
+                  {(dre.ivaCobrado > 0 || dre.taxasEntrega > 0) && (
+                    <LinhaDre
+                      rotulo={t('dre.vendas_liquidas')}
+                      valor={dre.vendasLiquidas}
+                      subtotal
+                    />
+                  )}
                   <LinhaDre rotulo={t('dre.cmv')} valor={-dre.cmv} />
 
                   <LinhaDre
                     rotulo={t('dre.margem_bruta')}
-                    detalhe={t('dre.da_faturacao', { pct: dre.margemBrutaPercentagem.toFixed(1) })}
+                    detalhe={t('dre.das_vendas_liquidas', {
+                      pct: dre.margemBrutaPercentagem.toFixed(1),
+                    })}
                     valor={dre.margemBruta}
                     subtotal
                   />
 
+                  {dre.taxasEntrega > 0 && (
+                    <LinhaDre rotulo={t('dre.receita_entregas')} valor={dre.taxasEntrega} />
+                  )}
                   <LinhaDre rotulo={t('dre.despesas_pagas')} valor={-dre.despesasPagas} />
 
                   <LinhaDre
@@ -362,6 +383,17 @@ export function FinanceiroDashboardPage() {
                     total
                   />
                 </dl>
+
+                {/* As contas de fornecedor pagam o stock, e o stock vendido já está no
+                    CMV: contá-las também como despesa descontava a mesma mercadoria
+                    duas vezes. Ficam aqui para o gestor saber quanto saiu de caixa. */}
+                {dre.comprasFornecedoresPagas > 0 && (
+                  <p className="mt-4 text-xs text-slate-500">
+                    {t('dre.compras_fornecedores', {
+                      valor: moeda(dre.comprasFornecedoresPagas),
+                    })}
+                  </p>
+                )}
               </div>
 
               {/* Os indicadores deslizam na horizontal abaixo de `lg`, em vez de
