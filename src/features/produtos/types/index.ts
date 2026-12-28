@@ -73,6 +73,8 @@ export interface ProductStock {
   armazemId: string;
   currentQuantity: number;
   armazem?: {
+    /** Ausente em respostas de um servidor anterior a este campo. */
+    nome?: string;
     tipo: string;
     isActive: boolean;
   };

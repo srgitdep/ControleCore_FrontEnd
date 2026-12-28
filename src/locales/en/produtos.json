@@ -192,7 +192,50 @@
     "imagem_dica": "(URL, optional)",
     "imagem_ajuda": "Used on the category button at the POS.",
     "indicar_nome": "Enter the category name.",
-    "titulo_exportar": "Categories"
+    "titulo_exportar": "Categories",
+    "voltar": "Back to categories",
+    "ver_produtos": "See the products in \"{{nome}}\"",
+    "n_produtos_one": "{{count}} product",
+    "n_produtos_other": "{{count}} products",
+    "sem_produtos": "This category has no products yet.",
+    "sem_produtos_armazem": "There are no products of this category in this warehouse."
+  },
+  "cadastros": {
+    "botao": "Print",
+    "atalho": "Today's products",
+    "atalho_dica": "Print the products registered today",
+    "titulo": "Print registered products",
+    "descricao": "Choose the registration period, category and warehouse, and untick what you do not want to print.",
+    "titulo_exportar": "Registered products",
+    "periodo": "Registration period",
+    "modo": {
+      "hoje": "Today",
+      "intervalo": "Date range",
+      "qualquer": "Any date"
+    },
+    "de": "From",
+    "ate": "To",
+    "categoria": "Category",
+    "todas_categorias": "All categories",
+    "escolher_categoria": "Choose the category",
+    "armazem": "Warehouse",
+    "todos_armazens": "All warehouses",
+    "armazem_ajuda": "Only products with stock, or with a minimum set, in this warehouse are shown.",
+    "falta": {
+      "datas": "Enter both dates. For a single day, use the same one.",
+      "ordem": "The end date cannot be earlier than the start date.",
+      "categoria": "Without a date filter, choose a category."
+    },
+    "vazio_hoje": "No products have been registered today with this filter.",
+    "vazio": "There are no products with this filter.",
+    "marcar_todos": "Select all",
+    "marcados": "{{n}} of {{total}}",
+    "demasiados": "Showing the first {{limite}}; all {{total}} will be printed. To pick by hand, narrow the filter.",
+    "inactivo": "Inactive",
+    "imprimir": "Print ({{n}})",
+    "erro_lista": "Could not load the products.",
+    "erro_imprimir": "Could not generate the file.",
+    "tentar_de_novo": "Try again"
   },
   "mensagens": {
     "produto_actualizado": "Product updated successfully!",

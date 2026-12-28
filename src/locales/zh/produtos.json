@@ -192,7 +192,49 @@
     "imagem_dica": "（网址，选填）",
     "imagem_ajuda": "用于 POS 中的类别按钮。",
     "indicar_nome": "请填写类别名称。",
-    "titulo_exportar": "类别"
+    "titulo_exportar": "类别",
+    "voltar": "返回类别",
+    "ver_produtos": "查看“{{nome}}”的商品",
+    "n_produtos_other": "{{count}} 个商品",
+    "sem_produtos": "该类别还没有商品。",
+    "sem_produtos_armazem": "该仓库中没有此类别的商品。"
+  },
+  "cadastros": {
+    "botao": "打印",
+    "atalho": "今日登记",
+    "atalho_dica": "打印今天登记的商品",
+    "titulo": "打印已登记商品",
+    "descricao": "选择登记期间、类别和仓库，并取消勾选不想打印的商品。",
+    "titulo_exportar": "已登记商品",
+    "periodo": "登记期间",
+    "modo": {
+      "hoje": "今天",
+      "intervalo": "日期范围",
+      "qualquer": "任意日期"
+    },
+    "de": "从",
+    "ate": "至",
+    "categoria": "类别",
+    "todas_categorias": "所有类别",
+    "escolher_categoria": "请选择类别",
+    "armazem": "仓库",
+    "todos_armazens": "所有仓库",
+    "armazem_ajuda": "仅显示在该仓库有库存或已设置最低库存的商品。",
+    "falta": {
+      "datas": "请填写两个日期。如只需一天，请填写相同日期。",
+      "ordem": "结束日期不能早于开始日期。",
+      "categoria": "不按日期筛选时，请选择类别。"
+    },
+    "vazio_hoje": "今天还没有登记符合此筛选条件的商品。",
+    "vazio": "没有符合此筛选条件的商品。",
+    "marcar_todos": "全选",
+    "marcados": "{{n}} / {{total}}",
+    "demasiados": "仅显示前 {{limite}} 个；将打印全部 {{total}} 个。如需手动选择，请缩小筛选范围。",
+    "inactivo": "已停用",
+    "imprimir": "打印（{{n}}）",
+    "erro_lista": "无法加载商品。",
+    "erro_imprimir": "无法生成文件。",
+    "tentar_de_novo": "重试"
   },
   "mensagens": {
     "produto_actualizado": "商品更新成功！",

@@ -1,5 +1,6 @@
 ﻿import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { catalogApi, type CreateProductPayload, type ProductListParams } from '../api/catalog.api';
+import { LIMITE_DE_ESCOLHA, type FiltroDeCadastros } from '../domain/cadastros';
 import toast from 'react-hot-toast';
 import i18n from '@/i18n';
 
@@ -20,6 +21,20 @@ export function useProducts(params?: ProductListParams, options?: { enabled?: bo
     queryFn: () => catalogApi.getProducts(params),
     placeholderData: (prev) => prev,
     enabled: options?.enabled ?? true,
+  });
+}
+
+/**
+ * Os produtos a imprimir. Ao contrário de `useProducts`, não mostra a lista anterior enquanto
+ * a nova não chega — marcavam-se produtos de outro filtro — e pede-a sempre de novo ao abrir:
+ * «os cadastros de hoje» mudam ao longo do dia, também noutros aparelhos.
+ */
+export function useCadastros(filtro: FiltroDeCadastros | null) {
+  return useQuery({
+    queryKey: ['products', 'cadastros', filtro],
+    queryFn: () => catalogApi.getProducts({ ...filtro, page: 1, limit: LIMITE_DE_ESCOLHA }),
+    enabled: filtro !== null,
+    staleTime: 0,
   });
 }
 
