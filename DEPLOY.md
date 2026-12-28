@@ -168,4 +168,4 @@ o de desktop aceitam-nos, pelo que passam o teste mesmo com a configuração err
 O teste dos cookies falha de forma silenciosa — o login parece funcionar e só o
 pedido seguinte revela o problema.
 
-Detalhes do backend em `Docs/deploy.md`, no repositório do servidor.
+Detalhes do backend em [`Docs/TRD.md`](Docs/TRD.md), §7.

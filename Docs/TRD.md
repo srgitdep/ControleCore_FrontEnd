@@ -8,7 +8,8 @@
 > em [`plano_implementacao.md`](./plano_implementacao.md).
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
-> e `prisma/schema.prisma` dos dois repositórios em 2026-09-21. Uma dependência
+> e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-28
+> (até à Fase 134). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -93,8 +94,8 @@ ControlBusiness», «Código ControlCore» e «Código CoreBusiness».
 `scripts/libertar-porto.mjs` antes de arrancar).
 
 **Multilínguas (frontend):** configuração em `src/i18n/index.ts`; textos em
-`src/locales/<língua>/<namespace>.json` (um namespace por feature; `comum` vai no
-bundle inicial, os outros carregam-se por `import()` quando um ecrã os pede). Chaves
+`src/locales/<língua>/<namespace>.json` (um namespace por feature; `pt` e `en` vão no
+bundle inicial, `zh` carrega-se sob pedido — ver abaixo). Chaves
 tipadas contra o catálogo português (`src/i18n/tipos.d.ts`). Língua activa: a da sessão
 (vem no login — a escolha da pessoa ou a da empresa) → a guardada no browser
 (`localStorage.idioma`) → a do browser → português. Se a conta nunca gravou uma língua,
@@ -123,16 +124,16 @@ voz da Mayra no browser (`features/ai-copilot/utils/idioma.ts`): `detectarIdioma
 língua, e o reconhecimento do primeiro turno parte da língua da interface. A Google recebe
 `zh-CN` no botão de entrar (`LojaPublicaLayout`).
 
-Namespaces existentes (30): `comum`, `loja` (Compra Fácil), `auth` (login, recuperação e
+Namespaces existentes (41 a 2026-12-28; a lista completa é a pasta `src/locales/pt/`). Os principais: `comum`, `loja` (Compra Fácil), `auth` (login, recuperação e
 redefinição de senha), `portal` e `mercado` (B2B), `site` (landing/login — substitui
 `copywriting.ts`; lido com `useCopy()`, `src/shared/hooks/useCopy.ts`), `precos`
 (`PrecosPage`/`TabelaDeCapacidades`; `precos.dados.ts` ficou só com números, booleanos e
-códigos), `adesao` (pedido público e fila de gestão), e as 24 áreas do ERP/POS: `pos`,
+códigos), `adesao` (pedido público e fila de gestão), e as áreas do ERP/POS: `pos`,
 `stock`, `armazens`, `transferencias`, `compras`, `conferencia`, `catalogo`, `crm`, `rh`,
 `financeiro`, `fornecedores`, `b2b`, `produtos`, `lojas`, `empresas`, `utilizadores`,
 `modulos`, `painel`, `historico`, `pesquisa`, `lojaGestao` (gestão do Compra Fácil no
 ERP), `entrega` (zonas e configuração da entrega), `copiloto` (UI da Mayra) e `shell` (layout, guards, componentes genéricos de
-`shared/ui/`). **Todos vão no bundle inicial**, juntos por `import.meta.glob`:
+`shared/ui/`). **Em `pt` e `en`, todos vão no bundle inicial**, juntos por `import.meta.glob`:
 carregá-los sob pedido deixava o ecrã com as chaves cruas enquanto o ficheiro descarregava
 (não há `Suspense`) — se o ERP (crescimento futuro) fizer o bundle crescer muito, revê-se
 esta decisão. Os schemas do Zod constroem-se dentro do componente, com
@@ -305,12 +306,12 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 
 ### 3.2m Listas — descarregar, imprimir e partilhar (Fase 125, 18/12/2026)
 
-- **Uma rota para todas as listas.** `GET /exportacoes/:lista?formato=pdf|xlsx|csv&<filtros da listagem>` devolve o ficheiro (`Content-Disposition` exposto ao browser); `POST /exportacoes/:lista/email` (`{ para, formato, filtros?, mensagem? }`) manda-o em anexo, com resposta para o e-mail de quem enviou. Módulo `src/modules/exportacao/`: cada lista é um `ExportadorDeLista` (chave, `permissoes` — basta uma —, `roles` e `modulo` opcionais, `gerar(ctx)`) que vive no módulo da consulta que reutiliza e se inscreve no `RegistoDeExportacoes` ao arrancar. 50 listas: produtos, categorias, stock (actual, da loja, movimentos, reservas, saúde, validade), inventário (ciclos, folha de contagem), transferências (e a guia de um pedido em massa, `grupoId`), necessidades (fila, histórico, alertas), RH (funcionários, contratos, salários), utilizadores, perfis, histórico (auditoria), lojas, armazéns, empresas, clientes, fornecedores, compras (pedidos e um pedido), conferência (facturas, excepções, avisos de expedição), caixas, financeiro (a receber, a pagar, despesas da loja), promoções, precificação (políticas, candidatos), CRM (campanhas, segmentos, membros de um segmento), entregas (entregas, acertos, zonas, estafetas), pedidos do Compra Fácil, pedidos de clientes, requisições, módulos e adesões. `app.module.spec.ts` confirma que cada uma se inscreve uma vez.
+- **Uma rota para todas as listas.** `GET /exportacoes/:lista?formato=pdf|xlsx|csv&<filtros da listagem>` devolve o ficheiro (`Content-Disposition` exposto ao browser); `POST /exportacoes/:lista/email` (`{ para, formato, filtros?, mensagem? }`) manda-o em anexo, com resposta para o e-mail de quem enviou. Módulo `src/modules/exportacao/`: cada lista é um `ExportadorDeLista` (chave, `permissoes` — basta uma —, `roles` e `modulo` opcionais, `gerar(ctx)`) que vive no módulo da consulta que reutiliza e se inscreve no `RegistoDeExportacoes` ao arrancar. 52 listas (a 2026-12-28): produtos, produtos cadastrados (§3.2s), categorias, stock (actual, da loja, movimentos, reservas, saúde, validade), inventário (ciclos, folha de contagem), transferências (e a guia de um pedido em massa, `grupoId`), necessidades (fila, histórico, alertas), RH (funcionários, contratos, salários), utilizadores, perfis, histórico (auditoria), lojas, armazéns, empresas, clientes, fornecedores, compras (pedidos e um pedido), conferência (facturas, excepções, avisos de expedição), caixas, financeiro (a receber, a pagar, despesas da loja, rentabilidade das lojas — §3.2r), promoções, precificação (políticas, candidatos), CRM (campanhas, segmentos, membros de um segmento), entregas (entregas, acertos, zonas, estafetas), pedidos do Compra Fácil, pedidos de clientes, requisições, módulos e adesões. `app.module.spec.ts` confirma que cada uma se inscreve uma vez.
 - **Autorização igual à da listagem.** `ExportarListaUseCase.autorizar`: perfil, permissões (ADMIN e SUPER_ADMIN passam, como no `PermissoesGuard`) e módulo contratado (`exigirModulo`). O âmbito (empresa, loja, só as próprias sessões de caixa, o inventário cego — quem conta não vê a quantidade do sistema) é o da consulta reutilizada. A regra do Histórico (quem pode ver o de outro utilizador ou de outra empresa) passou para `auditoria/application/alvo-do-historico.ts`, partilhada pela listagem e pela exportação. `catalogo-permissoes.spec.ts` cobre também as permissões dos exportadores.
-- **Limites** (`exportacao/domain/limites-exportacao.ts`, constantes): 5 000 linhas por ficheiro (o PDF e o Excel dizem quando a lista foi cortada); 20 e-mails por pessoa e por hora (429 `exportacao.limite_emails`); nota do e-mail até 500 caracteres; até 20 filtros de 500 caracteres.
+- **Limites** (`exportacao/domain/limites-exportacao.ts`, constantes): 5 000 linhas por ficheiro (o PDF e o Excel dizem quando a lista foi cortada); 20 e-mails por pessoa e por hora (429 `exportacao.limite_emails`); nota do e-mail até 500 caracteres; até 20 filtros de 500 caracteres (`ids` e `excluir`, a escolha feita à mão, até 100 UUID).
 - **Língua.** Títulos, colunas e valores em `src/i18n/{pt,en,zh}/exportacoes.json` (paridade em `catalogo-exportacoes.spec.ts`). O PDF de quem usa mandarim sai em inglês (as fontes padrão do PDF não têm caracteres chineses); o Excel e o CSV saem em mandarim.
 - **Histórico.** Cada ficheiro descarregado ou enviado regista `SYSTEM_ACTION` com a lista, o formato, as linhas e, no e-mail, o destinatário.
-- **Frontend.** `src/shared/exportacao/`: `MenuExportar` (PDF, Excel, CSV, Imprimir, Partilhar pela folha do sistema, WhatsApp, E-mail) recebe a chave da lista e os filtros do ecrã; o menu abre num portal, para não ser cortado por tabelas com scroll. Imprimir: `iframe` escondido no computador, o visualizador de PDF num ecrã táctil. WhatsApp: com `navigator.share` (telemóveis) leva o PDF em anexo; no computador abre `wa.me` com o texto e o PDF fica descarregado para anexar. `ExportarStockDaLoja` (`features/lojas`): escolher a loja (e o armazém) e imprimir a lista de produtos que ela tem naquele momento, com folha de contagem opcional — no Inventário, nas Transferências, no Stock, nas Lojas e nos Armazéns. Os exports escritos à mão com jsPDF (produtos, empresas, utilizadores, histórico), o `BotaoExportarPDF` e o `exportarTabelaPDF` saíram; o recibo de venda continua em jsPDF.
+- **Frontend.** `src/shared/exportacao/`: `MenuExportar` (PDF, Excel, CSV, Imprimir, Partilhar pela folha do sistema, WhatsApp, E-mail) recebe a chave da lista, os filtros do ecrã e, se for preciso, os `formatos` (`FOLHAS_DE_CALCULO` = só Excel e CSV, sem PDF, impressão nem WhatsApp); o menu abre num portal, para não ser cortado por tabelas com scroll, e fecha com scroll da página, redimensionamento, Escape ou clique fora. Imprimir: `iframe` escondido no computador, o visualizador de PDF num ecrã táctil. WhatsApp: com `navigator.share` (telemóveis) leva o PDF em anexo; no computador abre `wa.me` com o texto e o PDF fica descarregado para anexar. `ExportarStockDaLoja` (`features/lojas`): escolher a loja (e o armazém) e imprimir a lista de produtos que ela tem naquele momento, com folha de contagem opcional — no Inventário, nas Transferências, no Stock, nas Lojas e nos Armazéns. Os exports escritos à mão com jsPDF (produtos, empresas, utilizadores, histórico), o `BotaoExportarPDF` e o `exportarTabelaPDF` saíram; o recibo de venda continua em jsPDF.
 
 ### 3.2n Caixas — sessões consistentes e fecho pelo gestor (Fase 126, 18/12/2026)
 
@@ -338,6 +339,38 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Migração** `20261218180000_stock_transferencias_inventario_consistentes`: coluna `transferencias_loja.custoUnitario`, tabela `transferencias_loja_lotes`, reservas e trânsito negativos a 0, custo médio das posições com existências e custo 0.
 - **Frontend.** `FecharCicloModal` serve os dois caminhos (o botão «Encerrar ciclo» de AJUSTE_APROVADO abre-o): razões de bloqueio, avisos do que o fecho salta e a coluna «No fecho» com o tratamento de cada divergência.
 - **Fora do âmbito:** as vendas continuam a não abater lotes (só o saldo da posição).
+
+### 3.2p CRM comercial — cadastro progressivo e procura (Fases 128 e 129, 19/12/2026)
+
+- **Cadastro mínimo.** `Cliente.nome` é opcional: basta o nome **ou** um telefone válido (7 a 15 algarismos). O que se mostra sai sempre de `nomeDeExibicao` (`shared/nome-de-exibicao.ts`, espelho em `shared/utils/nomeDeExibicao.ts`): nome → telefone → «Cliente sem nome». Campos comerciais, todos opcionais: `tipo`, zona, cidade, país, canal e loja de origem, responsável, etiquetas e perfil comercial (não decide preços). `GET /clientes/sugestoes` dá os valores já usados.
+- **Edição concorrente.** `Cliente.versao` e `PedidoCliente.versao` sobem a cada gravação; quem grava uma versão antiga recebe 409 `crm.conflito_versao` (`shared/versao-concorrente.ts`).
+- **Duplicados.** `RegistarClienteNoBalcaoUseCase` é o caminho único de criação (POS e CRM). Telefone, e-mail ou NUIT já existentes → 409 `crm.cliente.possivel_duplicado`, com a lista (contactos mascarados); criar mesmo assim exige `confirmarDuplicado` e um motivo, e o par fica na fila de fusão.
+- **Contactos, preferências e notas.** `cliente_contactos` (papéis `SOLICITA`/`DECIDE`/`RECEBE`; desactivam-se, não se apagam), consentimentos por contacto (`contactoId`, `evidencia`; sem contacto = o próprio cliente, o único que decide os envios) e `cliente_notas` (só quem escreveu apaga). A cronologia ganha `NOTA_ADICIONADA`, `RESPONSAVEL_ALTERADO` e `PROCURA_REGISTADA`.
+- **Motivos.** `crm_motivos` (`PERDA`, `ESPERA`, `PROCURA`), por empresa; os iniciais criam-se à primeira leitura. `GET /crm/motivos` (`VER_OPORTUNIDADE`), escrita com `GERIR_CRM_REGRAS`.
+- **Procura não atendida.** `pedidos_cliente` guarda artigo (opcional), quantidade, unidade, canal, estado (`ABERTO`/`RECUPERADO`/`PERDIDO`/`DUPLICADO`), causa, pedido de aviso e o stock no momento. Regista-se no POS (`POST /pedidos-cliente`, `VENDER_CAIXA`) e no CRM (`/crm/procura`: listar, lojas, resumo, registar, mudar estado, associar cliente; `VER_OPORTUNIDADE`/`EDITAR_OPORTUNIDADE`). Um `DUPLICADO` sai das contagens, do ranking do Stock, da exportação e das ferramentas da Mayra. Não confundir com o módulo `procura` (§4), que regista a procura **online**.
+- **Permissões.** Recursos `oportunidades` (`read`/`write`/`manage`) e `crm_regras` (`manage`). A migração copiou-os de quem já tinha `clientes`.
+- **Lojas do perfil.** `lojasPermitidas` (`shared/lojas-permitidas.ts`) lê `perfil_lojas` do perfil efectivo; perfil sem lojas, ADMIN e SUPER_ADMIN vêem todas; fora delas, 403 `loja.nao_permitida`. Define-se em `GET`/`PUT /perfis/:id/lojas` (secção «Lojas no CRM comercial» das Permissões). **Hoje só restringe a procura no CRM**, não o resto do sistema.
+- **Frontend.** Separador «Procura» em `ClientesPage` (`ProcuraPanel`), `FormularioProcura` (`features/pedidos-cliente`) partilhado com o POS e «Motivos» nas Definições do CRM.
+
+### 3.2q Financeiro — margem sem IVA e DRE (Fase 131, 20/12/2026)
+
+- **Margem gravada na venda.** `Venda.grossMargin = totalFinal − totalIva − taxaEntrega − totalCogs`. A migração `20261220120000_margem_bruta_sem_iva` recalculou as vendas antigas (o SQL para desfazer está no cabeçalho dela).
+- **DRE** (`GET /finance/dre-summary`, regras puras em `financeiro/domain/dre.ts`, somas em cêntimos): facturação − IVA − taxas de entrega = vendas líquidas; − CMV = margem bruta (% sobre as vendas líquidas); + taxas de entrega − despesas pagas = lucro operacional estimado.
+- **Compras a fornecedores não são despesa do período**: o custo já entra pelo CMV quando a mercadoria se vende. O critério (`createdBySystem` com `fornecedorId`) está só em `financeiro/domain/compras-fornecedor.ts`; o DRE mostra-as à parte (`comprasFornecedoresPagas`). As perdas em trânsito não têm fornecedor e contam. O relatório diário e a Mayra usam as mesmas regras.
+
+### 3.2r Financeiro — rentabilidade das lojas (Fases 130 e 132, 20/12/2026)
+
+- **API.** `GET /finance/rentabilidade-lojas?de=AAAA-MM&ate=AAAA-MM` (`VER_FINANCEIRO`, até 12 meses): por loja, vendas líquidas, CMV, margem, outras receitas, custos por categoria e grupo, resultado, ranking, stock investido e valor do stock hoje, com avisos; a sede (custos sem loja) e a empresa à parte. Regras puras em `financeiro/domain/rentabilidade-lojas.ts`. Exporta-se como `rentabilidade-lojas` (§3.2m).
+- **Custos.** `CategoriaDespesa` tem mais 16 valores; os grupos derivam-se no código (`despesas-loja.ts`). Quebras de caixa, perdas de inventário e em trânsito são `QUEBRAS_PERDAS`.
+- **Salários.** `User.lojaId` é a loja onde a pessoa trabalha (**não** é acesso a dados) e `ReciboVencimento.lojaId` grava-a em cada recibo, para mudar alguém de loja não reescrever os meses passados. Soma-se o INSS patronal de 4 % (`TAXA_INSS_PATRONAL`).
+- **Frontend.** Separador «Rentabilidade das lojas» no Financeiro (`RentabilidadeLojasTab`).
+
+### 3.2s Produtos — imprimir cadastros e produtos por categoria (Fases 133 e 134, 28/12/2026)
+
+- **`GET /produtos`** (`VER_PRODUTO`) aceita `registadoDe` e `registadoAte` (`AAAA-MM-DD`, inclusive; iguais para um só dia) e `armazemId`. O dia conta-se sobre `createdAt` em **hora de Maputo** (`periodoDeCadastro`, `produto/domain/filtro-cadastro.ts`). Com `armazemId` vêm só os produtos com saldo ou mínimo definido nesse armazém, e `stocks` traz só o dele: um produto cadastrado sem entrada de stock não aparece. Período inválido → 400 `produto.periodo_invalido`.
+- **Lista `produtos-cadastrados`** (§3.2m; `VER_PRODUTO`). **Exige um período ou uma categoria** (400 `exportacao.filtro_obrigatorio`); o armazém sozinho seria o inventário inteiro. `ids` ou `excluir` levam a escolha feita à mão. Sem preço de custo nem margem.
+- **Frontend.** `ImprimirCadastros` (Produtos, Stock e página da categoria): hoje, intervalo ou qualquer data (esta só com categoria), categoria, armazém e produtos a desmarcar — até 200 (`LIMITE_DE_ESCOLHA`); acima disso imprimem-se todos, com aviso. O menu «Exportar» de Produtos e do Stock sem filtro fica só com Excel e CSV. «Imprimir stock da loja» continua a trazer tudo: é a folha de contagem.
+- **Categorias.** Clicar numa abre `ProdutosDaCategoria` (`/stock?tab=categorias&categoria=<id>`): quantidade total e por armazém, pesquisa e filtro por armazém. Não há subcategorias.
 
 ### 3.2c Stock — reservas (Fase 53, 13/10/2026)
 
@@ -387,7 +420,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Plano:** gratuito, a 10/12/2026 — sem backups automáticos e com pausa ao fim de 7 dias
   sem uso. Decidir o Pro (backups diários) está no backlog do plano.
 - **Cache/estruturas efémeras:** Redis via `ioredis`.
-- **Schema:** `prisma/schema.prisma`, **136 modelos** (contados a 2026-12-07), tabelas em `snake_case` via
+- **Schema:** `prisma/schema.prisma`, **140 modelos** (contados a 2026-12-28), tabelas em `snake_case` via
   `@@map`, campos em `camelCase`. Domínios principais:
   - **Identidade/Plataforma** — `User`, `Empresa`, `Modulo`, `Assinatura`,
     `AssinaturaModulo`, `Pagamento`, `Perfil`, `Permissao`, `AuditLog`.
@@ -403,7 +436,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
     `SourcingRun`/`SourcingCandidato`, `RequisicaoCompra`, `PedidoAdesao`,
     `UtilizadorFornecedor`.
   - **CRM** — `Cliente`, `ClienteIdentidade`, `ClienteConsentimento`,
-    `ClienteEvento`, `Segment`, `Audience`, `Campaign`/`CampaignDelivery`,
+    `ClienteContacto`, `ClienteNota`, `CrmMotivo`, `PedidoCliente`, `ClienteEvento`, `Segment`, `Audience`, `Campaign`/`CampaignDelivery`,
     `MovimentoPontos`, `CrmConfiguracao`.
   - **POS/Financeiro** — `Venda`, `VendaItem`, `PagamentoVenda`, `Caixa`,
     `SessaoCaixa`, `MovimentoCaixa`, `RegistroFinanceiro`, `DespesaRecorrente`,

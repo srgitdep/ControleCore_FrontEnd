@@ -34,6 +34,9 @@ Interface web responsiva que alimenta o sistema **ControlBusiness** (antes Contr
 | **HTTP** | Axios 1 |
 | **Formulários** | react-hook-form + Zod |
 | **Realtime** | socket.io-client |
+| **Tradução** | i18next (português, inglês, mandarim) |
+| **Mapas** | Leaflet |
+| **Testes** | Vitest |
 | **Linter** | Oxlint |
 
 ---
@@ -42,46 +45,27 @@ Interface web responsiva que alimenta o sistema **ControlBusiness** (antes Contr
 
 ```
 src/
-├── api/
-│   ├── axios.ts              # Instância Axios + interceptores JWT + refresh automático
-│   ├── auth.api.ts
-│   ├── stock.api.ts
-│   ├── catalog.api.ts
-│   └── ...
-├── components/
-│   ├── common/
-│   │   ├── Button.tsx        # CVA: variantes (default/outline/ghost/destructive) + size touch (44px)
-│   │   ├── ResponsiveTable.tsx  # Tabela adaptativa: <table> em sm+, Cards em mobile
-│   │   └── ConfirmDialog.tsx
-│   └── layout/
-│       ├── AppLayout.tsx     # Orquestra sidebar (desktop) + drawer (mobile)
-│       ├── Sidebar.tsx       # Drawer-aware: botão X em mobile, chevron em desktop
-│       └── Header.tsx        # Hamburger menu em mobile (lg:hidden)
-├── hooks/
-│   ├── useAuth.ts
-│   ├── useStock.ts
-│   ├── useSocket.ts
-│   └── ...
-├── pages/
-│   ├── auth/                 # Login
-│   ├── dashboard/
-│   ├── stock/                # StockListPage (TanStack Table + ResponsiveTable)
-│   ├── vendas/               # PDV / Ponto de Venda
-│   ├── empresas/
-│   ├── users/
-│   ├── history/
-│   ├── settings/
-│   └── ai-copilot/           # Chatbot Widget da Mayra
-├── store/
-│   ├── useAuthStore.ts       # JWT, user, permissões (Zustand + persist)
-│   └── useUIStore.ts         # isMobileMenuOpen + isSidebarCollapsed
-├── types/
-│   ├── auth.types.ts
-│   ├── stock.types.ts
-│   └── ...
-└── lib/
-    └── utils.ts              # cn() helper (clsx + tailwind-merge)
+├── app/layout/               # AppLayout, Sidebar, Header
+├── router/                   # Rotas, ProtectedRoute e a permissão de cada página
+├── features/                 # Uma pasta por área (40): produtos, stock, vendas, crm,
+│   └── produtos/             #   financeiro, compra-facil, estafeta-app, ai-copilot…
+│       ├── api/              # Chamadas à API
+│       ├── components/
+│       ├── domain/           # Regras puras, com testes
+│       ├── hooks/            # TanStack Query
+│       ├── pages/
+│       └── types/
+├── shared/
+│   ├── config/               # axios (cookies, refresh, língua) e endereços da API
+│   ├── exportacao/           # MenuExportar: PDF, Excel, CSV, imprimir e partilhar
+│   ├── hooks/ · utils/       # useBreakpoint, formatMoeda, diaDeMaputo…
+│   └── ui/                   # Button, ResponsiveTable, Tabs, ConfirmDialog, mapa…
+├── i18n/                     # Configuração e teste de paridade das línguas
+├── locales/{pt,en,zh}/       # Um ficheiro por área
+└── pages/                    # Landing, preços e configurações
 ```
+
+Nem todas as áreas têm todas as pastas.
 
 ---
 
@@ -177,7 +161,7 @@ acontece: o certificado é real.
   botão que abre e falha é pior do que botão nenhum.
 - O CORS do backend aceita endereços de rede privados, mas só nas portas de
   desenvolvimento e só fora de produção — ver
-  [`cors-rede-local.ts`](../SRGControleCore-main/src/shared/cors-rede-local.ts), com testes.
+  `src/shared/cors-rede-local.ts`, no repositório do backend, com testes.
 
 ---
 
@@ -218,34 +202,58 @@ O componente base `<ResponsiveTable table={table} />` (TanStack Table) adapta o 
 
 ## 🔐 Autenticação e Segurança
 
-O `axios.ts` centraliza toda a lógica de autenticação:
+A sessão vive em **cookies HttpOnly** (`accessToken` e `refreshToken`): o JavaScript nunca vê os tokens.
+Em [`src/shared/config/axios.ts`](src/shared/config/axios.ts):
 
-- **Request interceptor:** injeta `Authorization: Bearer <token>` automaticamente em cada pedido — garante que o **Audit Log** do backend identifica sempre o utilizador.
-- **Refresh automático:** em caso de `401`, usa o `refreshToken` para obter novos tokens sem interromper o UX. Pedidos em paralelo durante o refresh são enfileirados.
-- **Zustand sync:** os tokens são lidos de `useAuthStore.getState()` (não direto do `localStorage`) para garantir sincronia pós-refresh.
+- **`withCredentials`:** o browser envia os cookies em cada pedido.
+- **Renovação automática:** um `401` pede `/auth/refresh` e repete o pedido; os pedidos em paralelo esperam em fila.
+- **Língua:** `Accept-Language` leva a língua activa, para as mensagens do servidor virem nela.
+- **Assinatura bloqueada e senha provisória:** um `403` próprio leva ao ecrã certo.
 
-> ⚠️ **TODO [OWASP A02/A07 — Produção]:** Os tokens residem atualmente em `localStorage` (exposição XSS). Em produção, migrar para **HttpOnly Cookies** (Secure, SameSite=Strict) com CSRF double-submit pattern. Ver comentário em `src/api/axios.ts`.
+No `sessionStorage` ficam só os dados do utilizador (nome, cargo, permissões), para desenhar o menu. Quem
+autoriza é sempre o servidor. Em produção a API sai por `/api/v1`, na origem da página: ver [DEPLOY.md](DEPLOY.md).
 
 ---
 
 ## 🗺️ Rotas
 
-| Path | Componente | Roles |
+As páginas da empresa abrem-se **pela permissão do perfil**, não pelo cargo (ADMIN e SUPER_ADMIN passam
+sempre). A fonte única, para o menu e para as rotas, é
+[`src/router/permissaoDaPagina.ts`](src/router/permissaoDaPagina.ts).
+
+| Rota | Página | Permissão |
 |---|---|---|
-| `/login` | `LoginPage` | Público |
-| `/dashboard` | `DashboardPage` | SUPER_ADMIN, ADMIN, MANAGER |
-| `/financeiro` | `FinanceiroDashboardPage` | SUPER_ADMIN, ADMIN, MANAGER |
-| `/stock` | `StockListPage` | SUPER_ADMIN, ADMIN, MANAGER, STOCK_KEEPER |
-| `/stock/:id` | `StockDetailsPage` | SUPER_ADMIN, ADMIN, MANAGER, STOCK_KEEPER |
-| `/vendas` | `VendasPage` | SUPER_ADMIN, ADMIN, MANAGER, CASHIER |
-| `/sessoes-historico` | `CaixasHistoricoPage` | SUPER_ADMIN, ADMIN, MANAGER, CASHIER |
-| `/lojas` | `LojasPage` | SUPER_ADMIN, ADMIN |
-| `/crm` | `ClientesPage` | SUPER_ADMIN, ADMIN, MANAGER |
-| `/produtos` | `ProdutosPage` | Todos |
-| `/empresas` | `EmpresasPage` | SUPER_ADMIN |
-| `/utilizadores` | `UsersPage` | SUPER_ADMIN, ADMIN |
-| `/historico` | `HistoryPage` | Todos |
-| `/configuracoes` | `SettingsPage` | SUPER_ADMIN, ADMIN |
+| `/dashboard` | Painel | `read:dashboard` |
+| `/vendas` | Ponto de venda e caixas | `read:vendas` ou `read:caixas` |
+| `/crm` | Clientes, procura, segmentos e campanhas | `read:clientes` |
+| `/promocoes` · `/precificacao` | Promoções · políticas de preço | `read:promocao` · `read:precificacao` |
+| `/financeiro` | DRE, contas, despesas e rentabilidade das lojas | `read:financeiro` |
+| `/stock` | Produtos, categorias, stock, reservas, validade, movimentos e inventário | `read:stock` |
+| `/armazens` · `/transferencias` | Armazéns · transferências | `read:armazens` · `read:stock` |
+| `/e-commerce` | Pedidos online, entregas, estafetas e zonas | `read:pedidos_commerce` |
+| `/compras/necessidades` · `/requisicoes` · `/compras` | O que falta comprar · requisições · pedidos e fornecedores | `read:necessidades` · `read:requisicoes` · `read:compras` |
+| `/conferencia` | Facturas de fornecedor | `read:facturas_fornecedor` |
+| `/lojas` · `/rh` · `/utilizadores` | Lojas e caixas · recursos humanos · utilizadores | `read:lojas` · `read:rh` · `read:users` |
+| `/configuracoes-empresa` | Configurações e permissões | cargo ADMIN ou MANAGER, `manage:empresa` ou `manage:users` |
+| `/historico` | Histórico | todos |
+| `/empresas` · `/modulos` · `/adesoes` | Gestão da plataforma | só SUPER_ADMIN |
+
+Fora do ERP: `/` e `/precos` (site), `/login`, `/loja` (Compra Fácil), `/mercado`, `/fornecedor` (portal do
+fornecedor) e `/estafeta` (aplicação do estafeta, instalável).
+
+O separador vai no endereço: `/stock?tab=categorias&categoria=<id>` abre os produtos dessa categoria.
+
+---
+
+## 🖨️ Imprimir e exportar listas
+
+- **`MenuExportar`** (`src/shared/exportacao/`) está em todas as listas: PDF, Excel, CSV, imprimir, WhatsApp e
+  e-mail. O ficheiro é gerado no servidor, com os filtros do ecrã.
+- **«Imprimir cadastros»** (`ImprimirCadastros`), em Produtos, Stock e na página de cada categoria, imprime só o
+  que se escolher: os cadastros de hoje, um intervalo de datas, uma categoria ou um armazém, com a opção de
+  desmarcar produtos. Exige um período ou uma categoria.
+- Em Produtos e no Stock sem filtro, o menu «Exportar» só dá Excel e CSV, para não se imprimir o inventário
+  inteiro por engano.
 
 ---
 
@@ -256,29 +264,19 @@ npm run dev        # Servidor de desenvolvimento (HMR)
 npm run build      # Build de produção (tsc + vite build)
 npm run preview    # Preview do build
 npm run lint       # Oxlint
+npm test           # Vitest (54 ficheiros, 697 testes a 2026-12-28)
+npm run dev:infisical   # Desenvolvimento com os segredos partilhados no Infisical
 ```
 
 ---
 
-## 🗂️ Estado de Desenvolvimento
+## 📚 Documentação
 
-| Módulo | Estado |
+| Documento | Conteúdo |
 |---|---|
-| Autenticação (Login / Refresh / Logout) | ✅ Completo |
-| Layout responsivo (Desktop / Tablet / Mobile) | ✅ Completo |
-| Dashboard | ✅ Completo |
-| Gestão de Stock (Lista + Ledger + Movimentos) | ✅ Completo |
-| Ponto de Venda (PDV + Motor CMV) | ✅ Completo |
-| Módulo Financeiro (DRE, Cashflow, Inadimplência) | ✅ Completo |
-| CRM (Histórico + Risco de Crédito) | ✅ Completo |
-| Gestão de Lojas e Caixas | ✅ Completo |
-| Gestão de Empresas | 🔄 Em desenvolvimento |
-| Gestão de Utilizadores | 🔄 Em desenvolvimento |
-| Catálogo (Produtos, Categorias, Fornecedores) | 🔄 Em desenvolvimento |
-| Assistente IA (Mayra) - Chat Widget com Markdown | ✅ Completo |
-| Recursos Humanos | ⏳ Pendente |
-| Histórico / Auditoria | ⏳ Pendente |
-| Configurações | ⏳ Pendente |
+| [Docs/plano_implementacao.md](Docs/plano_implementacao.md) | O que está em produção, fase a fase, e o que falta fazer. Igual nos dois repositórios |
+| [Docs/TRD.md](Docs/TRD.md) | Referência técnica. Igual nos dois repositórios |
+| [DEPLOY.md](DEPLOY.md) | Publicação na Vercel e porque a API passa por ela |
 
 ---
 
