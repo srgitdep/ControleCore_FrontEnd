@@ -113,6 +113,11 @@ export interface ProductListParams {
   lojaId?: string;
   /** Só produtos activos. O PDV usa-o; a gestão de produtos precisa de ver todos. */
   activos?: boolean;
+  /** Primeiro e último dia do cadastro (`AAAA-MM-DD`, inclusive, hora de Maputo). */
+  registadoDe?: string;
+  registadoAte?: string;
+  /** Só o que existe neste armazém (com saldo ou mínimo); `stocks` traz só o dele. */
+  armazemId?: string;
 }
 
 export const catalogApi = {

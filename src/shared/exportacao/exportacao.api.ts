@@ -8,6 +8,9 @@ import { api } from '@/shared/config/axios';
 export const FORMATOS_EXPORTACAO = ['pdf', 'xlsx', 'csv'] as const;
 export type FormatoExportacao = (typeof FORMATOS_EXPORTACAO)[number];
 
+/** Para listas inteiras que não se devem imprimir sem filtro: tudo menos o PDF. */
+export const FOLHAS_DE_CALCULO: readonly FormatoExportacao[] = ['xlsx', 'csv'];
+
 type ValorDeFiltro = string | number | boolean | null | undefined | ReadonlyArray<string | number>;
 export type FiltrosExportacao = Readonly<Record<string, ValorDeFiltro>>;
 

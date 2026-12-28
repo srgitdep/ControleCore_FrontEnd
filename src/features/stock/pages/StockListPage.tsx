@@ -48,8 +48,9 @@ import { FefoModal } from '../components/FefoModal';
 import { LocalizacaoStockModal } from '../components/LocalizacaoStockModal';
 import { RedefinirMinimosModal } from '../components/RedefinirMinimosModal';
 import { usePodeGerirStock } from '../hooks/usePodeGerirStock';
-import { MenuExportar } from '@/shared/exportacao';
+import { FOLHAS_DE_CALCULO, MenuExportar } from '@/shared/exportacao';
 import { ExportarStockDaLoja } from '@/features/lojas/components/ExportarStockDaLoja';
+import { ImprimirCadastros } from '@/features/produtos/components/ImprimirCadastros';
 import { ProductsTab } from '@/features/produtos/components/ProductsTab';
 import { CategoriasTab } from '@/features/produtos/components/CategoriasTab';
 import { PedidosClienteTab } from '@/features/pedidos-cliente';
@@ -568,11 +569,14 @@ function StockCurrentTab() {
               {t('lista.zero_escondidas')}
             </p>
           )}
+          <ImprimirCadastros comAtalhoDeHoje />
           <ExportarStockDaLoja compacto />
           <MenuExportar
             lista="stock"
             titulo={t('lista.titulo_stock_actual')}
             filtros={{ incluirSemSaldo: incluirSemSaldo || undefined, apenasStockBaixo: apenasStockBaixo || undefined }}
+            // Sem filtro, o PDF seria o inventário inteiro: só em folha de cálculo.
+            formatos={apenasStockBaixo ? undefined : FOLHAS_DE_CALCULO}
           />
           {podeGerirStock && (
             <button

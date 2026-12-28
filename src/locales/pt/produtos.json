@@ -192,7 +192,50 @@
     "imagem_dica": "(URL, opcional)",
     "imagem_ajuda": "Usada no botão da categoria no POS.",
     "indicar_nome": "Indique o nome da categoria.",
-    "titulo_exportar": "Categorias"
+    "titulo_exportar": "Categorias",
+    "voltar": "Voltar às categorias",
+    "ver_produtos": "Ver os produtos de «{{nome}}»",
+    "n_produtos_one": "{{count}} produto",
+    "n_produtos_other": "{{count}} produtos",
+    "sem_produtos": "Esta categoria ainda não tem produtos.",
+    "sem_produtos_armazem": "Não há produtos desta categoria neste armazém."
+  },
+  "cadastros": {
+    "botao": "Imprimir",
+    "atalho": "Cadastros de hoje",
+    "atalho_dica": "Imprimir os produtos cadastrados hoje",
+    "titulo": "Imprimir produtos cadastrados",
+    "descricao": "Escolha o período do cadastro, a categoria e o armazém, e desmarque o que não quer imprimir.",
+    "titulo_exportar": "Produtos cadastrados",
+    "periodo": "Período do cadastro",
+    "modo": {
+      "hoje": "Hoje",
+      "intervalo": "Intervalo",
+      "qualquer": "Qualquer data"
+    },
+    "de": "De",
+    "ate": "Até",
+    "categoria": "Categoria",
+    "todas_categorias": "Todas as categorias",
+    "escolher_categoria": "Escolha a categoria",
+    "armazem": "Armazém",
+    "todos_armazens": "Todos os armazéns",
+    "armazem_ajuda": "Só aparecem os produtos com stock, ou com mínimo definido, neste armazém.",
+    "falta": {
+      "datas": "Indique as duas datas. Para um só dia, use a mesma.",
+      "ordem": "A data final não pode ser anterior à inicial.",
+      "categoria": "Sem filtro de data, escolha uma categoria."
+    },
+    "vazio_hoje": "Ainda não foi cadastrado nenhum produto hoje com este filtro.",
+    "vazio": "Não há produtos com este filtro.",
+    "marcar_todos": "Marcar todos",
+    "marcados": "{{n}} de {{total}}",
+    "demasiados": "Mostrados os primeiros {{limite}}; imprimem-se todos os {{total}}. Para escolher à mão, aperte o filtro.",
+    "inactivo": "Inactivo",
+    "imprimir": "Imprimir ({{n}})",
+    "erro_lista": "Não foi possível carregar os produtos.",
+    "erro_imprimir": "Não foi possível gerar o ficheiro.",
+    "tentar_de_novo": "Tentar de novo"
   },
   "mensagens": {
     "produto_actualizado": "Produto actualizado com sucesso!",

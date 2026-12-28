@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Tag, Plus, Loader2, X, Edit2, Trash2 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Tag, Plus, Loader2, X, Edit2, Trash2, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,6 +13,7 @@ import {
 import type { Category } from '../types';
 import { ConfirmDialog } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
+import { ProdutosDaCategoria } from './ProdutosDaCategoria';
 
 /**
  * As categorias do catálogo — o que agrupa os produtos no POS e nos filtros.
@@ -28,6 +30,23 @@ export function CategoriasTab() {
   const [aApagar, setAApagar] = useState<Category | null>(null);
 
   const apagar = useDeleteCategory();
+
+  // A categoria aberta vive no URL, como o separador: o «voltar» do browser regressa às
+  // categorias, e a ligação pode ser partilhada.
+  const [parametros, setParametros] = useSearchParams();
+  const aberta = categorias.find((c) => c.id === parametros.get('categoria'));
+  const abrir = (id: string) => {
+    const seguintes = new URLSearchParams(parametros);
+    seguintes.set('categoria', id);
+    setParametros(seguintes);
+  };
+  const voltar = () => {
+    const seguintes = new URLSearchParams(parametros);
+    seguintes.delete('categoria');
+    setParametros(seguintes, { replace: true });
+  };
+
+  if (aberta) return <ProdutosDaCategoria key={aberta.id} categoria={aberta} onVoltar={voltar} />;
 
   return (
     <div className="space-y-4">
@@ -62,7 +81,12 @@ export function CategoriasTab() {
               key={c.id}
               className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3"
             >
-              <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => abrir(c.id)}
+                title={t('categorias.ver_produtos', { nome: c.nome })}
+                className="group flex min-w-0 flex-1 items-center gap-2 text-left"
+              >
                 {c.imagemUrl ? (
                   <img src={c.imagemUrl} alt="" className="h-8 w-8 shrink-0 rounded object-cover" />
                 ) : (
@@ -70,8 +94,11 @@ export function CategoriasTab() {
                     <Tag size={14} className="text-slate-400" />
                   </div>
                 )}
-                <span className="truncate text-sm font-medium text-slate-900">{c.nome}</span>
-              </div>
+                <span className="truncate text-sm font-medium text-slate-900 group-hover:text-indigo-600">
+                  {c.nome}
+                </span>
+                <ChevronRight size={14} className="shrink-0 text-slate-300 group-hover:text-indigo-600" />
+              </button>
               <div className="flex shrink-0 items-center gap-1">
                 <button
                   onClick={() => setAEditar(c)}

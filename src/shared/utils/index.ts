@@ -1,5 +1,6 @@
 export * from './cn';
 export * from './formatData';
+export * from './diaMaputo';
 export * from './formatMoeda';
 export * from './mensagemDeErro';
 export * from './nomeDeExibicao';
