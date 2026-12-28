@@ -3059,7 +3059,7 @@ esse merge trouxe.
 
   > **Verificação.** Backend: `tsc` limpo e 439 suites (5444 testes, incluindo `filtro-cadastro.spec.ts`, `produtos-cadastrados.exportacao.spec.ts` e o arranque da aplicação com a lista inscrita); PDF gerado com dados de exemplo e visto. Frontend: 54 ficheiros (697 testes, incl. `paridade.test.ts` e `cadastros.test.ts`), `oxlint` sem erros, `tsc -b` e `vite build` limpos; os ecrãs percorridos no Chrome com a API simulada. **Não testei:** com dados reais.
   >
-  > **Notas de deploy.** Sem migração. **Ainda não está em `main` nem em produção.** Backend primeiro: o servidor antigo ignora os filtros novos, e o ecrã mostraria o catálogo inteiro.
+  > **Notas de deploy.** Sem migração. Em produção a 2026-12-28: backend primeiro (merge `a42e403`, Actions `52327100751`, `GET /api/v1/health` a 200 com a máquina acabada de arrancar), frontend depois (merge `2b1f091`, Vercel). A ordem importa: o servidor antigo ignora os filtros novos, e o ecrã mostraria o catálogo inteiro.
 
 ---
 
@@ -3067,8 +3067,8 @@ esse merge trouxe.
 
 ### Produtos — depois da Fase 133 (2026-12-28)
 
-- [x] **Imprimir cadastros por data e ver os produtos de cada categoria.** *(Concluída em 2026-12-28, Fase 133; por fundir em `main`.)*
-- [ ] **Depois do deploy da Fase 133.** Rever com dados reais: «Cadastros de hoje», um intervalo com categoria e armazém, e a página de uma categoria.
+- [x] **Imprimir cadastros por data e ver os produtos de cada categoria.** *(Concluída em 2026-12-28, Fase 133; em produção no mesmo dia.)*
+- [ ] **Rever a Fase 133 em produção** (publicada a 2026-12-28). Ver com dados reais: «Cadastros de hoje», um intervalo com categoria e armazém, e a página de uma categoria.
 - [ ] **`MenuExportar`: erro ao redimensionar a janela com o menu aberto.** O `fechar` recebe o evento `resize`, cujo alvo é a `window` e não um `Node`, e o `contains` rebenta: o menu não fecha.
 
 ### Stock e inventário — depois da Fase 127 (2026-12-18)
