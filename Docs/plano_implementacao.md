@@ -3048,9 +3048,28 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração. Em produção a 2026-12-20: backend no mesmo deploy da Fase 131 (merge `ecab064`), frontend depois (merge `3243503`, Vercel).
 
+### Fase 133 — Imprimir cadastros por data e produtos de cada categoria (28 Dez 2026)
+
+- **2026-12-28 · [BE+FE] · Antonio Mambo** — `feat/imprimir-cadastros` nos dois repositórios (pedido do utilizador)
+  - feat(produto) [BE]: lista exportável `produtos-cadastrados` (`GET /exportacoes/produtos-cadastrados`, `VER_PRODUTO`), no mecanismo partilhado das exportações (Fase 125). Filtros: `registadoDe` e `registadoAte` (`AAAA-MM-DD`, inclusive; iguais para um só dia), `categoryId`, `armazemId`, `search`, e a escolha feita à mão (`ids` ou `excluir`, até 100). Exige um período ou uma categoria (`exportacao.filtro_obrigatorio`); o armazém sozinho seria o inventário inteiro. Sem preço de custo nem margem. O dia conta-se sobre `createdAt` em hora de Maputo (`periodoDeCadastro`).
+  - feat(produto) [BE]: `GET /produtos` aceita `registadoDe`, `registadoAte` e `armazemId`, e os `stocks` trazem o nome do armazém. «Existe no armazém» é a regra da listagem de stock: saldo diferente de zero ou mínimo definido. Um produto cadastrado sem stock inicial não aparece com o filtro de armazém.
+  - feat(produtos) [FE]: diálogo «Imprimir cadastros» (`ImprimirCadastros.tsx`) nos separadores Produtos e Stock, com o atalho «Cadastros de hoje»: período, categoria, armazém e produtos a desmarcar (até 200 na lista; acima disso imprimem-se todos, com aviso). O menu «Exportar» desses dois separadores deixa de ter PDF e impressão sem filtro (ficam o Excel e o CSV; no Stock, o PDF mantém-se com «abaixo do mínimo»). «Imprimir stock da loja» não muda: é a folha de contagem.
+  - feat(produtos) [FE]: clicar numa categoria abre os seus produtos (`ProdutosDaCategoria.tsx`, `?tab=categorias&categoria=<id>`), com a quantidade total e por armazém, pesquisa, filtro por armazém e impressão.
+  - i18n [BE+FE]: `exportacoes.produtos_cadastrados`, coluna `cadastrado_em`, dois erros novos, `cadastros` e `categorias` em `produtos.json`, em `pt`/`en`/`zh`.
+
+  > **Verificação.** Backend: `tsc` limpo e 439 suites (5444 testes, incluindo `filtro-cadastro.spec.ts`, `produtos-cadastrados.exportacao.spec.ts` e o arranque da aplicação com a lista inscrita); PDF gerado com dados de exemplo e visto. Frontend: 54 ficheiros (697 testes, incl. `paridade.test.ts` e `cadastros.test.ts`), `oxlint` sem erros, `tsc -b` e `vite build` limpos; os ecrãs percorridos no Chrome com a API simulada. **Não testei:** com dados reais.
+  >
+  > **Notas de deploy.** Sem migração. **Ainda não está em `main` nem em produção.** Backend primeiro: o servidor antigo ignora os filtros novos, e o ecrã mostraria o catálogo inteiro.
+
 ---
 
 ## 3. Backlog — Por Fazer
+
+### Produtos — depois da Fase 133 (2026-12-28)
+
+- [x] **Imprimir cadastros por data e ver os produtos de cada categoria.** *(Concluída em 2026-12-28, Fase 133; por fundir em `main`.)*
+- [ ] **Depois do deploy da Fase 133.** Rever com dados reais: «Cadastros de hoje», um intervalo com categoria e armazém, e a página de uma categoria.
+- [ ] **`MenuExportar`: erro ao redimensionar a janela com o menu aberto.** O `fechar` recebe o evento `resize`, cujo alvo é a `window` e não um `Node`, e o `contains` rebenta: o menu não fecha.
 
 ### Stock e inventário — depois da Fase 127 (2026-12-18)
 
