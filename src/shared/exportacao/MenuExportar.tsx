@@ -126,18 +126,21 @@ export function MenuExportar({
       if (e.key === 'Escape') setAberto(false);
     };
     // A posição foi medida na abertura: com a página a mexer, o menu ficaria a flutuar.
-    const fechar = (e: Event) => {
+    const aoDeslocar = (e: Event) => {
       if (!menu.current?.contains(e.target as Node)) setAberto(false);
     };
+    // À parte do scroll: o alvo do `resize` é a `window`, que não é um `Node`, e o `contains`
+    // lançava um erro em vez de fechar.
+    const aoRedimensionar = () => setAberto(false);
     document.addEventListener('pointerdown', fora);
     document.addEventListener('keydown', tecla);
-    window.addEventListener('scroll', fechar, true);
-    window.addEventListener('resize', fechar);
+    window.addEventListener('scroll', aoDeslocar, true);
+    window.addEventListener('resize', aoRedimensionar);
     return () => {
       document.removeEventListener('pointerdown', fora);
       document.removeEventListener('keydown', tecla);
-      window.removeEventListener('scroll', fechar, true);
-      window.removeEventListener('resize', fechar);
+      window.removeEventListener('scroll', aoDeslocar, true);
+      window.removeEventListener('resize', aoRedimensionar);
     };
   }, [aberto]);
 

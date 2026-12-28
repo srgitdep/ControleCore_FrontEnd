@@ -3061,6 +3061,15 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração. Em produção a 2026-12-28: backend primeiro (merge `a42e403`, Actions `52327100751`, `GET /api/v1/health` a 200 com a máquina acabada de arrancar), frontend depois (merge `2b1f091`, Vercel). A ordem importa: o servidor antigo ignora os filtros novos, e o ecrã mostraria o catálogo inteiro.
 
+### Fase 134 — O menu «Exportar» fecha ao redimensionar a janela (28 Dez 2026)
+
+- **2026-12-28 · [FE] · Antonio Mambo** — directo em `main` (pedido do utilizador)
+  - fix(exportacao) [FE]: com o menu aberto, redimensionar a janela dava erro na consola e o menu ficava aberto, fora do sítio. O scroll e o `resize` partilhavam a mesma função, que perguntava ao menu se continha o alvo do evento; no `resize` o alvo é a `window`, que não é um `Node`. Em `MenuExportar.tsx`, cada evento tem agora a sua função, e o `resize` fecha sempre.
+
+  > **Verificação.** No Chrome, com a API simulada: a versão anterior reproduz o erro, a nova não; reabrir, scroll dentro e fora do menu, Escape e clique fora mantêm-se. 54 ficheiros (697 testes), `tsc -b` e `oxlint` sem erros. Sem teste automático deste caso: o projecto não tem ambiente de DOM nos testes.
+  >
+  > **Notas de deploy.** Só frontend (Vercel). Sem migração e sem alterações no backend.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3069,7 +3078,7 @@ esse merge trouxe.
 
 - [x] **Imprimir cadastros por data e ver os produtos de cada categoria.** *(Concluída em 2026-12-28, Fase 133; em produção no mesmo dia.)*
 - [ ] **Rever a Fase 133 em produção** (publicada a 2026-12-28). Ver com dados reais: «Cadastros de hoje», um intervalo com categoria e armazém, e a página de uma categoria.
-- [ ] **`MenuExportar`: erro ao redimensionar a janela com o menu aberto.** O `fechar` recebe o evento `resize`, cujo alvo é a `window` e não um `Node`, e o `contains` rebenta: o menu não fecha.
+- [x] **`MenuExportar`: erro ao redimensionar a janela com o menu aberto.** *(Concluída em 2026-12-28, Fase 134.)*
 
 ### Stock e inventário — depois da Fase 127 (2026-12-18)
 
