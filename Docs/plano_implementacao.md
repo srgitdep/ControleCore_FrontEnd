@@ -3070,6 +3070,17 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só frontend (Vercel). Sem migração e sem alterações no backend.
 
+### Fase 135 — Dependências com vulnerabilidades altas (28 Dez 2026)
+
+- **2026-12-28 · [BE+FE] · Antonio Mambo** — `chore/dependencias-vulneraveis` nos dois repositórios (pedido do utilizador)
+  - chore(deps) [BE]: `mammoth` 1.12.2 → 1.13.1 (ReDoS no leitor de *style maps*; lê os catálogos em Word do portal do fornecedor).
+  - chore(deps) [FE]: `es-toolkit` 1.49.0 → 1.54.0 (vem do `recharts`), `ws` 8.21.0 → 8.23.4 e `engine.io-client` 6.6.6 → 6.6.9 (vêm do `socket.io-client`).
+  - Só muda o `package-lock.json`. O npm 10 apagou o campo `libc` das 40 entradas com binários para Linux ao regravar o ficheiro do frontend; foi reposto à mão. Conferir o mesmo em actualizações futuras.
+
+  > **Verificação.** Backend: `tsc`, 439 suites (5444 testes); dois `.docx` reais lidos com a versão nova. Frontend: 54 ficheiros (697 testes), `tsc -b`, `oxlint` e `vite build` sem erros; no Chrome, gráficos do `recharts` e ligação `socket.io` (WebSocket e *polling*) numa página de teste. `npm audit --omit=dev`: frontend 0; backend 7 altas (antes 8), todas de `prisma`, `exceljs` e `nodemailer` (Secção 3).
+  >
+  > **Notas de deploy.** Sem migração. Backend primeiro, frontend depois.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3122,11 +3133,11 @@ Detalhe e valores no guia `migracao_neon_supabase.md`, Fase 4.
 - [x] **`npm audit` no CI** — feito em 2026-12-08 (Fase 120): `auditoria-dependencias.yml` nos dois repositórios.
 - [ ] **Quota mensal de IA por empresa, ligada ao plano da assinatura** — o que o relatório OWASP pedia; hoje há limites diários de pedidos iguais para todos. Falta decidir quanto pode gastar cada plano.
 - [x] **Corrigir as vulnerabilidades com correção sem versão maior** — feito em 2026-12-08 (`npm audit fix` sem `--force`). Backend de 26 para 13 em produção, frontend de 10 para 3.
-- [ ] **Corrigir as vulnerabilidades que pedem versão maior** (o workflow de auditoria continua a vermelho até lá). Precisam de decisão, uma a uma, e dos testes depois de cada actualização:
-  - Backend, `prisma` (altas em `@prisma/config`, `deepmerge-ts`, `effect`): só a 7 corrige — migração de versão maior do Prisma. É o CLI, que corre as migrações no arranque do contentor.
+- [ ] **Corrigir as vulnerabilidades que pedem versão maior** (o workflow de auditoria do **backend** continua a vermelho até lá; o do frontend ficou limpo na Fase 135). Precisam de decisão, uma a uma, e dos testes depois de cada actualização:
+  - Backend, `prisma` (altas em `@prisma/config`, `deepmerge-ts`, `effect`): a 2026-12-28 o `npm audit` já pede a 8.0.1 (antes, a 7) — migração de versão maior do Prisma. É o CLI, que corre as migrações no arranque do contentor.
   - Backend, `exceljs` (alta em `unzipper`, *Zip Slip*; moderadas em `archiver`, `glob`, `uuid`): o `npm audit` propõe descer para a 3.4.0, que não serve. Ver se há versão nova do `exceljs` ou forçar as dependências com `overrides`. Usado na exportação de excepções de inventário e na leitura de catálogos do fornecedor.
-  - Backend, `nodemailer`: só a 10 corrige (versão maior).
-  - Frontend, `ws` (3 altas: `ws`, `engine.io-client`, `socket.io-client`; DoS por respostas *pong* sem limite): até o `engine.io-client` mais recente (6.6.8) pede `ws ~8.21.0`, e a correção é a 8.23. No browser o `ws` nem entra no bundle (o `engine.io-client` usa o WebSocket do browser), por isso o risco real é nulo; para o CI passar, `"overrides": { "ws": "^8.23.0" }` no `package.json`. O `npm audit` propõe descer o `socket.io-client` para a 4.2.0, que não serve.
+  - Backend, `nodemailer`: a 2026-12-28 o `npm audit` já pede a 11.4.1 (antes, a 10): versão maior.
+  - ~~Frontend, `ws`, `engine.io-client`, `socket.io-client`~~ — corrigido na Fase 135, sem `overrides`: o `engine.io-client` 6.6.9 já pede `ws ^8.23.0`.
   - Só desenvolvimento (não entram no `--omit=dev` do CI): no frontend `@tailwindcss/typography`/`postcss-selector-parser` e `vite-plugin-pwa`/`workbox-build`/`glob`/`minimatch`; no backend mais 18 moderadas.
 
 ### Logo a seguir — organização dos produtos (de 2026-11-28)
