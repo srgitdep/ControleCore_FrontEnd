@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
-> (até à Fase 140). Uma dependência
+> (até à Fase 142). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -175,6 +175,7 @@ ao submeter.
 
 ### 2.y Layout do POS e do menu (Fase 51, 13/10/2026)
 
+- **Topos em ecrã estreito (Fase 142):** um topo que ponha o `SelectorIdioma` na mesma linha que botões usa `compacto` (só o ícone abaixo de 640px, com o `<select>` transparente por cima). O que não couber muda de sítio, não se esconde: no sítio público, «Entrar» vai para o menu até aos 480px. **Ao medir**, comparar com a largura do aparelho e não com `innerWidth`: num telemóvel a janela cresce com o conteúdo e o excesso não se nota.
 - **POS:** em ≥ `lg` o carrinho é `fixed` de altura total à direita (420 px); `POSPage` regista-o em `useUIStore.carrinhoLateralActivo` e o `Header` (também `fixed`) encurta-se com `lg:right-[420px]`. O carrinho, sendo `fixed`, não herda a margem do conteúdo: aplica-se-lhe `classeMargemDaMayra` só quando `useBreakpoint('lg')`.
 - **Comparação de fornecedores (Fase 55):** `features/compras/components/ComparacaoFornecedores.tsx` dentro do `CriarPedidoModal`; os cursores de pesos recalculam (com *debounce*) sem gravar e `useQuery` usa a chave das linhas + pesos. O seletor do modal lista todos os fornecedores (desactiva os que `podeComprarAoEstado` recusa).
 - **Sino do cabeçalho (Fase 53):** um só `SinoDeNotificacoes`; os alertas de reposição entram pela prop `secaoExtra` e somam-se ao número. **Tabelas:** o `data` e as `columns` passados ao `useReactTable` têm de ter referência estável (nunca `data ?? []` nem dependências que mudem a cada render), senão o TanStack Table entra em ciclo de re-renders.

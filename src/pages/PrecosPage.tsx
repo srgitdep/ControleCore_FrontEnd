@@ -184,7 +184,9 @@ export function PrecosPage() {
               subtexto={t('capacidades.subtexto')}
             />
 
-            <div style={{ marginTop: 40, display: 'grid', gap: 40 }}>
+            {/* `minmax(0, …)`: sem ele a coluna cresce até aos 520px da tabela, e em telemóvel é a
+                página inteira que desliza em vez de só a tabela. */}
+            <div style={{ marginTop: 40, display: 'grid', gap: 40, gridTemplateColumns: 'minmax(0, 1fr)' }}>
               {MODULOS.map((m) => (
                 <div key={m.codigo}>
                   <div style={{ marginBottom: 12, display: 'flex', alignItems: 'baseline', gap: 12 }}>

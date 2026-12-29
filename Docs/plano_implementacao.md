@@ -3153,6 +3153,19 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração e sem mudança na API. Na pré-visualização do ramo, confirmar que `/precos` traz o texto e que recarregar `/login` funciona. Quem usa o endereço antigo entra outra vez no novo; os estafetas que instalaram a aplicação por lá têm de a reinstalar.
 
+### Fase 142 — O topo das páginas em ecrã estreito (29 Dez 2026)
+
+- **2026-12-29 · [FE] · Antonio Mambo** — `fix/topo-no-telemovel`
+  - fix(site): num telemóvel, «Entrar» aparecia cortado e o botão do menu ficava fora do ecrã (a barra precisava de 491px). O selector de língua mostra só o ícone (`SelectorIdioma compacto`) e «Entrar» passou para dentro do menu. O defeito é anterior à Fase 141.
+  - fix(site): entre 1121 e 1230px, «Pedir demonstração» também saía do ecrã; o menu passa a aparecer até aos 1240px.
+  - fix(precos): a tabela de capacidades esticava a página até 544px; agora desliza só a tabela.
+  - fix(loja): na entrada do Compra Fácil, «Entrar» estava escondido no telemóvel. Numa loja, o cliente com sessão iniciada também não tinha caminho para «Os meus pedidos».
+  - fix: o mesmo selector compacto no topo da loja, do mercado, da ficha do fornecedor e do portal. O convite de língua do sítio deixou de partir em três linhas.
+
+  > **Verificação.** 59 ficheiros (726 testes), lint e compilação. Num browser, 24 páginas em 320, 360 e 390px e nas três línguas, com dados reais da loja e do mercado (só leitura) e sessões simuladas de cliente e de fornecedor: nenhuma ligação ou botão passa a margem. **Não testei** num telemóvel verdadeiro.
+  >
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3703,7 +3716,7 @@ Plano completo em **§4.18** (aprovado em 2026-12-20).
 Plano completo em **§4.19**.
 
 - [ ] **S0 — Preparação** (utilizador): perguntas do §7, Search Console, Bing, dados do rodapé.
-- [x] **S1 — Base técnica**: HTML gerado na compilação, metadados, mapa, `robots.txt`, dados estruturados, `noindex` por omissão, endereço antigo a redireccionar. *(Fase 141, 2026-12-29; por confirmar na Vercel.)*
+- [x] **S1 — Base técnica**: HTML gerado na compilação, metadados, mapa, `robots.txt`, dados estruturados, `noindex` por omissão, endereço antigo a redireccionar. *(Fase 141, 2026-12-29; em produção e verificada no mesmo dia.)*
 - [ ] **S2 — Línguas**: um endereço por língua.
 - [ ] **S3 — Conteúdo**: páginas que respondem ao que as pessoas perguntam.
 - [ ] **S4 — Lojas e produtos do Compra Fácil**, a pedido de cada empresa.

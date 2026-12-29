@@ -15,6 +15,27 @@ import { VoltarLink } from '../components/VoltarLink';
 import { SugestoesBusca } from '../components/SugestoesBusca';
 import { corDaCategoria } from '../utils/corCategoria';
 
+/** «Entrar» e «Criar conta»: na linha do topo em ecrã largo, por baixo do título num telemóvel. */
+function LigacoesDeConta({ lojaId, className }: { lojaId: string; className: string }) {
+  const { t } = useTranslation('loja');
+  return (
+    <div className={cn('items-center gap-2', className)}>
+      <Link
+        to={`/loja/${lojaId}/entrar`}
+        className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 max-sm:bg-white/15 max-sm:px-4 max-sm:py-2"
+      >
+        {t('conta.entrar')}
+      </Link>
+      <Link
+        to={`/loja/${lojaId}/criar-conta`}
+        className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-sm hover:bg-blue-50 max-sm:px-4 max-sm:py-2"
+      >
+        {t('conta.criar')}
+      </Link>
+    </div>
+  );
+}
+
 /**
  * A página inicial do Compra Fácil — um mercado, não uma escolha de loja.
  *
@@ -95,6 +116,7 @@ export function LojaHomePage() {
               {/* A página inicial da loja tem o seu próprio topo (não o `LojaTopo`), por isso o
                   selector vem aqui também — é por onde entra quem não fala português. */}
               <SelectorIdioma
+                compacto
                 aoMudar={autenticado ? conta.definirIdioma : undefined}
                 className="text-white hover:bg-white/15"
               />
@@ -132,22 +154,7 @@ export function LojaHomePage() {
                   <LogOut size={13} />
                 </button>
               ) : (
-                primeiraLoja && (
-                  <>
-                    <Link
-                      to={`/loja/${primeiraLoja.id}/entrar`}
-                      className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 sm:inline-flex sm:items-center"
-                    >
-                      {t('conta.entrar')}
-                    </Link>
-                    <Link
-                      to={`/loja/${primeiraLoja.id}/criar-conta`}
-                      className="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-sm hover:bg-blue-50"
-                    >
-                      {t('conta.criar')}
-                    </Link>
-                  </>
-                )
+                primeiraLoja && <LigacoesDeConta lojaId={primeiraLoja.id} className="hidden sm:flex" />
               )}
             </div>
           </div>
@@ -158,6 +165,11 @@ export function LojaHomePage() {
           <p className="mt-1 text-sm text-blue-100">
             {t('inicio.subtitulo')}
           </p>
+          {/* Num telemóvel os dois não cabem na linha do topo. «Entrar» estava só escondido, e quem
+              já tinha conta não encontrava por onde entrar. */}
+          {!autenticado && primeiraLoja && (
+            <LigacoesDeConta lojaId={primeiraLoja.id} className="mt-3 flex sm:hidden" />
+          )}
 
           <div className="relative mt-5 max-w-xl">
             <Search
