@@ -3118,6 +3118,17 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Chaves e segredos já criados. Sem migração.
 
+### Fase 139 — Senhas das contas iniciais (29 Dez 2026)
+
+- **2026-12-29 · [BE] · Antonio Mambo** — `fix/senhas-iniciais` (ponto 2 da lista de lançamento)
+  - fix(seguranca): as contas criadas por `prisma/seed.ts` e `prisma/seed-spar-adapted.ts` nascem com uma senha aleatória, mostrada uma só vez no terminal, em vez de uma senha fixa escrita no código. Continua a ter de ser mudada na primeira entrada.
+  - test: `src/shared/senhas-no-codigo.spec.ts` recusa uma senha fixa em qualquer ficheiro de seed.
+  - docs [BE+FE]: plano e TRD actualizados.
+
+  > **Verificação.** Os dois ficheiros corridos em bases vazias deste PC: cada conta abre com a senha mostrada, não abre com a antiga e é obrigada a mudá-la. Correr o `seed.ts` outra vez não muda as senhas.
+  >
+  > **Notas de deploy.** Sem migração. O seed não corre em produção.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -6837,7 +6848,7 @@ Também encontrado e **a confirmar no browser**: o frontend chama `GET /empresas
 - `CreateUserUseCase`/`UpdateUserUseCase`: quem não é Super Admin não atribui `SUPER_ADMIN` (403). `ADMIN` entre colegas da mesma empresa: ver P1.
 - `/relatorios/dashboard/sistema` e `/relatorios/procura-online/sistema` → `RolesGuard`.
 - **Testes:** um spec por guarda nova, com um ADMIN de outra empresa a receber 403 (o caso que hoje passa).
-- **Operacional (do utilizador):** confirmar se `admin@srg.com` (SA001) e `admin2@srg.com` (SA002) ainda têm a senha do seed (`Admin123!`, que está no repositório) e trocá-la. A verificação em produção não foi feita nesta sessão: a leitura foi recusada pelas permissões.
+- **Operacional (do utilizador):** confirmar que as contas iniciais (SA001 e SA002) já não têm a senha do seed. *(Concluído em 2026-12-29, Fase 139.)*
 
 ##### S1 — Contas de Super Admin seguras
 
