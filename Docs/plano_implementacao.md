@@ -3184,9 +3184,37 @@ esse merge trouxe.
 
   > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. A política de privacidade é a terceira parte do ponto 4.
 
+### Fase 145 — Bibliotecas da API sem falhas conhecidas (29 Dez 2026)
+
+- **2026-12-29 · [BE] · Antonio Mambo** — `chore/actualizar-bibliotecas` (ponto 8 da lista de lançamento)
+  - fix(deps): `nodemailer` 9.1 → 10.6. A versão antiga aceitava um endereço como `user@um.exemplo @outro.exemplo` e entregava-o no primeiro domínio; a nova recusa-o. Traz os seus tipos, e o `@types/nodemailer` saiu. A 11 ficou para depois: saiu há uma semana e muda o que se aceita como endereço.
+  - fix(deps): `overrides` no `package.json` para bibliotecas trazidas por outras, que não têm correcção na sua versão principal: `unzipper` e `uuid` (do `exceljs`, sem versão estável nova desde 2023), `effect` e `deepmerge-ts` (do `@prisma/config` 6). A alternativa era o Prisma 8, que pede Node 22 e é uma migração à parte.
+  - fix(deps): `protobufjs` 7.6.6.
+
+  > **Verificação.** `npm audit --omit=dev`: 0 (eram 9, 7 graves). Em Node 20, como no servidor: compilação, 446 ficheiros de teste (5510 testes), instalação limpa sem as dependências de desenvolvimento. Oito e-mails enviados a um servidor local são iguais byte a byte aos da versão antiga, com anexo e em três línguas. Excel de 2000 linhas escrito e lido. `prisma migrate deploy` e arranque da API contra uma base local. **Não testei** um envio real nem a leitura de um catálogo com o Gemini.
+  >
+  > **Notas de deploy.** Sem migração. Restam 19 avisos moderados em ferramentas de desenvolvimento (Jest e Nest CLI), que não vão para o servidor.
+
+### Fase 146 — API em Node 22 e Vite 8.4.6 (29 Dez 2026)
+
+- **2026-12-29 · [BE] · Antonio Mambo** — `chore/node-22`
+  - chore: o servidor, a CI e as cópias de segurança passam do Node 20, que deixou de receber correcções em Abril de 2026, para o 22. As duas imagens assentam no mesmo Debian (bookworm).
+- **2026-12-29 · [FE] · Antonio Mambo** — `chore/vite`
+  - chore(deps): Vite 8.4.2 → 8.4.6 e `semver` 6.3.2. O mínimo no `package.json` sobe para a 8.4.6: as versões 8.3 anteriores à 8.3.7 (e 8.0 a 8.1.6) deixam correr código a quem chegue ao servidor de desenvolvimento pela rede, e o nosso escuta na rede local (`host: true`). **O sítio publicado não usa o Vite**, e a versão em uso já não tinha a falha desde 08/12/2026. Quem tiver uma cópia do projecto com o `node_modules` antigo corre `npm ci`.
+
+  > **Verificação.** API em Node 22.24: compilação, 446 ficheiros de teste (5510 testes), migração e arranque contra uma base local, correio e Excel. Site: 60 ficheiros (732 testes), lint, compilação, 25 páginas em três larguras e três línguas num browser, e o modo de desenvolvimento.
+  >
+  > **Notas de deploy.** Sem migração. A imagem do Docker só se constrói no Fly: não a testei antes. Quem desenvolve a API precisa do Node 22.
+
 ---
 
 ## 3. Backlog — Por Fazer
+
+### Bibliotecas e Node — depois da Fase 145 (2026-12-29)
+
+- [x] **Passar a API para o Node 22** (`Dockerfile` e os três workflows). *(Fase 146, 2026-12-29.)* O 22 recebe correcções até Abril de 2027: planear o 24 antes disso.
+- [ ] **Prisma 7 ou 8**, depois do Node 22. Permite tirar os `overrides` do `@prisma/config`.
+- [ ] **O histórico de migrações não constrói uma base do zero**: a `20260730125000` altera `copilot_sessions`, que nenhuma anterior cria. Uma base nova faz-se a partir do esquema, e não com `migrate deploy`.
 
 ### Termos e privacidade — depois da Fase 144 (2026-12-29)
 
@@ -3244,7 +3272,7 @@ Detalhe e valores no guia `migracao_neon_supabase.md`, Fase 4.
 - [x] **`npm audit` no CI** — feito em 2026-12-08 (Fase 120): `auditoria-dependencias.yml` nos dois repositórios.
 - [ ] **Quota mensal de IA por empresa, ligada ao plano da assinatura** — o que o relatório OWASP pedia; hoje há limites diários de pedidos iguais para todos. Falta decidir quanto pode gastar cada plano.
 - [x] **Corrigir as vulnerabilidades com correção sem versão maior** — feito em 2026-12-08 (`npm audit fix` sem `--force`). Backend de 26 para 13 em produção, frontend de 10 para 3.
-- [ ] **Corrigir as vulnerabilidades que pedem versão maior** (o workflow de auditoria do **backend** continua a vermelho até lá; o do frontend ficou limpo na Fase 135). Precisam de decisão, uma a uma, e dos testes depois de cada actualização:
+- [x] **Corrigir as vulnerabilidades que pedem versão maior** — frontend na Fase 135, backend na Fase 145. O que estava em causa:
   - Backend, `prisma` (altas em `@prisma/config`, `deepmerge-ts`, `effect`): a 2026-12-28 o `npm audit` já pede a 8.0.1 (antes, a 7) — migração de versão maior do Prisma. É o CLI, que corre as migrações no arranque do contentor.
   - Backend, `exceljs` (alta em `unzipper`, *Zip Slip*; moderadas em `archiver`, `glob`, `uuid`): o `npm audit` propõe descer para a 3.4.0, que não serve. Ver se há versão nova do `exceljs` ou forçar as dependências com `overrides`. Usado na exportação de excepções de inventário e na leitura de catálogos do fornecedor.
   - Backend, `nodemailer`: a 2026-12-28 o `npm audit` já pede a 11.4.1 (antes, a 10): versão maior.

@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
-> (até à Fase 144). Uma dependência
+> (até à Fase 146). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -63,7 +63,7 @@ ControlBusiness», «Código ControlCore» e «Código CoreBusiness».
 | Categoria | Tecnologia | Versão (package.json) | Notas |
 |---|---|---|---|
 | Framework UI | React | ^19.2.7 | com `react-dom` |
-| Build tool | Vite | ^8.1.1 | `@vitejs/plugin-react`, `@vitejs/plugin-basic-ssl` (HTTPS local p/ câmara do leitor de código de barras) |
+| Build tool | Vite | ^8.4.6 | `@vitejs/plugin-react`, `@vitejs/plugin-basic-ssl` (HTTPS local p/ câmara do leitor de código de barras) |
 | Linguagem | TypeScript | ~6.0.2 | `tsc -b` faz parte do `npm run build` |
 | Routing | react-router-dom | ^7.18.1 | |
 | Estado do servidor | @tanstack/react-query | ^5.101.2 | cache/mutations; fonte de verdade para dados vindos da API |
@@ -205,14 +205,14 @@ ao submeter.
 | Agendamento | @nestjs/schedule | ^6.1.3 | crons (ex. limpeza de reservas expiradas) |
 | Tempo real | socket.io + @nestjs/websockets + @nestjs/platform-socket.io + ws | ^4.8.3 / ^11.x / ^8.21.1 | eventos e voz da Mayra |
 | Cache/filas | ioredis | ^5.11.1 | Redis |
-| E-mail | nodemailer | ^9.0.1 | `MailerService`, SMTP (ver §6) |
+| E-mail | nodemailer | ^10.6.11 | `MailerService`, SMTP (ver §6) |
 | SMS/WhatsApp/E-mail de campanha | @zavudev/sdk | ^0.56.0 | ver §6 |
 | IA | @google/genai | ^2.12.0 | Gemini (texto) + Gemini Live (voz) — ver §5 |
 | OAuth Google | google-auth-library | ^11.1.0 | verificação do ID token do "Continuar com Google" |
 | Object storage | @aws-sdk/client-s3 + @aws-sdk/s3-request-presigner | ^3.1136.0 | aponta ao Supabase Storage (S3-compatible), não à AWS — `forcePathStyle` |
 | Processamento de imagem | sharp | ^0.35.4 | compressão/normalização de imagens de produto |
 | Leitura de documentos | mammoth | ^1.12.2 | extracção de `.docx` |
-| Folhas de cálculo | exceljs | ^4.4.0 | exportações |
+| Folhas de cálculo | exceljs | ^4.4.0 | exportações; `unzipper` e `uuid` corrigidos por `overrides` |
 | Documentação de API | @nestjs/swagger + swagger-ui-express | — | `/api/docs`, só fora de produção |
 | Datas | date-fns | ^4.4.0 | |
 | Tradução (i18n) | nestjs-i18n | ^10.8.5 | mensagens do servidor em português, inglês e mandarim (`zh`); ver «Multilínguas» abaixo |
@@ -749,9 +749,10 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   nos dois repositórios: `npm audit --omit=dev --audit-level=high` a cada push para a `main` e
   pull request que mude `package.json`/`package-lock.json`, e às segundas-feiras às 06:00 UTC.
   Não bloqueia o deploy (`deploy.yml` no backend, Vercel no frontend). Em 08/12/2026 corrigiu-se
-  o que não pedia versão maior (`npm audit fix` sem `--force`); ficam as que pedem — `prisma` 7,
-  `exceljs`, `nodemailer` 10 no backend e o `ws` do `socket.io-client` no frontend (ver o backlog
-  do plano) — e o workflow fica a vermelho até lá.
+  o que não pedia versão maior (`npm audit fix` sem `--force`); as outras ficaram resolvidas nas
+  Fases 135 (frontend) e 145 (backend). Os `overrides` do `package.json` do backend forçam versões
+  corrigidas dentro do `exceljs` e do `@prisma/config`: ao subir um destes dois, ver se ainda fazem
+  falta.
 - **Depende do Redis em produção.** Confirmações pendentes e contadores vivem no Redis; sem
   `REDIS_URL` o `RedisService` usa memória **por máquina** — com várias máquinas no Fly, uma
   confirmação criada numa pode dar 410 noutra e os limites contam à parte. A regra de uma
