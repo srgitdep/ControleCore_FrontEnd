@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AvisoLegal } from '@/shared/ui/AvisoLegal';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Banknote, Check, Loader2, ShieldCheck, Smartphone } from 'lucide-react';
 import { cn, formatMoeda } from '@/shared/utils';
@@ -287,6 +288,7 @@ export function CheckoutPage() {
               <p className="mt-3 text-center text-[11px] text-slate-400">
                 {aEntregar ? t('checkout.nao_cobrado_agora_curto_entrega') : t('checkout.nao_cobrado_agora_curto')}
               </p>
+              <AvisoLegal ao="comprar" className="mt-2 text-center" />
             </div>
           </div>
         </div>

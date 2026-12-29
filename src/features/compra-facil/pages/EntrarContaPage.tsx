@@ -57,7 +57,7 @@ export function EntrarContaPage() {
           <p className="mt-1 text-sm text-slate-500">{t('conta.entrar_subtitulo')}</p>
         </header>
 
-        <GoogleLoginBotao lojaId={lojaId} destino={destino} />
+        <GoogleLoginBotao lojaId={lojaId} destino={destino} avisarQueCriaConta />
 
         <form onSubmit={submeter} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
           <div>

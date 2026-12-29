@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
 import { EMPRESA } from '@/shared/config/empresa';
@@ -20,6 +20,15 @@ export function BarraDoSitio() {
   const COPY = useCopy();
   const [aberto, setAberto] = useState(false);
   const [deslocou, setDeslocou] = useState(false);
+  const { pathname } = useLocation();
+  const navegacao = useNavigationType();
+
+  // Uma ligação do rodapé deixava a página nova aberta a meio, na altura em que se estava. Ao
+  // voltar atrás (`POP`) não se mexe: aí o browser repõe o sítio onde se ia. `instant` porque o
+  // `index.css` torna suave o deslocamento, e via-se a página a correr para cima.
+  useEffect(() => {
+    if (navegacao !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, navegacao]);
 
   // Fundo translúcido e desfoque só a partir dos 40 px. No topo a barra é
   // invisível sobre o herói, que é como deve ser: ali não há nada a separar.

@@ -50,6 +50,7 @@ const rotas: RouteObject[] = [
   { path: '/',                 element: <RootRedirectOrLanding /> },
   { path: '/landing',          element: <LandingPage /> },
   { path: '/precos',           ...pagina('PrecosPage', () => import('@/pages/PrecosPage')) },
+  { path: '/termos',           ...pagina('TermosPage', () => import('@/pages/TermosPage')) },
   { path: '/login',            element: <LoginPage /> },
 
   // ─── Criar conta ────────────────────────────────────────────────────────────────

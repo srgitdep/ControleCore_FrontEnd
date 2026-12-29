@@ -18,6 +18,10 @@
       "destination": "/precos/index.html"
     },
     {
+      "source": "/termos",
+      "destination": "/termos/index.html"
+    },
+    {
       "source": "/((?!.*\\.).*)",
       "destination": "/app.html"
     }

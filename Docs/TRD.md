@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
-> (até à Fase 143). Uma dependência
+> (até à Fase 144). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -150,11 +150,13 @@ ao submeter.
 
 ### 2.v Páginas públicas no HTML (Fase 141, 29/12/2026)
 
-- **Uma lista.** `src/seo/paginas.ts` diz que páginas podem aparecer num motor de pesquisa (`/` e `/precos`). Delas saem o HTML com texto, os metadados, o `sitemap.xml` e o `robots.txt`. **O resto recebe a `app.html`, com `noindex`**: uma rota nova nunca é indexada por esquecimento.
+- **Uma lista.** `src/seo/paginas.ts` diz que páginas podem aparecer num motor de pesquisa (`/`, `/precos` e `/termos`). Delas saem o HTML com texto, os metadados, o `sitemap.xml` e o `robots.txt`. **O resto recebe a `app.html`, com `noindex`**: uma rota nova nunca é indexada por esquecimento.
 - **Geração.** `npm run build` = `tsc -b`, `vite build` e `scripts/gerar-paginas.mjs`, que compila `src/seo/gerar.tsx` para Node, desenha cada página com `renderToString` e troca o que está entre `<!--metadados-->` no `index.html`. Sem dependências novas. Falha se `src/seo/verificar.ts` encontrar um erro. O código das páginas públicas corre por isso também em Node: nada de `window` fora de efeitos.
 - **No browser**, o React desenha por cima do HTML gerado (`createRoot`, não `hydrateRoot`), só depois de a rota estar pronta (`rotaPronta`). Com sessão aberta em `/`, ou com outra língua escolhida, um pequeno script esvazia a página antes de se ver.
 - **Página pública nova:** uma linha na lista, os textos em `site.json` → `METADADOS` nas três línguas, o componente em `gerar.tsx` e a regra em `vercel.json` (os testes exigem-na).
-- **Dados da empresa** (nome legal, NUIT, e-mail, telefones, morada): só em `src/shared/config/empresa.ts`, e não nos catálogos. Alimenta o rodapé, a página de entrada e os dados estruturados.
+- **Documentos legais (Fase 144):** o texto está em `src/features/legal/`, só em português, e não passa pelos catálogos. **Descreve o que o código faz:** um prazo ou uma regra que mude actualiza `termos.ts` no mesmo commit, e `revistaEm` em `paginas.ts`. A formatação está em `site.css`, a única folha que vem com o HTML gerado.
+- **Dados da empresa** (nome legal, NUIT, e-mail, telefones, morada): só em `src/shared/config/empresa.ts`, e não nos catálogos. Alimenta o rodapé, a página de entrada, os documentos legais e os dados estruturados.
+- **Aceitação dos termos:** `<AvisoLegal ao="…" />` junto do botão de qualquer formulário público que crie uma conta ou uma compra.
 - **Língua sem escolha:** português nas públicas, a do browser no resto (`linguaSemEscolha`). O `localStorage` só guarda escolhas (`mudarIdioma`).
 - **Imagem de partilha** em `public/partilha/` (1200×630). O nome não muda com o conteúdo: ao trocá-la, o WhatsApp e o Facebook podem mostrar a antiga durante dias.
 
