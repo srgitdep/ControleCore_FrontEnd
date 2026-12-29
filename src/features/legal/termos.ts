@@ -112,7 +112,7 @@ export const TERMOS: DocumentoLegal = {
             'Enquanto tiver acesso, pode exportar listas e relatórios em formatos abertos, sem custo.',
             'Fazemos uma cópia de segurança cifrada todos os dias.',
             'A nossa equipa só entra na conta de uma empresa para dar apoio: por uma hora de cada vez, com o motivo registado e, por regra, sem poder alterar nada.',
-            'A empresa é responsável pelos dados pessoais que regista, como os de clientes e trabalhadores, e por os informar.',
+            'A empresa é responsável pelos dados pessoais que regista, como os de clientes e trabalhadores, e por os informar. A [Política de Privacidade](/privacidade) explica o que cabe a cada um.',
           ],
         },
       ],

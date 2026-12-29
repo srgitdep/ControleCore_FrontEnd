@@ -80,9 +80,9 @@
     "sem_nome": "Unnamed customer"
   },
   "legal": {
-    "criar_conta": "By creating the account, you accept the <termos>Terms and Conditions</termos>.",
-    "usar_google": "If you do not have an account yet, continuing with Google creates one and you accept the <termos>Terms and Conditions</termos>.",
-    "pedir_adesao": "By sending the request, you accept the <termos>Terms and Conditions</termos>.",
-    "comprar": "By confirming, you accept the <termos>Terms and Conditions</termos>."
+    "criar_conta": "By creating the account, you accept the <termos>Terms and Conditions</termos> and the <privacidade>Privacy Policy</privacidade>.",
+    "usar_google": "If you do not have an account yet, continuing with Google creates one and you accept the <termos>Terms and Conditions</termos> and the <privacidade>Privacy Policy</privacidade>.",
+    "pedir_adesao": "By sending the request, you accept the <termos>Terms and Conditions</termos> and the <privacidade>Privacy Policy</privacidade>.",
+    "comprar": "By confirming, you accept the <termos>Terms and Conditions</termos> and the <privacidade>Privacy Policy</privacidade>."
   }
 }

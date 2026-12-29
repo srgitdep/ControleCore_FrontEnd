@@ -41,7 +41,8 @@
         {
           "titulo": "Legal",
           "itens": [
-            { "texto": "Terms and Conditions", "para": "/termos" }
+            { "texto": "Terms and Conditions", "para": "/termos" },
+            { "texto": "Privacy Policy", "para": "/privacidade" }
           ]
         }
       ],
@@ -301,6 +302,11 @@
         "NOME": "Terms",
         "TITULO": "Terms and Conditions of use | ControlBusiness",
         "DESCRICAO": "The rules for using ControlBusiness for companies, shoppers, suppliers and couriers: account, payment, cancellation, purchases and liability."
+      },
+      "PRIVACIDADE": {
+        "NOME": "Privacy",
+        "TITULO": "Privacy Policy | ControlBusiness",
+        "DESCRICAO": "What personal data ControlBusiness keeps, what it is for, who it is shared with, how long it stays and how to ask to see, correct or delete it."
       }
     }
   },

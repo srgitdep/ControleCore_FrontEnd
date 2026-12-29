@@ -11,7 +11,7 @@ function NoutroSeparador({ children, href }: AnchorHTMLAttributes<HTMLAnchorElem
 }
 
 /**
- * «Ao criar a conta, aceita os Termos e Condições», junto ao botão que o faz.
+ * «Ao criar a conta, aceita os Termos e a Política de Privacidade», junto ao botão que o faz.
  *
  * Sem caixa para marcar: carregar no botão é a aceitação, e a lei pede que os termos se possam ler
  * antes (Lei n.º 3/2017, artigo 44). O dia em que se aceitou é o da criação da conta ou do pedido.
@@ -25,6 +25,7 @@ export function AvisoLegal({ ao, className = '' }: { ao: 'criar_conta' | 'usar_g
         i18nKey={`legal.${ao}`}
         components={{
           termos: <NoutroSeparador href="/termos" />,
+          privacidade: <NoutroSeparador href="/privacidade" />,
         }}
       />
     </p>

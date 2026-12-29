@@ -3206,6 +3206,15 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração. A imagem do Docker só se constrói no Fly: não a testei antes. Quem desenvolve a API precisa do Node 22.
 
+### Fase 147 — Política de Privacidade (29 Dez 2026)
+
+- **2026-12-29 · [FE] · Antonio Mambo** — `feat/privacidade` (ponto 4 da lista de lançamento, terceira parte)
+  - feat(legal): página `/privacidade`: que dados se guardam, para quê, quem os vê, em que serviços ficam, durante quanto tempo e como pedir para os ver, corrigir ou apagar. O texto está em `src/features/legal/privacidade.ts`, só em português, com o mesmo aviso dos termos nas outras línguas.
+  - feat(legal): diz o que o Gemini recebe e o que a Google faz com isso. Assenta em a chave ser **paga** (confirmado a 2026-12-29): com uma gratuita, as condições da Google são outras e o texto tem de mudar.
+  - feat: o `AvisoLegal`, o rodapé e os termos passam a ligar também à política.
+
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3219,7 +3228,7 @@ esse merge trouxe.
 ### Termos e privacidade — depois da Fase 144 (2026-12-29)
 
 - [ ] **Preencher `empresa.ts`**: morada, número de registo e nome do representante. *(Utilizador.)*
-- [ ] **Publicar a política de privacidade** e juntá-la ao `AvisoLegal`, ao rodapé e aos termos.
+- [x] **Publicar a política de privacidade** e juntá-la ao `AvisoLegal`, ao rodapé e aos termos. *(Fase 147, 2026-12-29.)*
 - [ ] **Ligação para deixar de receber campanhas** em cada mensagem.
 - [ ] **Nome e contacto do vendedor** na página de cada loja do Compra Fácil.
 - [ ] **Exportar e apagar os dados de uma empresa ou de uma conta** a partir do sistema.
@@ -7533,7 +7542,7 @@ Cada página responde à pergunta nas primeiras duas ou três frases, traz núme
 | [obrigatório] | `/controlo-de-stock` | Como controlar o stock de várias lojas e armazéns? |
 | [obrigatório] | `/perguntas-frequentes` | Preço, internet, telemóvel, instalação, dados, formação |
 | [obrigatório] | `/sobre` | Quem é a SRG Logistics e como se contacta |
-| [`/termos` feito, Fase 144] | `/termos`, `/privacidade` | Ponto 4 do lançamento; entram na mesma lista |
+| [feito, Fases 144 e 147] | `/termos`, `/privacidade` | Ponto 4 do lançamento; entram na mesma lista |
 | [opcional] | `/guias/quanto-custa-um-software-de-gestao` | Preços em meticais, com exemplos |
 | [opcional] | `/guias/fecho-de-caixa-sem-diferencas` | Como fechar a caixa e explicar uma diferença |
 | [opcional] | `/guias/custo-medio-ponderado` | O que é e como se calcula, com exemplo em meticais |

@@ -86,6 +86,10 @@
             {
               "texto": "Termos e Condições",
               "para": "/termos"
+            },
+            {
+              "texto": "Política de Privacidade",
+              "para": "/privacidade"
             }
           ]
         }
@@ -402,6 +406,11 @@
         "NOME": "Termos",
         "TITULO": "Termos e Condições de uso | ControlBusiness",
         "DESCRICAO": "As regras de uso do ControlBusiness para empresas, compradores, fornecedores e estafetas: conta, pagamento, cancelamento, compras e responsabilidade."
+      },
+      "PRIVACIDADE": {
+        "NOME": "Privacidade",
+        "TITULO": "Política de Privacidade | ControlBusiness",
+        "DESCRICAO": "Que dados pessoais o ControlBusiness guarda, para que servem, com quem se partilham, quanto tempo ficam e como pedir para os ver, corrigir ou apagar."
       }
     }
   },
