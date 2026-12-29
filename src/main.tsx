@@ -18,8 +18,8 @@ export const queryClient = new QueryClient({
   },
 });
 
-// Quem tem o browser em chinês espera pelo catálogo `zh` (um só chunk) antes do primeiro
-// render, para não ver um relâmpago de português. Em `pt` e `en` resolve na hora, e uma
+// Quem tem o browser em inglês ou chinês espera pelo catálogo dessa língua (um só chunk) antes
+// do primeiro render, para não ver um relâmpago de português. Em `pt` resolve na hora, e uma
 // falha de rede não impede a aplicação de arrancar.
 void carregarIdiomaActivo().then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -7,8 +7,8 @@ import { formatData, formatDataRelativa } from '@/shared/utils/formatData';
 const limpo = (s: string) => s.replace(/[  ]/g, ' ');
 
 /**
- * O mandarim (`zh`) é a única língua carregada sob pedido: o catálogo só chega quando
- * alguém a usa. Estes testes provam o que isso promete — que a língua só muda depois de o
+ * O mandarim (`zh`) é uma das línguas carregadas sob pedido: o catálogo só chega quando
+ * alguém a usa (o inglês também — `ingles.test.ts`). Estes testes provam o que isso promete — que a língua só muda depois de o
  * catálogo chegar, que o plural do mandarim funciona só com «other», e que o formato dos
  * números e das datas é o seu.
  */
@@ -39,9 +39,8 @@ describe('mandarim — carregamento sob pedido', () => {
     expect(carregarIdioma('zh')).toBe(primeira);
   });
 
-  it('`pt` e `en` não esperam por nada', async () => {
+  it('`pt` não espera por nada', async () => {
     await expect(carregarIdioma('pt')).resolves.toBeUndefined();
-    await expect(carregarIdioma('en')).resolves.toBeUndefined();
   });
 
   it('uma chave que o mandarim não tem cai no português, nunca na chave crua', async () => {

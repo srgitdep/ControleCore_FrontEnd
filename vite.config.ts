@@ -69,6 +69,31 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // As páginas carregam-se a pedido (`src/router/pagina.ts`). Sem estes grupos, cada ícone
+          // e cada utilitário partilhado ficava num ficheiro seu, e abrir o Stock pedia 81.
+          codeSplitting: {
+            groups: [
+              { name: 'icones', test: /[\\/]node_modules[\\/]lucide-react[\\/]/, priority: 2 },
+              // O mapa fica de fora: traz o Leaflet, que só alguns ecrãs usam.
+              { name: 'comum', test: /[\\/]src[\\/]shared[\\/](?!ui[\\/]mapa)/, minShareCount: 3, priority: 1 },
+            ],
+          },
+        },
+        treeshake: {
+          // Os `index.ts` das features e do `shared` só reexportam: não têm nada para executar.
+          // Sem o dizer aqui, importar um hook de `@/features/lojas` arrastava as páginas todas
+          // que esse `index.ts` exporta — e, por elas, o POS e o gerador de PDF — para quem
+          // abrisse os Recursos Humanos. Manter estes ficheiros assim: um `index.ts` que passe a
+          // correr código seu ao ser importado deixa de o correr em produção.
+          moduleSideEffects: [
+            { test: /[\\/]src[\\/](features|shared)[\\/][^\\/]+[\\/]index\.ts$/, sideEffects: false },
+          ],
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

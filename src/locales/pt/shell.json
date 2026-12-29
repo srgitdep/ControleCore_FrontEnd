@@ -91,6 +91,15 @@
     "sem_permissao_pagina": "Sem permissão para aceder a esta página.",
     "sem_permissao_accao": "Não tem permissão para essa acção."
   },
+  "falha": {
+    "carregar_titulo": "Não foi possível abrir esta página",
+    "carregar_texto": "A ligação à internet falhou, ou saiu uma versão nova do sistema. Recarregue para continuar.",
+    "aviso_venda": "Tem uma venda por terminar? Volte atrás e conclua-a primeiro: recarregar apaga o carrinho do POS.",
+    "erro_titulo": "Algo correu mal nesta página",
+    "erro_texto": "O erro é do sistema, não seu. Recarregue a página; se voltar a acontecer, avise o suporte.",
+    "recarregar": "Recarregar",
+    "voltar": "Voltar"
+  },
   "dialogo": {
     "confirmar": "Confirmar",
     "cancelar": "Cancelar",
