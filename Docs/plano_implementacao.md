@@ -3081,6 +3081,18 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração. Backend primeiro, frontend depois.
 
+### Fase 136 — Preparar o lançamento (29 Dez 2026)
+
+- **2026-12-29 · [BE+FE] · Antonio Mambo** — `chore/preparar-lancamento` nos dois repositórios (pedido do utilizador)
+  - fix(seguranca) [BE]: a documentação da API (`/api/docs` e `/api/docs-json`) deixa de ser servida em produção (`src/shared/documentacao-api.ts`). Em desenvolvimento não muda.
+  - fix(scripts) [BE]: `clear-stock.ts` só corre contra uma base desta máquina (`src/shared/base-de-dados-local.ts`) e, sem `--apagar`, só mostra o que apagaria.
+  - perf(router) [FE]: cada página descarrega-se quando se abre (`src/router/pagina.ts`), em vez de irem todas num só ficheiro. O inglês passa a carregar-se sob pedido, como o mandarim. Barra no topo enquanto a página não chega (`RaizDoRouter`) e ecrã próprio quando não abre (`ErroDaPagina`): não recarrega sozinho, porque o carrinho do POS vive só em memória.
+  - ci [FE]: `.github/workflows/verificar.yml` — lint, compilação e testes em cada pull request e push para a `main`.
+
+  > **Verificação.** Backend: `tsc` limpo e 441 suites (5458 testes). Frontend: 56 ficheiros (705 testes, também com o relógio em UTC), `tsc -b`, `oxlint` e `vite build` sem erros. No Chrome, com a API simulada, 77 endereços em três cenários comparados com a versão anterior: mesmo texto e mesmo destino em todos. **Não testei:** com dados reais, no Safari nem num telemóvel. O workflow só corre depois do push.
+  >
+  > **Notas de deploy.** Sem migração. Os dois deploys são independentes. Quem tiver o sistema aberto durante uma publicação do frontend vê o ecrã «Não foi possível abrir esta página» ao mudar para uma página que ainda não abriu, e recarrega.
+
 ---
 
 ## 3. Backlog — Por Fazer
