@@ -3106,6 +3106,18 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração e sem mudança no frontend. Ninguém perde a sessão: os cookies antigos são substituídos na renovação seguinte.
 
+### Fase 138 — Cópias de segurança (29 Dez 2026)
+
+- **2026-12-29 · [BE] · Antonio Mambo** — `feat/copias-de-seguranca` (ponto 1 da lista de lançamento)
+  - feat(copias): workflow diário que copia a base de produção, repõe a cópia, compara as duas pelo conteúdo e a guarda cifrada (`scripts/copias/`). Ao domingo leva também os ficheiros do storage.
+  - docs: guia de reposição em `Docs/copias_de_seguranca.md` [BE].
+
+  > **Verificação.** Ensaio no GitHub com uma base inventada: 141 tabelas repostas e iguais, e oito falhas provocadas, todas apanhadas (cópia estragada, senha errada, dados diferentes, entre outras).
+  >
+  > **Primeira cópia real (29/12/2026).** A primeira tentativa foi recusada pela comparação: a produção arredonda as casas decimais ao escrevê-las e a base de ensaio não. Corrigido em `retrato.sql`, com o caso no ensaio. A segunda ficou igual à produção (142 tabelas, 745 ficheiros) e abriu com a chave privada do responsável.
+  >
+  > **Notas de deploy.** Chaves e segredos já criados. Sem migração.
+
 ---
 
 ## 3. Backlog — Por Fazer

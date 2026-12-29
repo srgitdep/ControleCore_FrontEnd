@@ -426,6 +426,10 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   das tabelas, e o RLS não a bloqueia.
 - **Plano:** gratuito, a 10/12/2026 — sem backups automáticos e com pausa ao fim de 7 dias
   sem uso. Decidir o Pro (backups diários) está no backlog do plano.
+- **Cópias de segurança (Fase 138):** workflow `copia-de-seguranca.yml` do backend, todas as
+  noites. Só guarda uma cópia depois de a repor numa base descartável e de a comparar com a
+  original. Cifrada, fora do Supabase; 30 dias as diárias, 35 as de domingo, que levam também
+  os ficheiros. Guia: `Docs/copias_de_seguranca.md`, no repositório do backend.
 - **Cache/estruturas efémeras:** Redis via `ioredis`.
 - **Schema:** `prisma/schema.prisma`, **140 modelos** (contados a 2026-12-28), tabelas em `snake_case` via
   `@@map`, campos em `camelCase`. Domínios principais:
