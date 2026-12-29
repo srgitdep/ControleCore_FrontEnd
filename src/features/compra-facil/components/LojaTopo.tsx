@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Search, ShoppingCart, UserCircle2 } from 'lucide-react';
+import { ClipboardList, Heart, LogOut, Search, ShoppingCart, UserCircle2 } from 'lucide-react';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { SelectorIdioma, SinoDeNotificacoes } from '@/shared/ui';
 import { useFonteDoCliente } from '../hooks/useFonteDoCliente';
@@ -72,17 +72,21 @@ export function LojaTopo({ lojaId, lojaNome, busca, onBuscaChange }: LojaTopoPro
           </div>
         )}
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2 max-[359px]:gap-1">
           {/* Com sessão grava na conta (também a língua dos e-mails de pedido); sem ela, só
               neste browser. */}
-          <SelectorIdioma aoMudar={autenticado ? conta.definirIdioma : undefined} />
+          <SelectorIdioma compacto aoMudar={autenticado ? conta.definirIdioma : undefined} />
           {autenticado ? (
             <>
               <Link
                 to={`/loja/${lojaId}/pedidos`}
-                className="hidden text-sm text-slate-600 hover:text-blue-600 sm:inline"
+                title={t('pedidos.os_meus')}
+                className="inline-flex items-center text-sm text-slate-600 hover:text-blue-600"
               >
-                {t('pedidos.os_meus')}
+                {/* Num telemóvel só o ícone: escondida, a ligação deixava o cliente sem caminho
+                    nenhum até às suas encomendas. */}
+                <ClipboardList size={16} aria-hidden="true" className="sm:hidden" />
+                <span className="sr-only sm:not-sr-only">{t('pedidos.os_meus')}</span>
               </Link>
               <SinoDeNotificacoes
                 fonte={fonteDeNotificacoes}
@@ -118,7 +122,7 @@ export function LojaTopo({ lojaId, lojaNome, busca, onBuscaChange }: LojaTopoPro
 
           <Link
             to={`/loja/${lojaId}/carrinho`}
-            className="relative inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+            className="relative inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 max-[359px]:px-2.5"
           >
             <ShoppingCart size={14} />
             {t('topo.carrinho')}

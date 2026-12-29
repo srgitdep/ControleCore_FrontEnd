@@ -11,6 +11,11 @@ interface SelectorIdiomaProps {
    */
   aoMudar?: (idioma: Idioma) => Promise<unknown>;
   className?: string;
+  /**
+   * Em ecrã estreito mostra só o ícone. Para os topos que partilham a linha com botões: os ~140px
+   * do nome da língua empurravam «Entrar» e o menu para fora do telemóvel.
+   */
+  compacto?: boolean;
 }
 
 /**
@@ -20,7 +25,7 @@ interface SelectorIdiomaProps {
  * nela. Se a gravação falhar, avisa-se e a escolha fica neste browser — que é o que
  * acontece de qualquer forma a quem não tem sessão.
  */
-export function SelectorIdioma({ aoMudar, className }: SelectorIdiomaProps) {
+export function SelectorIdioma({ aoMudar, className, compacto }: SelectorIdiomaProps) {
   const { t } = useTranslation();
   const actual = idiomaActivo();
 
@@ -46,6 +51,8 @@ export function SelectorIdioma({ aoMudar, className }: SelectorIdiomaProps) {
     <label
       className={cn(
         'inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100',
+        compacto &&
+          'max-sm:relative max-sm:h-9 max-sm:w-9 max-sm:shrink-0 max-sm:justify-center max-sm:p-0 max-sm:has-[:focus-visible]:ring-2 max-sm:has-[:focus-visible]:ring-blue-500',
         className,
       )}
     >
@@ -54,7 +61,12 @@ export function SelectorIdioma({ aoMudar, className }: SelectorIdiomaProps) {
         value={actual}
         onChange={(e) => void mudar(e.target.value as Idioma)}
         aria-label={t('idioma.rotulo')}
-        className="cursor-pointer bg-transparent text-sm font-medium focus:outline-none"
+        className={cn(
+          'cursor-pointer bg-transparent text-sm font-medium focus:outline-none',
+          // Fica por cima do ícone, transparente: o toque abre a lista do próprio telemóvel, e o
+          // leitor de ecrã continua a encontrar o selector. 16px para o iPhone não ampliar a página.
+          compacto && 'max-sm:absolute max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:text-base max-sm:opacity-0',
+        )}
       >
         {IDIOMAS.map((lingua) => (
           <option key={lingua} value={lingua} className="text-slate-900">

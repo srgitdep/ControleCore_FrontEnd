@@ -44,7 +44,7 @@ export function BarraDoSitio() {
         transition: 'background-color 240ms, border-color 240ms',
       }}
     >
-      <div className="cc-caixa" style={{ display: 'flex', alignItems: 'center', gap: 24, height: 68 }}>
+      <div className="cc-caixa cc-barra" style={{ display: 'flex', alignItems: 'center', height: 68 }}>
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <Marca />
           <NomeDaMarca />
@@ -72,10 +72,10 @@ export function BarraDoSitio() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto' }}>
           {/* Sem sessão: a escolha fica neste browser, e o login aplica depois a da conta. */}
-          <SelectorIdioma />
+          <SelectorIdioma compacto />
           <Link
             to="/login"
-            className="cc-botao cc-botao--contorno"
+            className="cc-botao cc-botao--contorno cc-barra-entrar"
             style={{ height: 40, paddingInline: 16, fontSize: 13.5 }}
           >
             {COPY.SITIO.ENTRAR}
@@ -139,8 +139,16 @@ export function BarraDoSitio() {
             );
           })}
 
-          {/* O CTA da barra esconde-se com ela (ver a nota em `site.css`) — mas a acção
-              não pode desaparecer, só mudar de sítio. */}
+          {/* O que se esconde na barra (ver as notas em `site.css`) não pode desaparecer, só
+              mudar de sítio: o CTA sempre que há menu, e «Entrar» nos ecrãs onde lá não cabe. */}
+          <Link
+            to="/login"
+            onClick={() => setAberto(false)}
+            className="cc-botao cc-botao--contorno cc-menu-entrar"
+            style={{ marginTop: 12 }}
+          >
+            {COPY.SITIO.ENTRAR}
+          </Link>
           <a
             href="#comecar"
             onClick={() => setAberto(false)}

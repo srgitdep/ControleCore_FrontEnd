@@ -207,6 +207,16 @@
   outline-color: var(--azul-claro);
 }
 
+/* Nos telemóveis mais estreitos (320px) o botão mais comprido passava a margem: aí o texto
+ * parte em duas linhas, que cabem nos 48px. */
+@media (max-width: 359px) {
+  .cc-botao {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.2;
+  }
+}
+
 /* ── Cartão ────────────────────────────────────────────────────────────────── */
 
 .cc-cartao {
@@ -261,18 +271,34 @@
  * a 900px) a barra tinha logótipo + selector + dois botões a disputar 68px de altura
  * sem espaço para encolher (`white-space: nowrap` nos botões impede-os de o fazer) —
  * só não transbordava em inglês por o texto ser mais curto. Um só limiar, repartido
- * pelo mesmo breakpoint da navegação, elimina essa faixa: a partir daqui o telemóvel
- * fica só com logótipo, selector, «Entrar» e o menu — a acção se repete lá dentro.
+ * pelo mesmo breakpoint da navegação, elimina essa faixa: a partir daqui a barra fica só
+ * com logótipo, selector, «Entrar» e o menu — a acção se repete lá dentro.
  *
- * O limiar é 1120px, e não 900: com seis ligações em português («Comprar online», «Como
- * começa»…), logótipo, selector e dois botões, a barra precisa de ~1100px. Abaixo disso as
+ * O limiar é 1240px, e não 900: com seis ligações em português («Comprar online», «Como
+ * começa»…), logótipo, selector e dois botões, a barra precisa de 1230px (era 1120, e entre
+ * os dois o CTA saía do ecrã: um portátil pequeno, um iPad deitado). Abaixo disso as
  * ligações de duas palavras partiam em duas linhas e ficavam desalinhadas das de uma só
  * (sintoma visto a ~1150px de largura). As ligações têm `white-space: nowrap`, por isso o
  * que não cabe passa para o menu em vez de quebrar. */
-@media (max-width: 1120px) {
+@media (max-width: 1240px) {
   .cc-nav-larga { display: none !important; }
   .cc-nav-botao { display: grid !important; }
   .cc-barra-cta { display: none !important; }
+}
+
+/* Num telemóvel, «Entrar» passa para dentro do menu.
+ *
+ * Logótipo, selector, «Entrar» e menu precisam de 491px. Num ecrã de 360 ou 390 a página
+ * ficava com essa largura: «Entrar» cortado, e o botão do menu fora do ecrã — sem ele não
+ * havia caminho para mais nada. O selector fica só com o ícone (`compacto`), e «Entrar» é o
+ * primeiro botão do menu, que passa a estar sempre à vista. */
+.cc-barra { gap: 24px; }
+.cc-menu-entrar { display: none; }
+
+@media (max-width: 480px) {
+  .cc-barra { gap: 12px; }
+  .cc-barra-entrar { display: none; }
+  .cc-menu-entrar { display: inline-grid; }
 }
 
 /* ── A cadeia de sete passos ────────────────────────────────────────────────

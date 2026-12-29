@@ -43,7 +43,9 @@ export function AvisoDeLingua() {
       lang={lingua === 'zh' ? 'zh-CN' : lingua}
       style={{
         position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 60,
-        display: 'flex', alignItems: 'center', gap: 4, maxWidth: 'calc(100vw - 32px)',
+        display: 'flex', alignItems: 'center', gap: 4,
+        // Sem `max-content`, o `left: 50%` só lhe deixa meio ecrã e a frase parte em três linhas.
+        width: 'max-content', maxWidth: 'calc(100vw - 32px)',
         borderRadius: 999, background: 'var(--escuro)', padding: '4px 6px 4px 18px',
         boxShadow: '0 12px 32px rgb(10 22 40 / 0.28)',
       }}
