@@ -3,12 +3,15 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { mensagemDeErro } from '@/shared/utils';
+import { AvisoLegal } from '@/shared/ui/AvisoLegal';
 import { useContaClienteStore } from '../store/useContaClienteStore';
 
 interface GoogleLoginBotaoProps {
   lojaId: string;
   /** Para onde navegar depois de entrar (ou criar conta, na primeira vez). */
   destino: string;
+  /** Na página de entrar é preciso dizer que o botão também cria conta. Na de criar já se sabe. */
+  avisarQueCriaConta?: boolean;
 }
 
 /**
@@ -19,7 +22,7 @@ interface GoogleLoginBotaoProps {
  * Sem `VITE_GOOGLE_CLIENT_ID`, não se mostra nada — entrar por e-mail/password continua
  * a funcionar sem este botão.
  */
-export function GoogleLoginBotao({ lojaId, destino }: GoogleLoginBotaoProps) {
+export function GoogleLoginBotao({ lojaId, destino, avisarQueCriaConta }: GoogleLoginBotaoProps) {
   const navegar = useNavigate();
   const entrarComGoogle = useContaClienteStore((s) => s.entrarComGoogle);
   const { t } = useTranslation('loja');
@@ -46,6 +49,7 @@ export function GoogleLoginBotao({ lojaId, destino }: GoogleLoginBotaoProps) {
             .catch((erro) => toast.error(mensagemDeErro(erro, t('conta.erro_google'))));
         }}
       />
+      {avisarQueCriaConta && <AvisoLegal ao="usar_google" className="mt-3" />}
 
       <div className="my-4 flex items-center gap-3 text-xs text-slate-400">
         <div className="h-px flex-1 bg-slate-200" />

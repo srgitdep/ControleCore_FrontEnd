@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Loader2, Store } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { AvisoLegal } from '@/shared/ui/AvisoLegal';
 import { mensagemDeErro } from '@/shared/utils';
 import { mensagemDaSenha, problemaDaSenha } from '@/shared/utils/regraSenha';
 import { useContaClienteStore } from '../store/useContaClienteStore';
@@ -117,6 +118,7 @@ export function CriarContaPage() {
             {aRegistar && <Loader2 size={15} className="animate-spin" />}
             {t('conta.criar')}
           </button>
+          <AvisoLegal ao="criar_conta" />
         </form>
 
         <p className="mt-4 text-center text-xs text-slate-500">

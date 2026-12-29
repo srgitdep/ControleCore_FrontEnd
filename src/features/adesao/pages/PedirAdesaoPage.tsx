@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { AvisoLegal } from '@/shared/ui/AvisoLegal';
 import {
   diagnosticoDoNuit,
   diagnosticoDoNuitAoEscrever,
@@ -276,6 +277,7 @@ export function PedirAdesaoPage() {
               {t('pedido.submeter')}
             </button>
           </div>
+          <AvisoLegal ao="pedir_adesao" className="sm:text-right" />
         </form>
       </div>
     </div>

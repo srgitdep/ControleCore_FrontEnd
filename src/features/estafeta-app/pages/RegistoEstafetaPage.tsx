@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
+import { AvisoLegal } from '@/shared/ui/AvisoLegal';
 import type { TFunction } from 'i18next';
 import { AlertTriangle, Bike, CheckCircle2, Loader2, MailWarning } from 'lucide-react';
 import { cn, mensagemDeErro } from '@/shared/utils';
@@ -256,6 +257,7 @@ export function RegistoEstafetaPage() {
           {registar.isPending && <Loader2 size={16} className="animate-spin" />}
           {registar.isPending ? t('registo.a_registar') : t('registo.botao')}
         </button>
+        <AvisoLegal ao="criar_conta" className="text-center" />
 
         <p className="text-center text-sm text-slate-500">
           {t('registo.ja_tenho_conta')}{' '}

@@ -79,6 +79,15 @@
               "para": "/recuperar-senha"
             }
           ]
+        },
+        {
+          "titulo": "Legal",
+          "itens": [
+            {
+              "texto": "Termos e Condições",
+              "para": "/termos"
+            }
+          ]
         }
       ],
       "CONTACTO_TITULO": "Contacto",
@@ -388,7 +397,15 @@
         "NOME": "Preços",
         "TITULO": "Preços do software de gestão e POS, em meticais | ControlBusiness",
         "DESCRICAO": "Três planos para uma loja, uma rede ou uma empresa, desde {{desde}} por mês, sem IVA. O que cada um inclui, utilizadores extra e perguntas frequentes."
+      },
+      "TERMOS": {
+        "NOME": "Termos",
+        "TITULO": "Termos e Condições de uso | ControlBusiness",
+        "DESCRICAO": "As regras de uso do ControlBusiness para empresas, compradores, fornecedores e estafetas: conta, pagamento, cancelamento, compras e responsabilidade."
       }
     }
+  },
+  "LEGAL": {
+    "SO_EM_PORTUGUES": "Este documento só existe em português, que é a versão com valor legal."
   }
 }

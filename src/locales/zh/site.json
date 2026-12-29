@@ -79,6 +79,15 @@
               "para": "/recuperar-senha"
             }
           ]
+        },
+        {
+          "titulo": "法律信息",
+          "itens": [
+            {
+              "texto": "条款与条件",
+              "para": "/termos"
+            }
+          ]
         }
       ],
       "CONTACTO_TITULO": "联系方式",
@@ -388,7 +397,15 @@
         "NOME": "价格",
         "TITULO": "门店管理与收银软件价格（梅蒂卡尔） | ControlBusiness",
         "DESCRICAO": "三种方案，适合单店、连锁或大型企业，每月 {{desde}} 起，不含增值税。查看各方案包含的内容、额外用户价格和常见问题。"
+      },
+      "TERMOS": {
+        "NOME": "条款",
+        "TITULO": "使用条款与条件 | ControlBusiness 门店管理系统",
+        "DESCRICAO": "ControlBusiness 面向企业、买家、供应商和配送员的使用规则，内容包括账户、付款、取消订阅、线上购物、数据归属、服务可用性以及各方责任。请在创建账户或确认订单之前阅读本文件，如有疑问，请通过页面底部的联系方式与我们联系。"
       }
     }
+  },
+  "LEGAL": {
+    "SO_EM_PORTUGUES": "本文件仅提供葡萄牙语版本，该版本具有法律效力。"
   }
 }

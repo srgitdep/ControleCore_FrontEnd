@@ -78,5 +78,11 @@
   },
   "cliente": {
     "sem_nome": "Cliente sem nome"
+  },
+  "legal": {
+    "criar_conta": "Ao criar a conta, aceita os <termos>Termos e Condições</termos>.",
+    "usar_google": "Se ainda não tem conta, ao continuar com a Google cria uma e aceita os <termos>Termos e Condições</termos>.",
+    "pedir_adesao": "Ao enviar o pedido, aceita os <termos>Termos e Condições</termos>.",
+    "comprar": "Ao confirmar, aceita os <termos>Termos e Condições</termos>."
   }
 }

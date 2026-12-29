@@ -3174,9 +3174,27 @@ esse merge trouxe.
 
   > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. Os termos e a política de privacidade são a segunda parte do ponto 4, à espera de revisão.
 
+### Fase 144 — Termos e Condições (29 Dez 2026)
+
+- **2026-12-29 · [FE] · Antonio Mambo** — `feat/termos` (ponto 4 da lista de lançamento, segunda parte)
+  - feat(legal): página `/termos`, com índice, ligação directa a cada secção e a data da última revisão. O texto está em `src/features/legal/termos.ts`, só em português: em inglês e chinês, um aviso diz que é essa a versão que vale. Sai com o texto no HTML, como as outras páginas públicas (Fase 141).
+  - feat(site): o rodapé tem uma coluna «Legal».
+  - feat: aviso de aceitação, com ligação aos termos, ao criar conta de comprador, de fornecedor e de estafeta, ao entrar com a Google, ao pedir a adesão e ao confirmar uma compra (`AvisoLegal`).
+  - fix(site): uma ligação do rodapé abria a página nova a meio, na altura em que se estava. Já acontecia com «Preços».
+
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. A política de privacidade é a terceira parte do ponto 4.
+
 ---
 
 ## 3. Backlog — Por Fazer
+
+### Termos e privacidade — depois da Fase 144 (2026-12-29)
+
+- [ ] **Preencher `empresa.ts`**: morada, número de registo e nome do representante. *(Utilizador.)*
+- [ ] **Publicar a política de privacidade** e juntá-la ao `AvisoLegal`, ao rodapé e aos termos.
+- [ ] **Ligação para deixar de receber campanhas** em cada mensagem.
+- [ ] **Nome e contacto do vendedor** na página de cada loja do Compra Fácil.
+- [ ] **Exportar e apagar os dados de uma empresa ou de uma conta** a partir do sistema.
 
 ### Produtos — depois da Fase 133 (2026-12-28)
 
@@ -7487,7 +7505,7 @@ Cada página responde à pergunta nas primeiras duas ou três frases, traz núme
 | [obrigatório] | `/controlo-de-stock` | Como controlar o stock de várias lojas e armazéns? |
 | [obrigatório] | `/perguntas-frequentes` | Preço, internet, telemóvel, instalação, dados, formação |
 | [obrigatório] | `/sobre` | Quem é a SRG Logistics e como se contacta |
-| [obrigatório] | `/termos`, `/privacidade` | Ponto 4 do lançamento; entram na mesma lista |
+| [`/termos` feito, Fase 144] | `/termos`, `/privacidade` | Ponto 4 do lançamento; entram na mesma lista |
 | [opcional] | `/guias/quanto-custa-um-software-de-gestao` | Preços em meticais, com exemplos |
 | [opcional] | `/guias/fecho-de-caixa-sem-diferencas` | Como fechar a caixa e explicar uma diferença |
 | [opcional] | `/guias/custo-medio-ponderado` | O que é e como se calcula, com exemplo em meticais |

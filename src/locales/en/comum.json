@@ -78,5 +78,11 @@
   },
   "cliente": {
     "sem_nome": "Unnamed customer"
+  },
+  "legal": {
+    "criar_conta": "By creating the account, you accept the <termos>Terms and Conditions</termos>.",
+    "usar_google": "If you do not have an account yet, continuing with Google creates one and you accept the <termos>Terms and Conditions</termos>.",
+    "pedir_adesao": "By sending the request, you accept the <termos>Terms and Conditions</termos>.",
+    "comprar": "By confirming, you accept the <termos>Terms and Conditions</termos>."
   }
 }

@@ -37,6 +37,12 @@
             { "texto": "Sign in", "para": "/login" },
             { "texto": "Reset password", "para": "/recuperar-senha" }
           ]
+        },
+        {
+          "titulo": "Legal",
+          "itens": [
+            { "texto": "Terms and Conditions", "para": "/termos" }
+          ]
         }
       ],
       "CONTACTO_TITULO": "Contact",
@@ -290,7 +296,15 @@
         "NOME": "Pricing",
         "TITULO": "Retail management and POS software pricing | ControlBusiness",
         "DESCRICAO": "Three plans for one shop, a chain or a large company, from {{desde}} a month, excluding VAT. What each one includes, extra users and common questions."
+      },
+      "TERMOS": {
+        "NOME": "Terms",
+        "TITULO": "Terms and Conditions of use | ControlBusiness",
+        "DESCRICAO": "The rules for using ControlBusiness for companies, shoppers, suppliers and couriers: account, payment, cancellation, purchases and liability."
       }
     }
+  },
+  "LEGAL": {
+    "SO_EM_PORTUGUES": "This document is only available in Portuguese, which is the legally valid version."
   }
 }
