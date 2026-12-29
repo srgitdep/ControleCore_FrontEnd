@@ -3129,6 +3129,17 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração. O seed não corre em produção.
 
+### Fase 140 — Mudar a senha termina as outras sessões (29 Dez 2026)
+
+- **2026-12-29 · [BE] · Antonio Mambo** — `fix/sessoes-ao-mudar-senha` (ponto 2 da lista de lançamento)
+  - fix(seguranca): cada sessão fica ligada à senha com que foi aberta (`src/shared/marca-da-senha.ts`). Quando a senha muda, as sessões de todos os aparelhos acabam no pedido seguinte e não se renovam; o aparelho onde se mudou a senha recebe logo uma sessão nova. Vale para funcionários, estafetas e fornecedores, e também quando a senha é reposta por um administrador ou por «esqueci-me da senha». O cliente do Compra Fácil ainda não tem forma de mudar a senha.
+  - fix(seguranca): as ligações em tempo real abertas com a senha antiga são cortadas.
+  - chore: apagado o `check_pass.ts`, um teste antigo sem utilidade.
+
+  > **Verificação.** 446 suites (5510 testes). API a correr neste PC com uma base descartável e dois aparelhos por tipo de conta: 26 verificações certas. **Não testei** no browser nem com contas reais.
+  >
+  > **Notas de deploy.** Sem migração e sem mudança no frontend. Todos têm de entrar outra vez, uma única vez, depois da publicação: as sessões abertas antes não têm a marca. Publicar fora do horário de vendas, porque o carrinho do POS vive só em memória.
+
 ---
 
 ## 3. Backlog — Por Fazer
