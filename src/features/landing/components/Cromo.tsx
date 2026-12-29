@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 
 import { useCopy } from '@/shared/hooks/useCopy';
 import { SelectorIdioma } from '@/shared/ui';
+import { AvisoDeLingua } from './AvisoDeLingua';
 
 /**
  * A barra, a marca e o rodapé do sítio público.
@@ -29,6 +30,9 @@ export function BarraDoSitio() {
   }, []);
 
   return (
+    <>
+    {/* Fora do `<header>`: o desfoque dele prendia-lhe o aviso, que tem de flutuar no ecrã. */}
+    <AvisoDeLingua />
     <header
       style={{
         position: 'sticky',
@@ -148,6 +152,7 @@ export function BarraDoSitio() {
         </nav>
       )}
     </header>
+    </>
   );
 }
 

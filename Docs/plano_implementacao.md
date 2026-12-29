@@ -3140,6 +3140,19 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração e sem mudança no frontend. Todos têm de entrar outra vez, uma única vez, depois da publicação: as sessões abertas antes não têm a marca. Publicar fora do horário de vendas, porque o carrinho do POS vive só em memória.
 
+### Fase 141 — SEO e GEO, etapa S1: base técnica (29 Dez 2026)
+
+- **2026-12-29 · [FE] · Antonio Mambo** — `feat/seo-base-tecnica` (ponto 9 da lista de lançamento; plano em §4.19)
+  - feat(seo): a página inicial e a dos preços saem da compilação já com o texto, título, descrição, endereço canónico, dados para partilha e a ficha do produto com os três planos em meticais (`src/seo/`, `scripts/gerar-paginas.mjs`). `robots.txt` e `sitemap.xml` geram-se da mesma lista.
+  - feat(seo): tudo o que não está na lista de páginas públicas recebe a `app.html`, com `noindex`. O endereço antigo da Vercel redirecciona para o domínio, sem tocar em `/api/`.
+  - feat(seo): sem língua escolhida, as páginas públicas abrem em português, com um convite para a língua do browser. O robô do Google apresenta-se em inglês e lia a tradução. O resto do sistema continua a seguir o browser. Só fica guardada uma língua escolhida, e não a adivinhada.
+  - perf: o tipo de letra vem do nosso domínio (o Inter, que ninguém usava, saiu); a imagem principal deixa de entrar com animação.
+  - feat: as respostas às perguntas frequentes e a descrição de todos os módulos estão sempre na página.
+
+  > **Verificação.** 59 ficheiros (726 testes), lint e compilação. Num browser, com um servidor local que segue o `vercel.json`: texto sem JavaScript (1100 e 846 palavras), troca pelo React sem mudança visível, línguas, sessão aberta, perguntas e redireccionamento. Com rede móvel lenta simulada, o primeiro texto aparece aos 3,6 s (7,0 s com a página vazia). A compilação falha se uma página pública tiver `noindex` ou se a `app.html` o perder. **Não testei** na Vercel nem num telemóvel.
+  >
+  > **Notas de deploy.** Sem migração e sem mudança na API. Na pré-visualização do ramo, confirmar que `/precos` traz o texto e que recarregar `/login` funciona. Quem usa o endereço antigo entra outra vez no novo; os estafetas que instalaram a aplicação por lá têm de a reinstalar.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3685,6 +3698,17 @@ Plano completo em **§4.18** (aprovado em 2026-12-20).
 - [ ] **O desconto sobre o total não reduz o IVA da venda.** Em `processar-venda`, o IVA calcula-se por linha antes do `descontoGlobal`, e o desconto sai do total já com IVA: o `totalIva` gravado (e o da factura) fica acima do IVA do valor realmente cobrado. A margem já está certa (Fase 131); o que falta é fiscal — decidir se o desconto se reparte pelas linhas antes do IVA, e o que fazer às facturas já emitidas.
 - [ ] **Depois da Fase 130** (fora do primeiro âmbito, §4.18 §7): rateio da sede pelas lojas; fotografia mensal do valor do stock (stock no fim de cada mês, rotação); orçamento por loja e desvio; ferramenta da Mayra para a rentabilidade. *(Exportar o ranking e os custos de cada loja: feito na Fase 132.)*
 
+### SEO e GEO — pedido a 2026-12-29
+
+Plano completo em **§4.19**.
+
+- [ ] **S0 — Preparação** (utilizador): perguntas do §7, Search Console, Bing, dados do rodapé.
+- [x] **S1 — Base técnica**: HTML gerado na compilação, metadados, mapa, `robots.txt`, dados estruturados, `noindex` por omissão, endereço antigo a redireccionar. *(Fase 141, 2026-12-29; por confirmar na Vercel.)*
+- [ ] **S2 — Línguas**: um endereço por língua.
+- [ ] **S3 — Conteúdo**: páginas que respondem ao que as pessoas perguntam.
+- [ ] **S4 — Lojas e produtos do Compra Fácil**, a pedido de cada empresa.
+- [ ] **S5 — Medir** todos os meses.
+
 ---
 
 ## 4. Planos de funcionalidades
@@ -3715,6 +3739,7 @@ Plano completo em **§4.18** (aprovado em 2026-12-20).
 | 4.16 | Precificação (DT-07): políticas, decisão de preço e fila de excepções | **Primeiro âmbito concluído** — D7-0 a D7-4 fundidas em `main` (19–21 Nov, Fases 77 a 79); o que fica é «Mais tarde» | Secção 3 → «Precificação (DT-07)» |
 | 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0, F1 e F2 concluídas (Fases 128 e 129); próxima: F3 | Secção 3 → «CRM comercial (P0)» |
 | 4.18 | Rentabilidade das lojas: custos, resultado e stock investido por loja | **Implementado** (Fase 130, 2026-12-20) — em produção desde 2026-12-20 | Secção 3 → «Rentabilidade das lojas» |
+| 4.19 | SEO e GEO: ser encontrado no Google e citado pelos assistentes de IA | **Em curso** — S1 feita (Fase 141); S2 a S5 a aguardar as respostas do §7 | Secção 3 → «SEO e GEO» |
 
 ### 4.1 Entrega ao domicílio (Compra Fácil)
 
@@ -7326,6 +7351,175 @@ Fontes: no retalho alimentar do Canadá, o CMV é cerca de 76% das despesas, o p
 #### 7. Fora de âmbito
 
 Rateio da sede; fotografia mensal do stock e rotação; orçamento e desvio por loja; ferramenta da Mayra; exportar o ranking (feito na Fase 132); corrigir `Venda.grossMargin` (backlog §3; feito na Fase 131).
+
+### 4.19 SEO e GEO: ser encontrado no Google e citado pelos assistentes de IA
+
+- **Data**: 2026-12-29
+- **Estado**: S1 aprovada pelo utilizador e feita em 2026-12-29 (Fase 141). S2 a S5 a aguardar as respostas do §7.
+- **Âmbito**: Frontend nas etapas S1 a S3; Fullstack na S4.
+- **Endereço**: `https://www.controlbusiness.co.mz` (o endereço sem `www` já redirecciona para este).
+
+#### 1. Objectivo
+
+Quem gere uma loja ou um supermercado em Moçambique e procura um programa de gestão tem de encontrar o ControlBusiness em dois sítios: nos resultados do Google e do Bing (SEO) e nas respostas do ChatGPT, do Gemini, do Perplexity e do Claude (GEO). Hoje não aparece em nenhum, porque a página pública chega vazia a quem não executa JavaScript.
+
+#### 2. Requisito interpretado
+
+O pedido foi «aplicar SEO e GEO». São quatro trabalhos, por esta ordem de efeito: (1) o texto tem de chegar no HTML; (2) cada página tem de se identificar; (3) tem de haver páginas que respondam ao que as pessoas perguntam; (4) mais tarde, as lojas e os produtos do Compra Fácil. SEO e GEO partilham os três primeiros: o guia do Google para as funcionalidades de IA diz que o que conta é o SEO de base e conteúdo próprio, e que `llms.txt`, marcação especial e texto partido em bocados não são precisos.
+
+- **Actores**: visitante sem conta; robôs de pesquisa e de IA; empresa cliente (decide se a sua loja aparece nos motores); Super Admin e equipa SRG (textos, Search Console).
+- **Regras**:
+  - Só entra num motor de pesquisa a página que estiver na lista de páginas públicas. O resto fica de fora por omissão.
+  - Nada se afirma que o sistema não faça: sem testemunhos, certificações, estrelas ou números inventados (regra já escrita em `useCopy.ts`). Vale também para os dados estruturados.
+  - A loja de um cliente só aparece nos motores se a empresa o tiver ligado.
+- **Fora de âmbito**: anúncios pagos, compra de ligações, gestão de redes sociais, e as páginas de dentro do sistema.
+
+#### 3. Análise técnica
+
+##### 3.1 O que existe (verificado em produção e no código, 2026-12-29)
+
+| Ponto | Estado | Efeito |
+| --- | --- | --- |
+| HTML recebido | 1156 bytes, `<div id="root">` vazio, igual em todos os endereços | Os robôs do ChatGPT, do Claude e do Perplexity não executam JavaScript: recebem só o título. O Google executa, mas mais tarde |
+| Título | `ControlBusiness - ERP para Supermercados`, igual em todas as páginas | As páginas não se distinguem |
+| Descrição, canónico, Open Graph, dados estruturados | Não existem | Resultado sem resumo; ligação partilhada no WhatsApp sem imagem nem texto |
+| `robots.txt`, `sitemap.xml` | 404 | Os motores descobrem as páginas ao acaso |
+| Endereço inexistente | 200 com a página normal | Página repetida sem fim |
+| Endereço antigo da Vercel | Continua a responder 200 com o mesmo sítio | Conteúdo repetido em dois domínios |
+| Línguas | `pt`, `en` e `zh` no mesmo endereço, escolhidas no browser | Só uma pode ser indexada |
+| Palavras que o cliente procura | «software» 0 vezes, «supermercado» 0, «ponto de venda» 1, «ERP» 2, «Moçambique» 3 (textos de `site.json` e `precos.json`) | O texto é bom, mas não diz ao motor o que o produto é |
+| Perguntas frequentes (`PrecosPage`) | A resposta só entra na página ao abrir a pergunta | Mesmo com HTML gerado, as respostas não estariam lá |
+| Peso inicial | 423 KB de JavaScript e 22 KB de CSS, comprimidos; tipo de letra pedido ao Google | Primeira imagem tardia em rede móvel. Não foi medido num telemóvel |
+| Robôs | Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot e PerplexityBot recebem 200 | Nenhum está bloqueado |
+| Compra Fácil e mercado | 5 lojas, 11 produtos, 1 fornecedor; páginas públicas mas sem HTML | Ver D7 |
+
+**Ensaio feito (2026-12-29).** A página inicial e a dos preços foram geradas em Node, fora do browser, sem alterar o código: 1112 e 868 palavras em português, com um `h1` cada, e também em inglês e mandarim. A compilação demorou 1,6 s. O caminho da D1 está provado.
+
+##### 3.2 Impacto
+
+| Área | Criar | Alterar |
+| --- | --- | --- |
+| Frontend, geração | Lista de páginas públicas, entrada de geração, script que escreve o HTML | `index.html`, `package.json` (`build`), `vercel.json`, `main.tsx` |
+| Frontend, páginas | Páginas de conteúdo (S3) | `LandingSections.tsx`, `PrecosPage.tsx`, `Cromo.tsx`, `router/index.tsx`, `SelectorIdioma.tsx`, `i18n/index.ts`, `locales/*/site.json` |
+| Backend (só S4) | Endpoint do mapa de lojas e produtos, endereço fixo de imagem, uma coluna | `catalogo-publico.*`, configuração de comércio, `schema.prisma` |
+
+##### 3.3 Decisões
+
+- **D1 — O HTML gera-se na compilação**, com o próprio React, e não com um servidor nem mudando para Next.js. O sítio público muda poucas vezes e a aplicação fica como está. Não entra nenhuma dependência nova.
+- **D2 — Duas páginas-base.** `index.html` passa a ser a página inicial gerada; tudo o que é aplicação passa a receber uma `app.html` vazia com `noindex`. Sem esta separação, `/login` e `/dashboard` mostrariam por instantes a página inicial. Dá também a regra «fechado por omissão»: uma rota nova nunca aparece no Google sem alguém a pôr na lista, e um endereço inexistente deixa de ser indexável.
+- **D3 — Substituir, não hidratar.** O React desenha por cima do HTML gerado quando a página já está pronta a mostrar. Evita as diferenças entre o gerado e o browser (ano do rodapé, preferência de movimento, rota carregada a pedido) sem mudança visível.
+- **D4 — Cada língua tem o seu endereço**: `/` em português, `/en` e `/zh`, ligadas por `hreflang`, com português por omissão. Muda um comportamento: quem abre `/` com o browser em inglês passa a ver português com uma ligação para inglês, e já não a tradução automática. Quem já escolheu uma língua neste browser continua a tê-la. *(O português por omissão já entrou na S1, com um convite para a língua do browser: o robô do Google apresenta-se em inglês. Faltam os endereços.)*
+- **D5 — Uma só lista de páginas** (`src/seo/paginas.ts`) alimenta títulos, descrições, canónicos, `hreflang`, `sitemap.xml`, `llms.txt` e os testes. Sem biblioteca de metadados: um `hook` pequeno actualiza o título ao navegar.
+- **D6 — Dados estruturados só do que é verdade**: `Organization`, `WebSite`, `BreadcrumbList` e `SoftwareApplication` com os três planos em MZN, lidos de `PLANOS`. Sem `aggregateRating`: não há avaliações. `FAQPage` é opcional, porque o Google deixou de o mostrar em 2026-05-07.
+- **D7 — Lojas e produtos ficam para depois (S4)** e a pedido de cada empresa. Hoje `CatalogoPublicoService` publica todas as lojas activas de qualquer empresa com o módulo `commerce`, sem uma escolha própria para os motores. Até lá, `/loja` e `/mercado` ficam com `noindex`.
+- **D8 — Os robôs de IA são aceites todos**, os de resposta e os de treino, no sítio público. O objectivo é que os modelos conheçam o produto. Só `/api/` fica fechado.
+- **D9 — O endereço antigo redirecciona** (308) para o domínio novo, só no nome exacto de produção (as pré-visualizações dos ramos continuam a abrir) e sem tocar em `/api/`.
+
+##### 3.4 Riscos
+
+- **`noindex` na página errada** apaga o sítio do Google sem erro visível. O teste do §4.4 é obrigatório e corre em cada PR.
+- **Ordem das regras na Vercel**: um ficheiro gerado tem de ganhar à regra que serve a aplicação. Confirma-se na pré-visualização do ramo antes do merge.
+- **Quem ainda usa o endereço antigo** (estafeta com a aplicação instalada, sessões abertas) entra de novo uma vez. Avisar antes.
+- **Dois elementos começam transparentes** (`LandingSections.tsx:140` e `:641`), e um é a imagem principal: no HTML gerado ficariam invisíveis até o JavaScript chegar.
+- **Imagens dos produtos (S4)**: os endereços assinados expiram ao fim de 1 hora e parte das imagens está alojada noutros sítios. Não servem para o Google nem para partilhas.
+- **Prazo**: um domínio novo demora semanas a meses a ganhar posição, e nenhuma técnica garante que um assistente de IA o cite. O que se controla é estar legível, ser específico e ser referido por outros.
+
+#### 4. Plano de implementação
+
+##### 4.1 S0 — Preparação (utilizador)
+
+- [obrigatório] Responder ao §7.
+- [obrigatório] Criar a conta do Google Search Console e a do Bing Webmaster Tools para o domínio. A validação é um registo TXT no DNS.
+- [obrigatório] Telefone, NUIT e nome legal para o rodapé, que hoje diz «a confirmar».
+- [opcional] Perfil da SRG Logistics no Google Business (Maputo) e página da empresa no LinkedIn, com o mesmo nome, endereço e telefone do sítio.
+
+##### 4.2 S1 — Base técnica (frontend)
+
+- [obrigatório] `src/seo/paginas.ts`: por página e por língua, caminho, título (até 70 caracteres, com o essencial nos primeiros 60), descrição (70 a 160) e data de revisão. Começa com a página inicial e os preços.
+- [obrigatório] `src/seo/gerar.tsx` e `scripts/gerar-paginas.mjs`: depois do `vite build`, geram o HTML de cada página, os metadados, `sitemap.xml` e `robots.txt`, e escrevem a `app.html`. `npm run build` passa a incluir este passo e falha se uma página falhar.
+- [obrigatório] `vercel.json`: a regra geral passa de `/index.html` para `/app.html`; redireccionamento do endereço antigo (D9).
+- [obrigatório] `main.tsx`: esperar que a rota esteja pronta antes de substituir o HTML gerado (D3).
+- [obrigatório] Tirar a animação de entrada da imagem principal; as respostas da `PrecosPage` passam a estar sempre no HTML, com `<details>`.
+- [obrigatório] Título e descrição que digam o que o produto é. Proposta: «Software de gestão e POS para lojas em Moçambique | ControlBusiness».
+- [obrigatório] Imagem de partilha 1200×630, Open Graph e Twitter Card.
+- [obrigatório] Dados estruturados da D6.
+- [obrigatório] Tipo de letra servido do próprio domínio (é o Plus Jakarta Sans; o Inter era pedido e não se usava).
+- [opcional] Capturas dos módulos em AVIF (a maior tem 325 KB em PNG); `llms.txt` gerado da mesma lista, que custa pouco mas que o Google diz não usar; 404 verdadeiro para endereços inexistentes.
+
+##### 4.3 S2 — Línguas
+
+- [obrigatório] Rotas `/en`, `/en/pricing`, `/zh`, `/zh/pricing`; `hreflang` nos dois sentidos e `x-default` para o português.
+- [obrigatório] O selector de língua muda de endereço nas páginas públicas; dentro da aplicação continua como está. As ligações internas (`/#modulos`) mantêm a língua.
+
+##### 4.4 S1 e S2 — Testes
+
+- [obrigatório] Verificação no fim da própria compilação, que a faz falhar na Vercel e no GitHub, com testes Vitest das regras: cada página da lista tem um `h1`, título e descrição únicos e dentro do tamanho, canónico no domínio certo, mais de 300 palavras (menos em mandarim, que não separa palavras) e **não** tem `noindex`; `app.html` **tem** `noindex`; o `sitemap.xml` contém exactamente a lista.
+- [obrigatório] Os preços dos dados estruturados são iguais aos de `PLANOS`.
+
+##### 4.5 S3 — Conteúdo (é o que mais pesa no GEO)
+
+Cada página responde à pergunta nas primeiras duas ou três frases, traz números ou uma tabela, mostra a data de revisão e quem a escreveu, e liga ao preço e ao pedido de demonstração. Primeiro em português.
+
+| Etapa | Página | Pergunta a que responde |
+| --- | --- | --- |
+| [obrigatório] | `/software-para-supermercados-e-lojas` | Que programa usar para gerir uma loja ou um supermercado em Moçambique? |
+| [obrigatório] | `/controlo-de-stock` | Como controlar o stock de várias lojas e armazéns? |
+| [obrigatório] | `/perguntas-frequentes` | Preço, internet, telemóvel, instalação, dados, formação |
+| [obrigatório] | `/sobre` | Quem é a SRG Logistics e como se contacta |
+| [obrigatório] | `/termos`, `/privacidade` | Ponto 4 do lançamento; entram na mesma lista |
+| [opcional] | `/guias/quanto-custa-um-software-de-gestao` | Preços em meticais, com exemplos |
+| [opcional] | `/guias/fecho-de-caixa-sem-diferencas` | Como fechar a caixa e explicar uma diferença |
+| [opcional] | `/guias/custo-medio-ponderado` | O que é e como se calcula, com exemplo em meticais |
+| [opcional] | Página sobre facturação | Só depois de um contabilista rever o texto |
+
+Os preços públicos em meticais são a vantagem a explorar: nas pesquisas feitas a 2026-12-29 não apareceu nenhum fornecedor a publicá-los.
+
+##### 4.6 S4 — Lojas e produtos do Compra Fácil (fullstack)
+
+Começa quando houver a primeira loja real que o queira.
+
+- **Dados** [obrigatório]: `ComercioConfiguracao.visivelNosMotores Boolean @default(false)`. Migração aditiva; nenhuma empresa passa a aparecer por causa dela.
+- **Backend** [obrigatório]: `GET /commerce/indexaveis` (público, com cache) devolve lojas e produtos só das empresas que ligaram a opção, com `updatedAt`; `GET /commerce/imagens/:id` dá um endereço fixo que encaminha para o assinado; o detalhe do produto e o da loja dizem se são indexáveis.
+- **Frontend** [obrigatório]: função na Vercel que responde a `/loja/:lojaId` e `/loja/:lojaId/produtos/:produtoId` com HTML preenchido, 404 verdadeiro, e `Store`, `Product` e `Offer` com o preço com IVA; `sitemap-lojas.xml`; interruptor no separador de configuração do E-Commerce, com texto nas três línguas.
+- **Limite de pedidos** [obrigatório]: o catálogo aceita 60 pedidos por minuto por endereço, e a função chega sempre dos mesmos. Precisa de cache e de um limite próprio.
+- [opcional] Nome da loja e do produto no endereço, em vez de só o identificador; o mesmo tratamento para `/mercado`.
+
+##### 4.7 S5 — Medir
+
+- [obrigatório] Submeter o mapa no Search Console e no Bing; ao fim de duas semanas, ver páginas indexadas e pesquisas. O Search Console tem um relatório próprio para as respostas de IA do Google.
+- [obrigatório] Quinze perguntas fixas feitas uma vez por mês ao ChatGPT, ao Gemini, ao Perplexity e ao Claude, com registo de quem é citado. Primeira volta **antes** da S1, para haver comparação.
+- [opcional] Estatística de visitas sem cookies, para contar quem chega dos assistentes.
+
+#### 5. Ficheiros afectados
+
+**Frontend, criar**: `src/seo/` (`paginas.ts`, `gerar.tsx`, `html.ts`, `metadados.ts`, `dadosEstruturados.ts`, `verificar.ts` e testes), `src/router/usePaginaActual.ts`, `src/features/landing/components/AvisoDeLingua.tsx`, `scripts/gerar-paginas.mjs`, `public/partilha/`, tipo de letra em `src/assets/fontes/`, e uma página por linha do §4.5 em `src/pages/`.
+**Frontend, alterar**: `index.html`, `package.json`, `vercel.json`, `src/main.tsx`, `src/router/index.tsx`, `src/i18n/index.ts`, `src/shared/ui/SelectorIdioma.tsx`, `src/pages/PrecosPage.tsx`, `src/features/landing/components/{Cromo,LandingSections}.tsx`, `src/locales/{pt,en,zh}/site.json`.
+**Backend (S4)**: `prisma/schema.prisma` e migração, `src/modules/commerce/catalogo-publico.controller.ts`, `src/modules/commerce/application/services/catalogo-publico.service.ts`, configuração de comércio em `src/modules/entrega/application/use-cases/configuracao-entrega.use-cases.ts`.
+**Os dois**: este documento e o `TRD.md`.
+
+#### 6. Assunções
+
+- O sítio continua na Vercel e o domínio principal é o `www`.
+- Os textos são escritos a partir do que o sistema faz e revistos pelo utilizador antes de publicar.
+- `/landing` continua a existir para quem tem sessão, sem ser indexada.
+
+#### 7. Perguntas em aberto
+
+1. **As lojas e os produtos que hoje aparecem no Compra Fácil são reais ou de demonstração?** Bloqueia a S4. Se forem de demonstração, devem sair da vista do público antes da divulgação.
+2. **A quem se dirige o sítio?** Proposta: supermercados, mercearias e lojas de retalho. O título actual só fala em supermercados.
+3. **Indexar as três línguas já?** Proposta: página inicial e preços nas três; páginas novas primeiro em português.
+4. **Os robôs que treinam modelos são aceites?** Proposta: sim (D8).
+5. **Quem revê os textos** e quem assina os guias?
+
+#### 8. Ordem de execução e verificação
+
+1. S0 e a primeira volta das quinze perguntas.
+2. S1 num ramo do frontend. Verificar na pré-visualização, sem JavaScript: `/` e `/precos` trazem o texto; `/login` traz a `app.html` com `noindex`; recarregar uma página da aplicação continua a funcionar; ver a partilha no WhatsApp.
+3. Merge da S1; confirmar em produção `robots.txt`, `sitemap.xml` e o redireccionamento; submeter o mapa.
+4. S2, com a mesma verificação.
+5. S3, em lotes pequenos de páginas.
+6. S4, quando houver loja real. Tem migração: backend primeiro.
+7. S5, todos os meses.
 
 ## 5. Convenção para novas entradas
 

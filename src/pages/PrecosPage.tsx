@@ -47,7 +47,6 @@ export function PrecosPage() {
   const COPY = useCopy();
   const [anual, setAnual] = useState(false);
   const [utilizadores, setUtilizadores] = useState(10);
-  const [aberto, setAberto] = useState<string | null>(null);
 
   return (
     <div className="cc-sitio" style={{ background: '#fff', color: 'var(--tinta)' }}>
@@ -273,23 +272,20 @@ export function PrecosPage() {
             <TituloDeSeccao texto={t('perguntas.titulo')} />
             <div style={{ margin: '40px auto 0', maxWidth: 720, borderTop: '1px solid var(--linha)', borderBottom: '1px solid var(--linha)' }}>
               {PERGUNTAS.map((q, i) => (
-                <div key={q} style={{ borderTop: i === 0 ? 'none' : '1px solid var(--linha)' }}>
-                  <button
-                    type="button"
-                    onClick={() => setAberto(aberto === q ? null : q)}
-                    aria-expanded={aberto === q}
+                // `<details>`: a resposta está sempre na página, aberta ou não. Com `name` igual, abrir
+                // uma fecha a outra.
+                <details key={q} name="perguntas" className="cc-pergunta" style={{ borderTop: i === 0 ? 'none' : '1px solid var(--linha)' }}>
+                  <summary
                     style={{
-                      display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 16,
-                      padding: '18px 0', background: 'none', border: 0, cursor: 'pointer', textAlign: 'left', font: 'inherit',
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
+                      padding: '18px 0', cursor: 'pointer',
                     }}
                   >
                     <span style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--tinta)' }}>{t(`pergunta.${q}.p`)}</span>
-                    <span style={{ flexShrink: 0, fontSize: 20, color: 'var(--tinta-tenue)' }}>{aberto === q ? '−' : '+'}</span>
-                  </button>
-                  {aberto === q && (
-                    <p style={{ maxWidth: '60ch', margin: '0 0 18px', fontSize: 14, lineHeight: 1.6, color: 'var(--tinta-suave)' }}>{t(`pergunta.${q}.r`)}</p>
-                  )}
-                </div>
+                    <span aria-hidden className="cc-pergunta-sinal" style={{ flexShrink: 0, fontSize: 20, color: 'var(--tinta-tenue)' }} />
+                  </summary>
+                  <p style={{ maxWidth: '60ch', margin: '0 0 18px', fontSize: 14, lineHeight: 1.6, color: 'var(--tinta-suave)' }}>{t(`pergunta.${q}.r`)}</p>
+                </details>
               ))}
             </div>
           </div>

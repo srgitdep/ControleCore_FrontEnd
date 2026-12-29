@@ -379,5 +379,20 @@
       "COM": "下单，含",
       "NO_TOTAL_DE": "，合计"
     }
+  },
+  "METADADOS": {
+    "ALT_PARTILHA": "ControlBusiness 的销售界面，显示商品、以梅蒂卡尔计价的价格和搜索栏。",
+    "PAGINAS": {
+      "INICIO": {
+        "NOME": "首页",
+        "TITULO": "莫桑比克门店管理与收银软件 | ControlBusiness",
+        "DESCRICAO": "超市、杂货店和零售门店的收银、库存、采购、客户与财务，集中在一个系统中。以梅蒂卡尔计价，每月 {{desde}} 起。"
+      },
+      "PRECOS": {
+        "NOME": "价格",
+        "TITULO": "门店管理与收银软件价格（梅蒂卡尔） | ControlBusiness",
+        "DESCRICAO": "三种方案，适合单店、连锁或大型企业，每月 {{desde}} 起，不含增值税。查看各方案包含的内容、额外用户价格和常见问题。"
+      }
+    }
   }
 }

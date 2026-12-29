@@ -148,6 +148,15 @@ ao submeter.
 
 ---
 
+### 2.v Páginas públicas no HTML (Fase 141, 29/12/2026)
+
+- **Uma lista.** `src/seo/paginas.ts` diz que páginas podem aparecer num motor de pesquisa (`/` e `/precos`). Delas saem o HTML com texto, os metadados, o `sitemap.xml` e o `robots.txt`. **O resto recebe a `app.html`, com `noindex`**: uma rota nova nunca é indexada por esquecimento.
+- **Geração.** `npm run build` = `tsc -b`, `vite build` e `scripts/gerar-paginas.mjs`, que compila `src/seo/gerar.tsx` para Node, desenha cada página com `renderToString` e troca o que está entre `<!--metadados-->` no `index.html`. Sem dependências novas. Falha se `src/seo/verificar.ts` encontrar um erro. O código das páginas públicas corre por isso também em Node: nada de `window` fora de efeitos.
+- **No browser**, o React desenha por cima do HTML gerado (`createRoot`, não `hydrateRoot`), só depois de a rota estar pronta (`rotaPronta`). Com sessão aberta em `/`, ou com outra língua escolhida, um pequeno script esvazia a página antes de se ver.
+- **Página pública nova:** uma linha na lista, os textos em `site.json` → `METADADOS` nas três línguas, o componente em `gerar.tsx` e a regra em `vercel.json` (os testes exigem-na).
+- **Língua sem escolha:** português nas públicas, a do browser no resto (`linguaSemEscolha`). O `localStorage` só guarda escolhas (`mudarIdioma`).
+- **Imagem de partilha** em `public/partilha/` (1200×630). O nome não muda com o conteúdo: ao trocá-la, o WhatsApp e o Facebook podem mostrar a antiga durante dias.
+
 ### 2.w Páginas a pedido (Fase 136, 29/12/2026)
 
 - **Uma página, um ficheiro.** As rotas (`src/router/index.tsx`) usam `pagina(nome, () => import(...))`, que é o `lazy` do React Router. Ficam no bundle inicial a página pública e as de entrada. Importa-se o ficheiro da página e não o `index.ts` da feature; a excepção é o estafeta, cujas páginas vão juntas para se mudar entre elas sem rede.
@@ -780,7 +789,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   contentor, não no workflow.
 - **Frontend:** Vercel, `npm run build` → `dist`, `vercel.json` faz *rewrite* de
   `/api/*` para `https://srg-controlcore-api.fly.dev/api/*` (cookies first-party,
-  essencial para Safari/iOS) e SPA fallback para `index.html`. O `verificar.yml` corre lint,
+  essencial para Safari/iOS) e SPA fallback para `app.html` (ver §2.v). O endereço antigo
+  (`controle-core-front-end.vercel.app`) redirecciona para o domínio, menos em `/api/`. O `verificar.yml` corre lint,
   compilação e testes no GitHub, mas **não trava** a publicação da Vercel.
 - **Região do backend:** Fly.io `fra` (Frankfurt), **não** Joanesburgo, apesar de
   Joanesburgo estar geograficamente mais perto de Maputo — decisão justificada

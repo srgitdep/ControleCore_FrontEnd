@@ -379,5 +379,20 @@
       "COM": " com ",
       "NO_TOTAL_DE": ", no total de "
     }
+  },
+  "METADADOS": {
+    "ALT_PARTILHA": "O ecrã de venda do ControlBusiness, com os produtos, os preços em meticais e a pesquisa.",
+    "PAGINAS": {
+      "INICIO": {
+        "NOME": "Início",
+        "TITULO": "Software de gestão e POS para lojas em Moçambique | ControlBusiness",
+        "DESCRICAO": "Caixa, stock, compras, clientes e contas de supermercados, mercearias e lojas num só sistema. Em português, com preços em meticais desde {{desde}} por mês."
+      },
+      "PRECOS": {
+        "NOME": "Preços",
+        "TITULO": "Preços do software de gestão e POS, em meticais | ControlBusiness",
+        "DESCRICAO": "Três planos para uma loja, uma rede ou uma empresa, desde {{desde}} por mês, sem IVA. O que cada um inclui, utilizadores extra e perguntas frequentes."
+      }
+    }
   }
 }

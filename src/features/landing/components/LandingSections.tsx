@@ -45,7 +45,6 @@ const Icone = ({ nome, ...props }: { nome: string } & React.ComponentProps<Lucid
 
 export function Heroi() {
   const COPY = useCopy();
-  const semMovimento = useReducedMotion();
   const copy = COPY.HEROI;
 
   return (
@@ -136,13 +135,9 @@ export function Heroi() {
           </div>
         </div>
 
-        <motion.div
-          initial={semMovimento ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <JanelaDoProduto imagem={LANDING_IMAGES.dashboard} alt={copy.ALT_CAPTURA} />
-        </motion.div>
+        {/* Sem animação de entrada: é a imagem principal, já vem no HTML, e começar transparente
+            escondia-a até o JavaScript chegar. */}
+        <JanelaDoProduto imagem={LANDING_IMAGES.dashboard} alt={copy.ALT_CAPTURA} principal />
       </div>
     </section>
   );
@@ -158,7 +153,16 @@ export function Heroi() {
  * As capturas reais já estavam no repositório, em `assets/HeroPages`. São a prova
  * mais forte que existe: é o produto.
  */
-function JanelaDoProduto({ imagem, alt }: { imagem: string; alt: string }) {
+function JanelaDoProduto({ imagem, alt, principal = false }: {
+  imagem: string;
+  alt: string;
+  /** A do herói: descarrega-se primeiro, e com o espaço reservado para a página não saltar. */
+  principal?: boolean;
+}) {
+  const carregamento = principal
+    ? ({ fetchPriority: 'high', width: 1432, height: 760 } as const)
+    : ({ loading: 'lazy' } as const);
+
   return (
     <div
       className="cc-janela-produto"
@@ -183,7 +187,7 @@ function JanelaDoProduto({ imagem, alt }: { imagem: string; alt: string }) {
           <span key={c} style={{ width: 9, height: 9, borderRadius: 999, background: c, opacity: 0.8 }} />
         ))}
       </div>
-      <img src={imagem} alt={alt} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto' }} />
+      <img src={imagem} alt={alt} {...carregamento} style={{ display: 'block', width: '100%', height: 'auto' }} />
     </div>
   );
 }
@@ -476,10 +480,10 @@ export function Modulos() {
                     >
                       {m.titulo}
                     </span>
-                    {estaActivo && (
-                      <span
+                    {/* As outras ficam escondidas, e não de fora: a página traz a descrição de todos. */}
+                    <span
                         style={{
-                          display: 'block',
+                          display: estaActivo ? 'block' : 'none',
                           marginTop: 6,
                           fontSize: 13.5,
                           lineHeight: 1.55,
@@ -487,8 +491,7 @@ export function Modulos() {
                         }}
                       >
                         {m.descricao}
-                      </span>
-                    )}
+                    </span>
                   </span>
                 </button>
               );
@@ -638,7 +641,8 @@ export function AMayra() {
         </div>
 
         <motion.div
-          initial={semMovimento ? false : { opacity: 0, y: 16 }}
+          // No HTML gerado não há movimento: quem não executa JavaScript via um espaço em branco.
+          initial={semMovimento || typeof window === 'undefined' ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}

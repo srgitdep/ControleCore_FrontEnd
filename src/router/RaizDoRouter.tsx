@@ -1,6 +1,8 @@
 import { Outlet, useNavigation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+import { usePaginaActual } from './usePaginaActual';
+
 /**
  * A raiz de todas as rotas: mostra que uma página vem a caminho.
  *
@@ -11,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 export function RaizDoRouter() {
   const { t } = useTranslation('shell');
   const aCarregar = useNavigation().state === 'loading';
+  usePaginaActual();
 
   return (
     <>

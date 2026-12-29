@@ -8,6 +8,7 @@ import './app/index.css';
 // fica certo antes de qualquer leitor de ecrã o ler.
 import { carregarIdiomaActivo } from './i18n';
 import App from './App';
+import { rotaPronta } from './router';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,10 +19,17 @@ export const queryClient = new QueryClient({
   },
 });
 
+const raiz = document.getElementById('root')!;
+
+// As páginas públicas já trazem o texto no HTML (`src/seo`). O React desenha por cima, e só
+// quando a página está pronta: antes disso, trocava o texto que se está a ler por um sinal de
+// espera. Nas outras a raiz vem vazia e desenha-se logo.
+const podeDesenhar = () => (raiz.hasChildNodes() ? rotaPronta() : Promise.resolve());
+
 // Quem tem o browser em inglês ou chinês espera pelo catálogo dessa língua (um só chunk) antes
 // do primeiro render, para não ver um relâmpago de português. Em `pt` resolve na hora, e uma
 // falha de rede não impede a aplicação de arrancar.
-void carregarIdiomaActivo().then(() => createRoot(document.getElementById('root')!).render(
+void carregarIdiomaActivo().then(podeDesenhar).then(() => createRoot(raiz).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
 
