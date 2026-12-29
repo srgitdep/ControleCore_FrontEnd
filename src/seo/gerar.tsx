@@ -50,8 +50,6 @@ export async function gerarFicheiros(modelo: string): Promise<Record<string, str
       altDaImagem: copy.METADADOS.ALT_PARTILHA,
       dados: dadosEstruturados(pagina, {
         marca: copy.MARCA.NOME,
-        empresa: copy.MARCA.EMPRESA,
-        email: copy.MARCA.EMAIL,
         nomeDaPagina: nome,
         nomeDoInicio: copy.METADADOS.PAGINAS.INICIO.NOME,
         descricao: textosDaPagina(PAGINAS_PUBLICAS[0], i18n.t).descricao,

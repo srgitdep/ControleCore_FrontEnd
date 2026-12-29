@@ -6,12 +6,11 @@
  * tiraram do sítio (ver `useCopy.ts`) — além de dar direito a penalização do Google.
  */
 import { PLANOS, type Plano } from '@/features/landing/precos.dados';
+import { EMPRESA } from '@/shared/config/empresa';
 import { SITIO, enderecoCompleto, type PaginaPublica } from './paginas';
 
 export interface TextosDaFicha {
   marca: string;
-  empresa: string;
-  email: string;
   nomeDaPagina: string;
   nomeDoInicio: string;
   descricao: string;
@@ -26,10 +25,13 @@ export function dadosEstruturados(pagina: PaginaPublica, textos: TextosDaFicha) 
   const empresa = {
     '@type': 'Organization',
     '@id': ID_DA_EMPRESA,
-    name: textos.empresa,
+    name: EMPRESA.NOME_LEGAL,
+    legalName: EMPRESA.NOME_LEGAL,
+    taxID: EMPRESA.NUIT,
     url: enderecoCompleto('/'),
     logo: enderecoCompleto('/partilha/logotipo.png'),
-    email: textos.email,
+    email: EMPRESA.EMAIL,
+    telephone: EMPRESA.TELEFONES.map((t) => t.ligar),
     brand: { '@type': 'Brand', name: textos.marca },
     address: { '@type': 'PostalAddress', addressLocality: 'Maputo', addressCountry: 'MZ' },
   };

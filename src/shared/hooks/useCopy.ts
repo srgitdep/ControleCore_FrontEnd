@@ -50,9 +50,8 @@ import type ptSite from '@/locales/pt/site.json';
  *
  * - `SITIO.NAV` — a ligação para `/loja` é o único link do site público para o Compra
  *   Fácil; sem ele, um cliente final só chega lá escrevendo o URL de cor.
- * - `SITIO.RODAPE.TELEFONE` / `NUIT` — «a confirmar» está assim de propósito. Inventar um
- *   NUIT ou um telefone é pior do que deixar o espaço à vista: um número errado num rodapé
- *   é uma chamada perdida e uma desconfiança ganha.
+ * - O nome legal, o NUIT, o e-mail e os telefones não estão aqui: não se traduzem, e vivem em
+ *   `shared/config/empresa.ts`.
  * - `HEROI.TITULO_*` — o título nomeia o trabalho que desaparece, não a categoria («o ERP
  *   inteligente que impulsiona as suas operações» é o que todos dizem, e por isso não diz
  *   nada).

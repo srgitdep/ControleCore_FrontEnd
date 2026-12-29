@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
+import { EMPRESA } from '@/shared/config/empresa';
 import { useCopy } from '@/shared/hooks/useCopy';
 import { SelectorIdioma } from '@/shared/ui';
 import { AvisoDeLingua } from './AvisoDeLingua';
@@ -303,15 +304,21 @@ export function RodapeDoSitio() {
           >
             <li>
               <a
-                href={`mailto:${COPY.MARCA.EMAIL}`}
+                href={`mailto:${EMPRESA.EMAIL}`}
                 style={{ color: 'var(--azul-fundo)', fontWeight: 600, textDecoration: 'none' }}
               >
-                {COPY.MARCA.EMAIL}
+                {EMPRESA.EMAIL}
               </a>
             </li>
-            <li>{COPY.MARCA.LOCAL}</li>
-            <li style={{ color: 'var(--tinta-tenue)' }}>{copy.TELEFONE}</li>
-            <li style={{ color: 'var(--tinta-tenue)' }}>{copy.NUIT}</li>
+            {EMPRESA.TELEFONES.map((tel) => (
+              <li key={tel.ligar}>
+                <a href={`tel:${tel.ligar}`} style={ligacaoRodape}>
+                  {tel.texto}
+                </a>
+              </li>
+            ))}
+            <li>{EMPRESA.MORADA ?? COPY.MARCA.LOCAL}</li>
+            <li>NUIT {EMPRESA.NUIT}</li>
           </ul>
         </div>
       </div>
@@ -330,7 +337,7 @@ export function RodapeDoSitio() {
           }}
         >
           <span>
-            © {new Date().getFullYear()} {COPY.MARCA.EMPRESA}. {copy.DIREITOS}
+            © {new Date().getFullYear()} {EMPRESA.NOME_LEGAL}. {copy.DIREITOS}
           </span>
           <span>{copy.MOEDA}</span>
         </div>

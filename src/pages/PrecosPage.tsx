@@ -10,7 +10,7 @@ import {
   precoPorUtilizadorExtra,
   type Limite,
 } from '@/features/landing/precos.dados';
-import { useCopy } from '@/shared/hooks/useCopy';
+import { EMPRESA } from '@/shared/config/empresa';
 import { formatInteiro, formatMoedaInteira } from '@/shared/utils';
 
 import '@/features/landing/site.css';
@@ -44,7 +44,6 @@ function valorDoLimite(t: TFunction<'precos'>, l: Limite): string {
 
 export function PrecosPage() {
   const { t } = useTranslation('precos');
-  const COPY = useCopy();
   const [anual, setAnual] = useState(false);
   const [utilizadores, setUtilizadores] = useState(10);
 
@@ -309,7 +308,7 @@ export function PrecosPage() {
               {t('fecho.texto')}
             </p>
             <a
-              href={`mailto:${COPY.MARCA.EMAIL}?subject=${encodeURIComponent(t('fecho.assunto_email'))}`}
+              href={`mailto:${EMPRESA.EMAIL}?subject=${encodeURIComponent(t('fecho.assunto_email'))}`}
               className="cc-botao cc-botao--claro"
               style={{ marginTop: 28 }}
             >

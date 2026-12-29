@@ -3,9 +3,7 @@
     "NOME": "ControlBusiness",
     "NOME_DESTAQUE": "Business",
     "PROMESSA": "From the till to the balance sheet, with nobody copying anything from one sheet to the next.",
-    "EMAIL": "itdep@srg.co.mz",
-    "LOCAL": "Maputo, Mozambique",
-    "EMPRESA": "SRG Logistics"
+    "LOCAL": "Maputo, Mozambique"
   },
   "SITIO": {
     "NAV": [
@@ -42,8 +40,6 @@
         }
       ],
       "CONTACTO_TITULO": "Contact",
-      "TELEFONE": "Phone number to be confirmed",
-      "NUIT": "NUIT to be confirmed",
       "DIREITOS": "All rights reserved.",
       "MOEDA": "Amounts in meticals (MZN)."
     }

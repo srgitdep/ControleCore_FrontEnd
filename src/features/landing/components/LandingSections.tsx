@@ -10,6 +10,7 @@ import {
 
 import { useTranslation } from 'react-i18next';
 
+import { EMPRESA } from '@/shared/config/empresa';
 import { useCopy } from '@/shared/hooks/useCopy';
 import { formatInteiro } from '@/shared/utils';
 import { LANDING_IMAGES } from '../constants/landingImages';
@@ -929,7 +930,7 @@ export function ComoComeca() {
 export function Fecho() {
   const COPY = useCopy();
   const copy = COPY.FECHO;
-  const mailto = `mailto:${COPY.MARCA.EMAIL}?subject=${encodeURIComponent(copy.ASSUNTO_EMAIL)}`;
+  const mailto = `mailto:${EMPRESA.EMAIL}?subject=${encodeURIComponent(copy.ASSUNTO_EMAIL)}`;
 
   return (
     <section className="cc-secao" style={{ background: 'var(--escuro)' }}>
@@ -970,7 +971,7 @@ export function Fecho() {
         </div>
 
         <p style={{ margin: '20px 0 0', fontSize: 13, color: '#6b83a6' }}>
-          {COPY.MARCA.EMAIL} · {COPY.MARCA.LOCAL}
+          {EMPRESA.EMAIL} · {COPY.MARCA.LOCAL}
         </p>
       </div>
     </section>

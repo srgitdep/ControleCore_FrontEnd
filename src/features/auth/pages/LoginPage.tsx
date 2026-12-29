@@ -16,6 +16,7 @@ import { useEstafetaStore } from '@/features/estafeta-app/store/useEstafetaStore
 import { cn } from '@/shared/utils';
 import { useBreakpoint } from '@/shared/hooks';
 import { SelectorIdioma } from '@/shared/ui';
+import { EMPRESA } from '@/shared/config/empresa';
 import { useCopy } from '@/shared/hooks/useCopy';
 import { Marca } from '@/features/landing';
 import videoLancamento from '@/assets/videos/controlbusiness-lancamento.webm';
@@ -501,7 +502,7 @@ function PainelDaMarca() {
       </div>
 
       <p style={{ position: 'relative', margin: 0, fontSize: 12, color: '#617ea6' }}>
-        © {new Date().getFullYear()} {COPY.MARCA.EMPRESA}. {t('login.direitos')}
+        © {new Date().getFullYear()} {EMPRESA.NOME_LEGAL}. {t('login.direitos')}
       </p>
     </div>
   );

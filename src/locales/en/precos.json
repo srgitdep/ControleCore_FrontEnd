@@ -181,7 +181,7 @@
     },
     "deixar_pagar": {
       "p": "What if I stop paying?",
-      "r": "First a warning, then read-only access, then suspension. Data is never deleted, and the full export is always available."
+      "r": "We warn you in the 7 days before the paid period ends. After that there are 7 days of grace, with everything working. If it is still unpaid, access is suspended until you settle it. Suspension does not delete data, and you can ask for a copy of it at no cost."
     },
     "iva": {
       "p": "Do prices include VAT?",
