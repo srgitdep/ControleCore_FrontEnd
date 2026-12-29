@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '22'
 
       # Só o que vai para o browser: as dependências de desenvolvimento (Vite, Vitest,
       # oxlint…) não chegam ao utilizador. O relatório completo fica no log; o passo falha
