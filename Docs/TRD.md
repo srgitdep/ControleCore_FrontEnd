@@ -802,7 +802,13 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   exige novo deploy.
 - **Portas fixas:** `3100` (backend) e `5273` (frontend), por causa da lista
   explícita de CORS (`CORS_ORIGINS`, mais o domínio do site em produção:
-  `src/shared/cors-origens.ts`).
+  `src/shared/cors-origens.ts`). Em produção os `localhost` da variável não contam.
+- **Origem dos pedidos (Fase 137):** o CORS só decide quem lê a resposta. Quem pode pedir
+  alterações decide-o `src/shared/origem-do-pedido.ts`: `POST`/`PUT`/`PATCH`/`DELETE` com um
+  `Origin` fora da lista respondem 403 (`auth.guard.origem_recusada`). Passam os pedidos sem
+  `Origin` (webhooks) e os que o browser marca `Sec-Fetch-Site: same-origin` (pré-visualizações
+  do Vercel). **Os cookies de sessão são sempre `SameSite=Lax`**, e os gateways de WebSocket
+  usam todos `opcoesDoSocket()`; um teste recusa um cookie `None` ou um gateway sem elas.
 - **Fuso horário:** `TZ = "Africa/Maputo"` no `[env]` do `fly.toml` (desde
   29/09/2026; antes a máquina corria em UTC). O código que usa a hora local do
   processo — o ponto monta o início do turno com `setHours` — e os `@Cron` diários

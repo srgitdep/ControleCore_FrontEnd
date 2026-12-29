@@ -3095,6 +3095,17 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração. Os dois deploys são independentes. Quem tiver o sistema aberto durante uma publicação do frontend vê o ecrã «Não foi possível abrir esta página» ao mudar para uma página que ainda não abriu, e recarrega.
 
+### Fase 137 — Origem dos pedidos (29 Dez 2026)
+
+- **2026-12-29 · [BE] · Antonio Mambo** — `fix/origem-dos-pedidos` (pedido do utilizador: confirmar o CORS antes do lançamento)
+  - fix(seguranca): os cookies de sessão e do modo suporte passam a `SameSite=Lax` em produção. O `None` era do tempo em que o site chamava a API noutro domínio.
+  - fix(seguranca): alterações pedidas a partir de outro site são recusadas com 403 (`src/shared/origem-do-pedido.ts`), e os WebSockets recusam-nas ao abrir (`opcoesDoSocket()`, nos três gateways).
+  - fix(cors): os `localhost` de `CORS_ORIGINS` deixam de contar em produção.
+
+  > **Verificação.** `tsc` e `nest build` limpos, 442 suites (5488 testes), com um servidor NestJS a sério a receber um formulário e um WebSocket de outro site. **Não testei** com uma sessão iniciada em produção.
+  >
+  > **Notas de deploy.** Sem migração e sem mudança no frontend. Ninguém perde a sessão: os cookies antigos são substituídos na renovação seguinte.
+
 ---
 
 ## 3. Backlog — Por Fazer

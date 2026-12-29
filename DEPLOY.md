@@ -86,8 +86,8 @@ cortar latência (ver `fly.toml` no repositório do servidor).
 
 A solução definitiva é servir frontend e API em subdomínios do mesmo domínio
 (`app.srg.co.mz` e `api.srg.co.mz`). Sendo o domínio registável o mesmo, os cookies
-são *first-party* sem encaminhamento nenhum: o salto extra desaparece e o
-`sameSite` pode voltar a `'lax'`, que é mais seguro que o `'none'` hoje necessário.
+são *first-party* sem encaminhamento nenhum e o salto extra desaparece. (O `sameSite`
+já é `'lax'` desde a Fase 137: com o encaminhamento, o `'none'` não era preciso.)
 Quando isso estiver montado, **esta regra de rewrite deve ser removida** e a
 `VITE_API_URL` volta a apontar para o endereço da API.
 
