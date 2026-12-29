@@ -102,7 +102,7 @@ describe('o HTML', () => {
 
 describe('a ficha do produto', () => {
   const ficha = JSON.stringify(dadosEstruturados(PAGINAS_PUBLICAS[1], {
-    marca: 'ControlBusiness', empresa: 'SRG', email: 'a@b.c', nomeDaPagina: 'Preços', nomeDoInicio: 'Início',
+    marca: 'ControlBusiness', nomeDaPagina: 'Preços', nomeDoInicio: 'Início',
     descricao: 'd', nomeDoPlano: (c) => c,
   }));
 

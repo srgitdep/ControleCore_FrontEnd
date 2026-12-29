@@ -3166,6 +3166,14 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API.
 
+### Fase 143 — Dados da empresa no rodapé (29 Dez 2026)
+
+- **2026-12-29 · [FE] · Antonio Mambo** — `fix/rodape-e-precos` (ponto 4 da lista de lançamento, primeira parte)
+  - feat(site): o rodapé mostra os telefones, o NUIT e o nome legal da empresa, em vez de «a confirmar». Os dados vivem só em `src/shared/config/empresa.ts`, de onde os lêem também a página de entrada e os dados estruturados. Um dado por indicar não aparece.
+  - fix(precos): a resposta a «E se deixar de pagar?» diz o que o sistema faz: aviso nos 7 dias antes, 7 dias de tolerância, suspensão até regularizar, cópia dos dados a pedido.
+
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. Os termos e a política de privacidade são a segunda parte do ponto 4, à espera de revisão.
+
 ---
 
 ## 3. Backlog — Por Fazer

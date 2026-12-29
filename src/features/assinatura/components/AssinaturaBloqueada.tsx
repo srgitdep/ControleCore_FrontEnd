@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/ui';
 import { useAuth } from '@/features/auth';
-import { useCopy } from '@/shared/hooks/useCopy';
+import { EMPRESA } from '@/shared/config/empresa';
 
 /**
  * O ecrã de uma empresa bloqueada por falta de pagamento (plano §4.15, P2): em vez da
@@ -13,7 +13,6 @@ import { useCopy } from '@/shared/hooks/useCopy';
  */
 export function AssinaturaBloqueada() {
   const { t } = useTranslation('assinatura');
-  const COPY = useCopy();
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -32,7 +31,7 @@ export function AssinaturaBloqueada() {
         <p className="mt-2 text-sm text-slate-600">{t('bloqueada.texto')}</p>
         <p className="mt-2 text-sm text-slate-600">{t('bloqueada.dados')}</p>
         <p className="mt-4 text-sm font-medium text-slate-800">
-          {t('bloqueada.contacto', { email: COPY.MARCA.EMAIL })}
+          {t('bloqueada.contacto', { email: EMPRESA.EMAIL })}
         </p>
         <Button variant="outline" className="mt-6 w-full" onClick={sair}>
           <LogOut size={16} />

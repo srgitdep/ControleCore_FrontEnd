@@ -3,9 +3,7 @@
     "NOME": "ControlBusiness",
     "NOME_DESTAQUE": "Business",
     "PROMESSA": "Da caixa ao balanço, sem ninguém copiar nada de uma folha para a outra.",
-    "EMAIL": "itdep@srg.co.mz",
-    "LOCAL": "Maputo, Moçambique",
-    "EMPRESA": "SRG Logistics"
+    "LOCAL": "Maputo, Moçambique"
   },
   "SITIO": {
     "NAV": [
@@ -84,8 +82,6 @@
         }
       ],
       "CONTACTO_TITULO": "Contacto",
-      "TELEFONE": "Telefone a confirmar",
-      "NUIT": "NUIT a confirmar",
       "DIREITOS": "Todos os direitos reservados.",
       "MOEDA": "Valores em meticais (MZN)."
     }

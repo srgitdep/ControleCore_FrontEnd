@@ -181,7 +181,7 @@
     },
     "deixar_pagar": {
       "p": "E se deixar de pagar?",
-      "r": "Há aviso, depois só-leitura, depois suspensão. Em nenhum momento se apagam dados, e a exportação completa está sempre disponível."
+      "r": "Avisamos nos 7 dias antes do fim do período pago. Depois há 7 dias de tolerância, com tudo a funcionar. Se continuar por pagar, o acesso fica suspenso até regularizar. A suspensão não apaga dados, e pode pedir uma cópia deles sem custo."
     },
     "iva": {
       "p": "Os preços incluem IVA?",

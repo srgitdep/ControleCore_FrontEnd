@@ -3,9 +3,7 @@
     "NOME": "ControlBusiness",
     "NOME_DESTAQUE": "Business",
     "PROMESSA": "从收银台到财务结算，无需任何人把数据从一张表抄到另一张表。",
-    "EMAIL": "itdep@srg.co.mz",
-    "LOCAL": "莫桑比克马普托",
-    "EMPRESA": "SRG Logistics"
+    "LOCAL": "莫桑比克马普托"
   },
   "SITIO": {
     "NAV": [
@@ -84,8 +82,6 @@
         }
       ],
       "CONTACTO_TITULO": "联系方式",
-      "TELEFONE": "电话待确认",
-      "NUIT": "NUIT 待确认",
       "DIREITOS": "版权所有。",
       "MOEDA": "金额以梅蒂卡尔（MZN）计。"
     }
