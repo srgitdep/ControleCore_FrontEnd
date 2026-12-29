@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
-> (até à Fase 136). Uma dependência
+> (até à Fase 139). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -853,6 +853,9 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - Guards por rota: `JwtAuthGuard`, `PermissoesGuard` (`@Permissao(...)`),
   `ModuloAccessGuard` (`@ModuloNecessario(...)`), `RolesGuard` (obrigatório nas rotas da plataforma, ver §8.3). Rota pública exige
   `@Public()` explícito.
+- **Contas iniciais (Fase 139).** Numa instalação nova, o `prisma/seed.ts` cria `SA001` e `SA002`
+  com uma senha aleatória, mostrada uma só vez no terminal e de mudança obrigatória na primeira
+  entrada. Nenhum seed pode ter uma senha escrita (`src/shared/senhas-no-codigo.spec.ts`).
 - **Permissões por perfil.** Tabela `permissoes` (`action` + `resource`, ex.
   `read`/`pedidos_commerce`) ligada a `perfis` por `perfil_permissoes`. O
   `PermissoesGuard` traduz o `@Permissao('VER_X')` do controller para
