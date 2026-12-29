@@ -30,8 +30,9 @@ export interface PaginaPublica {
 export const PAGINAS_PUBLICAS: readonly PaginaPublica[] = [
   { caminho: '/', chave: 'INICIO', revistaEm: '2026-12-29' },
   { caminho: '/precos', chave: 'PRECOS', revistaEm: '2026-12-29' },
-  // Nesta a data também aparece na página, como «Revisto em».
+  // Nestas duas a data também aparece na página, como «Revisto em».
   { caminho: '/termos', chave: 'TERMOS', revistaEm: '2026-12-29' },
+  { caminho: '/privacidade', chave: 'PRIVACIDADE', revistaEm: '2026-12-29' },
 ];
 
 /** A página pública deste caminho. `/precos/` é a mesma que `/precos`. */

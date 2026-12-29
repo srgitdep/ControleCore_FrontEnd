@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PAGINAS_PUBLICAS } from '@/seo/paginas';
 import { EMPRESA } from '@/shared/config/empresa';
+import { PRIVACIDADE } from './privacidade';
 import { TERMOS } from './termos';
 import { partesDoTexto } from './texto';
 import type { DocumentoLegal } from './tipos';
@@ -24,6 +25,7 @@ describe('partesDoTexto', () => {
 
 describe.each([
   ['Termos', TERMOS],
+  ['Privacidade', PRIVACIDADE],
 ])('%s', (_, documento) => {
   const partes = textos(documento).flatMap(partesDoTexto);
 

@@ -581,7 +581,7 @@
 .cc-pergunta-sinal::before { content: '+'; }
 .cc-pergunta[open] .cc-pergunta-sinal::before { content: '−'; }
 
-/* ── Documentos legais ─────────────────────────────────────────────────────── */
+/* ── Termos e privacidade ──────────────────────────────────────────────────── */
 
 /* Uma coluna estreita, para se ler, e tabelas que no telemóvel viram cartões.
  *

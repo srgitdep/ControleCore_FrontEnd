@@ -15,6 +15,7 @@ import i18n, { mudarIdioma } from '@/i18n';
 import type ptSite from '@/locales/pt/site.json';
 import { LandingPage } from '@/pages/LandingPage';
 import { PrecosPage } from '@/pages/PrecosPage';
+import { PrivacidadePage } from '@/pages/PrivacidadePage';
 import { TermosPage } from '@/pages/TermosPage';
 
 import { dadosEstruturados } from './dadosEstruturados';
@@ -28,6 +29,7 @@ const COMPONENTE: Record<ChaveDePagina, () => ReactElement> = {
   INICIO: () => <LandingPage />,
   PRECOS: () => <PrecosPage />,
   TERMOS: () => <TermosPage />,
+  PRIVACIDADE: () => <PrivacidadePage />,
 };
 
 export async function gerarFicheiros(modelo: string): Promise<Record<string, string>> {

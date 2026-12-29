@@ -79,9 +79,9 @@
     "sem_nome": "未命名客户"
   },
   "legal": {
-    "criar_conta": "创建账户即表示您接受<termos>条款与条件</termos>。",
-    "usar_google": "如果您还没有账户，使用 Google 继续将为您创建账户，并表示您接受<termos>条款与条件</termos>。",
-    "pedir_adesao": "提交申请即表示您接受<termos>条款与条件</termos>。",
-    "comprar": "确认即表示您接受<termos>条款与条件</termos>。"
+    "criar_conta": "创建账户即表示您接受<termos>条款与条件</termos>和<privacidade>隐私政策</privacidade>。",
+    "usar_google": "如果您还没有账户，使用 Google 继续将为您创建账户，并表示您接受<termos>条款与条件</termos>和<privacidade>隐私政策</privacidade>。",
+    "pedir_adesao": "提交申请即表示您接受<termos>条款与条件</termos>和<privacidade>隐私政策</privacidade>。",
+    "comprar": "确认即表示您接受<termos>条款与条件</termos>和<privacidade>隐私政策</privacidade>。"
   }
 }
