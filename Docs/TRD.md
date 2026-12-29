@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
-> (até à Fase 139). Uma dependência
+> (até à Fase 140). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -832,6 +832,11 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   `AsyncLocalStorage` (`nestjs-cls`), nunca de um parâmetro do cliente.
 - Autenticação por **cookies HttpOnly** (`accessToken`/`refreshToken`). Sem
   tokens em `localStorage`.
+- **Sessão ligada à senha (Fase 140).** Os tokens de funcionário, estafeta e fornecedor levam
+  `marcaSenha`, um resumo do hash da senha (`src/shared/marca-da-senha.ts`), que os guardas e a
+  renovação comparam com a conta. Mudar a senha, por qualquer caminho, termina as outras
+  sessões; um token sem a marca é recusado. `EVENTO_SENHA_MUDOU` (emitido no `PrismaService`)
+  corta as ligações em tempo real de `/entregas` e da voz.
 - **Três segredos JWT distintos, deliberadamente não intercambiáveis:**
   - `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` — utilizadores internos
     (back-office).
