@@ -3,6 +3,8 @@ import type { Resource } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
+import { paginaPublica } from '@/seo/paginas';
+
 /**
  * Tradução da interface.
  *
@@ -13,6 +15,10 @@ import { initReactI18next } from 'react-i18next';
  * a da sessão (vem no login — a escolha da pessoa ou a da empresa), a guardada neste
  * browser, a do browser, português. Espelha `resolverIdioma` do backend
  * (`src/shared/idiomas.ts`).
+ *
+ * **As páginas públicas saltam a do browser** (`linguaSemEscolha`): sem escolha guardada, abrem
+ * em português. O robô do Google apresenta-se com o browser em inglês, e lia a tradução no
+ * endereço que se quer em português. Quem tem outra língua recebe um convite (`AvisoDeLingua`).
  *
  * ## Namespaces
  *
@@ -100,10 +106,55 @@ export function carregarIdioma(lingua: Idioma): Promise<void> {
 export async function mudarIdioma(lingua: Idioma): Promise<void> {
   await carregarIdioma(lingua);
   await i18n.changeLanguage(lingua);
+  // Guarda-se aqui, e não no detector: ele guardava também a língua que tinha adivinhado, e
+  // depois não se distinguia uma escolha de um palpite.
+  try {
+    localStorage.setItem(CHAVE_IDIOMA, lingua);
+  } catch {
+    // Armazenamento bloqueado, ou fora do browser: vale só para esta visita.
+  }
 }
 
+/** Se alguém escolheu uma língua neste browser (no selector, ou pela conta com que entrou). */
+export function temIdiomaEscolhido(): boolean {
+  try {
+    return eIdioma(localStorage.getItem(CHAVE_IDIOMA));
+  } catch {
+    return false;
+  }
+}
+
+/** A primeira língua do browser que existe aqui (`en-GB` conta como `en`); senão, português. */
+export function linguaDoBrowser(): Idioma {
+  const doBrowser = typeof window === 'undefined' ? [] : window.navigator.languages;
+  return doBrowser.map((l) => l.split('-')[0]).find(eIdioma) ?? IDIOMA_PADRAO;
+}
+
+/** A língua de uma página para quem nunca escolheu: português nas públicas, a do browser no resto. */
+export function linguaSemEscolha(caminho: string): Idioma {
+  return paginaPublica(caminho) ? IDIOMA_PADRAO : linguaDoBrowser();
+}
+
+/**
+ * Ao navegar entre as páginas públicas e as outras, sem recarregar, aplica a regra acima. Não
+ * guarda nada: não é uma escolha.
+ */
+export async function aplicarLinguaDaPagina(caminho: string): Promise<void> {
+  if (temIdiomaEscolhido()) return;
+  const lingua = linguaSemEscolha(caminho);
+  if (lingua === idiomaActivo()) return;
+  // Sem rede para descarregar o catálogo fica a língua actual.
+  await carregarIdioma(lingua).then(() => i18n.changeLanguage(lingua), () => undefined);
+}
+
+const detector = new LanguageDetector();
+detector.addDetector({
+  name: 'pagina',
+  lookup: () => linguaSemEscolha(typeof window === 'undefined' ? '/' : window.location.pathname),
+});
+
 i18n
-  .use(LanguageDetector)
+  .use(detector)
   .use(initReactI18next)
   .init({
     resources: traducoes,
@@ -116,9 +167,9 @@ i18n
     defaultNS: 'comum',
     interpolation: { escapeValue: false }, // o React já escapa
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage', 'pagina'],
       lookupLocalStorage: CHAVE_IDIOMA,
-      caches: ['localStorage'],
+      caches: [], // quem guarda é o `mudarIdioma`
     },
     // `added`: se o catálogo de uma língua chegar depois de o componente desenhar (um
     // `zh` escolhido pelo browser antes do chunk), o componente refaz-se sozinho.

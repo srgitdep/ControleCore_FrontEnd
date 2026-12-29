@@ -281,5 +281,20 @@
       "COM": " for ",
       "NO_TOTAL_DE": ", totalling "
     }
+  },
+  "METADADOS": {
+    "ALT_PARTILHA": "The ControlBusiness sales screen, with products, prices in meticais and search.",
+    "PAGINAS": {
+      "INICIO": {
+        "NOME": "Home",
+        "TITULO": "Retail management and POS software in Mozambique | ControlBusiness",
+        "DESCRICAO": "Till, stock, purchasing, customers and accounts for supermarkets, grocers and shops in one system. Priced in meticais, from {{desde}} a month."
+      },
+      "PRECOS": {
+        "NOME": "Pricing",
+        "TITULO": "Retail management and POS software pricing | ControlBusiness",
+        "DESCRICAO": "Three plans for one shop, a chain or a large company, from {{desde}} a month, excluding VAT. What each one includes, extra users and common questions."
+      }
+    }
   }
 }

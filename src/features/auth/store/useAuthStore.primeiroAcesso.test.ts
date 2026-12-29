@@ -10,9 +10,9 @@ vi.stubGlobal('sessionStorage', {
   removeItem: (k: string) => void armazem.delete(k),
 });
 // Antes do import: o store regista aqui o ouvinte do evento do axios.
-// O `axios.ts` deduz o endereço da API de `window.location` ao ser importado.
+// O `axios.ts` deduz o endereço da API de `window.location` ao ser importado, e o `i18n` a língua da página.
 const janela = Object.assign(new EventTarget(), {
-  location: { protocol: 'http:', hostname: 'localhost', origin: 'http://localhost' },
+  location: { protocol: 'http:', hostname: 'localhost', origin: 'http://localhost', pathname: '/' },
 });
 vi.stubGlobal('window', janela);
 

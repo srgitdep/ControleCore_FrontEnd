@@ -322,3 +322,15 @@ export const router = createBrowserRouter([
     children: rotas,
   },
 ]);
+
+/** Resolve quando a primeira página já se descarregou (com ou sem erro) e se pode desenhar. */
+export function rotaPronta(): Promise<void> {
+  if (router.state.initialized) return Promise.resolve();
+  return new Promise((resolver) => {
+    const deixarDeOuvir = router.subscribe((estado) => {
+      if (!estado.initialized) return;
+      deixarDeOuvir();
+      resolver();
+    });
+  });
+}

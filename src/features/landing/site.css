@@ -546,3 +546,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Perguntas ─────────────────────────────────────────────────────────────── */
+
+/* O Safari desenha o triângulo do `<summary>` à parte, e tem de se tirar à parte. */
+.cc-pergunta summary { list-style: none; }
+.cc-pergunta summary::-webkit-details-marker { display: none; }
+.cc-pergunta-sinal::before { content: '+'; }
+.cc-pergunta[open] .cc-pergunta-sinal::before { content: '−'; }
