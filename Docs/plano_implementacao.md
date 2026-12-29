@@ -3114,7 +3114,9 @@ esse merge trouxe.
 
   > **Verificação.** Ensaio no GitHub com uma base inventada: 141 tabelas repostas e iguais, e oito falhas provocadas, todas apanhadas (cópia estragada, senha errada, dados diferentes, entre outras).
   >
-  > **Notas de deploy.** Só começa a copiar depois de criadas as chaves e os segredos (secção «Montar pela primeira vez» do guia). Sem migração.
+  > **Primeira cópia real (29/12/2026).** A primeira tentativa foi recusada pela comparação: a produção arredonda as casas decimais ao escrevê-las e a base de ensaio não. Corrigido em `retrato.sql`, com o caso no ensaio. A segunda ficou igual à produção (142 tabelas, 745 ficheiros) e abriu com a chave privada do responsável.
+  >
+  > **Notas de deploy.** Chaves e segredos já criados. Sem migração.
 
 ---
 
