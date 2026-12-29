@@ -111,7 +111,8 @@ export const PRIVACIDADE: DocumentoLegal = {
           ],
         },
         'Se a conversa por voz passar ao modo alternativo, o texto da resposta é convertido em som pelo serviço ElevenLabs.',
-        'As conversas com a Mayra apagam-se ao fim de 90 dias. Não guardamos gravações de voz. A Google e a ElevenLabs tratam o que recebem segundo as suas próprias condições.',
+        'As conversas com a Mayra apagam-se ao fim de 90 dias. Não guardamos gravações de voz.',
+        'Usamos a versão paga do Gemini: pelas condições da Google, o que enviamos não serve para melhorar os produtos dela, e fica guardado por tempo limitado (hoje, 55 dias) só para detectar abusos e cumprir a lei. A ElevenLabs trata o que recebe segundo as suas próprias condições.',
       ],
     },
     {
