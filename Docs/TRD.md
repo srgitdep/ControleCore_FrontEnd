@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
-> (até à Fase 146). Uma dependência
+> (até à Fase 147). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -154,7 +154,7 @@ ao submeter.
 - **Geração.** `npm run build` = `tsc -b`, `vite build` e `scripts/gerar-paginas.mjs`, que compila `src/seo/gerar.tsx` para Node, desenha cada página com `renderToString` e troca o que está entre `<!--metadados-->` no `index.html`. Sem dependências novas. Falha se `src/seo/verificar.ts` encontrar um erro. O código das páginas públicas corre por isso também em Node: nada de `window` fora de efeitos.
 - **No browser**, o React desenha por cima do HTML gerado (`createRoot`, não `hydrateRoot`), só depois de a rota estar pronta (`rotaPronta`). Com sessão aberta em `/`, ou com outra língua escolhida, um pequeno script esvazia a página antes de se ver.
 - **Página pública nova:** uma linha na lista, os textos em `site.json` → `METADADOS` nas três línguas, o componente em `gerar.tsx` e a regra em `vercel.json` (os testes exigem-na).
-- **Documentos legais (Fase 144):** o texto está em `src/features/legal/`, só em português, e não passa pelos catálogos. **Descreve o que o código faz:** um prazo ou uma regra que mude actualiza `termos.ts` no mesmo commit, e `revistaEm` em `paginas.ts`. A formatação está em `site.css`, a única folha que vem com o HTML gerado.
+- **Documentos legais (Fases 144 e 147):** o texto está em `src/features/legal/`, só em português, e não passa pelos catálogos. **Descreve o que o código faz:** um prazo ou uma regra que mude actualiza `termos.ts` ou `privacidade.ts` no mesmo commit, e `revistaEm` em `paginas.ts`. Um serviço externo novo que receba dados pessoais, ou passar a chave do Gemini para gratuita, muda a política. A formatação está em `site.css`, a única folha que vem com o HTML gerado.
 - **Dados da empresa** (nome legal, NUIT, e-mail, telefones, morada): só em `src/shared/config/empresa.ts`, e não nos catálogos. Alimenta o rodapé, a página de entrada, os documentos legais e os dados estruturados.
 - **Aceitação dos termos:** `<AvisoLegal ao="…" />` junto do botão de qualquer formulário público que crie uma conta ou uma compra.
 - **Língua sem escolha:** português nas públicas, a do browser no resto (`linguaSemEscolha`). O `localStorage` só guarda escolhas (`mudarIdioma`).
