@@ -1,0 +1,49 @@
+name: Verificar
+
+# Lint, compilação e testes. Antes só a Vercel compilava, e ninguém corria os testes: um
+# erro que compilasse chegava a produção.
+#
+# Não bloqueia o deploy da Vercel, que publica a `main` por si. Para bloquear, exigir estes
+# dois trabalhos no pull request (Settings → Branches → regra da `main`).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Um push novo no mesmo ramo torna o anterior inútil: aqui nada se publica, pode cancelar-se.
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  compilar:
+    name: Lint e compilação
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # `tsc -b` e `vite build`, como na Vercel.
+      - run: npm run build
