@@ -3085,11 +3085,13 @@ esse merge trouxe.
 
 - **2026-12-29 · [BE+FE] · Antonio Mambo** — `chore/preparar-lancamento` nos dois repositórios (pedido do utilizador)
   - fix(seguranca) [BE]: a documentação da API (`/api/docs` e `/api/docs-json`) deixa de ser servida em produção (`src/shared/documentacao-api.ts`). Em desenvolvimento não muda.
-  - fix(scripts) [BE]: `clear-stock.ts` só corre contra uma base desta máquina (`src/shared/base-de-dados-local.ts`) e, sem `--apagar`, só mostra o que apagaria.
+  - fix(scripts) [BE]: `clear-stock.ts` só corre contra uma base desta máquina (`src/shared/base-de-dados-local.ts`) e, sem `--apagar`, só mostra o que apagaria. `clear-perfis.js`, `fix-users.js` e `get_user.ts` ganham a mesma guarda.
+  - fix(cors) [BE]: `https://www.controlbusiness.co.mz` e `https://controlbusiness.co.mz` são aceites em produção sem dependerem de `CORS_ORIGINS` (`ORIGENS_DO_SITE`, em `src/shared/cors-origens.ts`). O domínio já servia o site, mas o tempo real era recusado pelo browser. Os links dos e-mails para fornecedores e estafetas passam a usar o domínio novo, salvo se houver `APP_URL`. O remetente de recurso do correio deixa de usar `controlbusiness.com`, que não é nosso.
+  - chore(marca) [FE]: o rodapé do site e o do login passam a «© SRG Logistics».
   - perf(router) [FE]: cada página descarrega-se quando se abre (`src/router/pagina.ts`), em vez de irem todas num só ficheiro. O inglês passa a carregar-se sob pedido, como o mandarim. Barra no topo enquanto a página não chega (`RaizDoRouter`) e ecrã próprio quando não abre (`ErroDaPagina`): não recarrega sozinho, porque o carrinho do POS vive só em memória.
   - ci [FE]: `.github/workflows/verificar.yml` — lint, compilação e testes em cada pull request e push para a `main`.
 
-  > **Verificação.** Backend: `tsc` limpo e 441 suites (5458 testes). Frontend: 56 ficheiros (705 testes, também com o relógio em UTC), `tsc -b`, `oxlint` e `vite build` sem erros. No Chrome, com a API simulada, 77 endereços em três cenários comparados com a versão anterior: mesmo texto e mesmo destino em todos. **Não testei:** com dados reais, no Safari nem num telemóvel. O workflow só corre depois do push.
+  > **Verificação.** Backend: `tsc` limpo e 441 suites (5465 testes). Frontend: 56 ficheiros (705 testes, também com o relógio em UTC), `tsc -b`, `oxlint` e `vite build` sem erros. No Chrome, com a API simulada, 77 endereços em três cenários comparados com a versão anterior: mesmo texto e mesmo destino em todos. **Não testei:** com dados reais, no Safari nem num telemóvel. O workflow só corre depois do push.
   >
   > **Notas de deploy.** Sem migração. Os dois deploys são independentes. Quem tiver o sistema aberto durante uma publicação do frontend vê o ecrã «Não foi possível abrir esta página» ao mudar para uma página que ainda não abriu, e recarrega.
 
@@ -3561,7 +3563,7 @@ implementação vem **antes** de retomar o ensaio da entrega.
 - [ ] **Retirar os cabeçalhos `X-ControlCore-*` dos webhooks** — quando os integradores (de saída e de entrada) confirmarem que usam os `X-ControlBusiness-*`. Exige confirmação do utilizador.
 - [x] **Vídeo do login refeito** — 2026-12-10 (Fase 123): `controlbusiness-lancamento.webm`, gerado de `scripts/video-login/`. Sem caixa à volta, com fundo transparente — 2026-12-10 (Fase 124).
 - [ ] **Infraestrutura com o nome antigo** — app Fly `srg-controlcore-api` (não se renomeia: app nova ou domínio próprio), projecto Vercel, repositórios no GitHub (o GitHub redirecciona os endereços antigos), secret `FLY_CONTROLCORE_ACESS_TOKE`, nomes dos projectos no Infisical (o `workspaceId` não muda), pastas locais. Exige decisão do utilizador.
-- [ ] **Domínio próprio** — `controle-core-front-end.vercel.app` e `srg-controlcore-api.fly.dev` ainda têm o nome ControlCore; um domínio próprio esconde-os de vez. Exige decisão do utilizador; mudar implica `vercel.json`, `VITE_SOCKET_URL`, a lista de CORS e o domínio no Google OAuth.
+- [ ] **Domínio próprio** — `controle-core-front-end.vercel.app` e `srg-controlcore-api.fly.dev` ainda têm o nome ControlCore; um domínio próprio esconde-os de vez. Exige decisão do utilizador; mudar implica `vercel.json`, `VITE_SOCKET_URL`, a lista de CORS e o domínio no Google OAuth. *(2026-12-29, Fase 136: o frontend já responde em `www.controlbusiness.co.mz`; a API continua em `fly.dev`, atrás do encaminhamento do Vercel. Falta o correio do domínio.)*
 - [ ] **Captura do CRM do site** — `src/assets/HeroPages/CRM.png` mostra «NUITâ€¦» (codificação partida) na caixa de pesquisa; refazer a captura.
 
 ### Plataforma (Super Admin)

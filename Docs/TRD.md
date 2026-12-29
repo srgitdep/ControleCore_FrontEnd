@@ -36,7 +36,7 @@ primeiro (contrato de API muda no backend antes do frontend passar a chamá-lo).
 
 **Nome do produto: ControlBusiness** (desde 2026-12-10). Chamou-se «SRG ControlCore»
 até 2026-10-23, «CoreBusiness» de 2026-10-23 a 2026-11-21 e «ControlCore» de
-2026-11-21 a 2026-12-10. «SRG» designa a empresa dona (© SRG, «Super Administrador
+2026-11-21 a 2026-12-10. «SRG» designa a empresa dona (© SRG Logistics, «Super Administrador
 (SRG)», «Mercado SRG»), não o produto. Os identificadores técnicos passaram a
 `controlbusiness`: audiências JWT `controlbusiness-*`, cabeçalhos
 `X-ControlBusiness-*` dos webhooks (§8), eventos `controlbusiness:*` e chaves
@@ -801,7 +801,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Variáveis `VITE_*`:** substituídas no build, não lidas em runtime — alterá-las
   exige novo deploy.
 - **Portas fixas:** `3100` (backend) e `5273` (frontend), por causa da lista
-  explícita de CORS (`CORS_ORIGINS`).
+  explícita de CORS (`CORS_ORIGINS`, mais o domínio do site em produção:
+  `src/shared/cors-origens.ts`).
 - **Fuso horário:** `TZ = "Africa/Maputo"` no `[env]` do `fly.toml` (desde
   29/09/2026; antes a máquina corria em UTC). O código que usa a hora local do
   processo — o ponto monta o início do turno com `setHours` — e os `@Cron` diários
