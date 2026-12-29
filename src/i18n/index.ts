@@ -19,16 +19,16 @@ import { initReactI18next } from 'react-i18next';
  * Um ficheiro por feature em `src/locales/<língua>/<namespace>.json`, juntos pelo
  * `import.meta.glob` — um namespace novo entra sozinho.
  *
- * **`pt` e `en` estão no bundle inicial.** Carregar os namespaces só quando um ecrã os pede
- * (por `import()`) foi a primeira versão, e deixava o ecrã a mostrar as chaves cruas
- * («checkout.titulo») enquanto o ficheiro descarregava: a aplicação não tem nenhum
- * `Suspense` onde esperar.
+ * **Só o `pt` está no bundle inicial.** É a língua de origem e o recurso final, por isso
+ * tem de estar sempre. Carregar os namespaces um a um, quando um ecrã os pede, foi a
+ * primeira versão, e deixava o ecrã a mostrar as chaves cruas («checkout.titulo») enquanto o
+ * ficheiro descarregava.
  *
- * **`zh` carrega sob pedido, de uma só vez** (`./zh.ts` é um chunk com todos os namespaces).
- * Três línguas no bundle inicial somavam ~1 MB de JSON para quem só usa uma, e o
- * problema das chaves cruas não se põe aqui: a língua só muda depois de o chunk chegar
- * (`mudarIdioma`, `aplicarIdiomaGuardado` e `carregarIdiomaActivo` esperam por ele), e o
- * português — sempre carregado — é o recurso final se, ainda assim, faltar alguma coisa.
+ * **`en` e `zh` carregam sob pedido, cada um de uma só vez** (`./en.ts` e `./zh.ts` são chunks
+ * com todos os namespaces). Cada língua a mais no bundle inicial são ~110 KB comprimidos para
+ * quem não a usa, e o problema das chaves cruas não se põe aqui: a língua só muda depois de o
+ * chunk chegar (`mudarIdioma`, `aplicarIdiomaGuardado` e `carregarIdiomaActivo` esperam por
+ * ele), e o português é o recurso final se, ainda assim, faltar alguma coisa.
  */
 export const IDIOMAS = ['pt', 'en', 'zh'] as const;
 export type Idioma = (typeof IDIOMAS)[number];
@@ -44,7 +44,7 @@ export function eIdioma(valor: unknown): valor is Idioma {
   return typeof valor === 'string' && (IDIOMAS as readonly string[]).includes(valor);
 }
 
-const ficheiros = import.meta.glob<Record<string, unknown>>('../locales/{pt,en}/*.json', {
+const ficheiros = import.meta.glob<Record<string, unknown>>('../locales/pt/*.json', {
   eager: true,
   import: 'default',
 });
@@ -59,13 +59,14 @@ for (const [caminho, conteudo] of Object.entries(ficheiros)) {
 const SOB_PEDIDO: Partial<
   Record<Idioma, () => Promise<{ default: Record<string, Record<string, unknown>> }>>
 > = {
+  en: () => import('./en'),
   zh: () => import('./zh'),
 };
 
 const carregadas = new Map<Idioma, Promise<void>>();
 
 /**
- * Garante que o catálogo da língua está no i18next. Para `pt` e `en` não faz nada (já vêm no
+ * Garante que o catálogo da língua está no i18next. Para `pt` não faz nada (já vem no
  * bundle). Chamar duas vezes devolve a mesma promessa; se o descarregamento falhar, a
  * próxima tentativa começa de novo em vez de ficar presa ao erro.
  */
@@ -93,7 +94,7 @@ export function carregarIdioma(lingua: Idioma): Promise<void> {
 /**
  * Muda a língua da interface, esperando primeiro pelo catálogo se ela é carregada sob
  * pedido. É por aqui que passa toda a mudança de língua (selector, sessão): chamar
- * `i18n.changeLanguage` directamente com `zh` mostraria português até o chunk chegar.
+ * `i18n.changeLanguage` directamente com `en` ou `zh` mostraria português até o chunk chegar.
  * Se o descarregamento falhar, a língua não muda e o erro sobe a quem chamou.
  */
 export async function mudarIdioma(lingua: Idioma): Promise<void> {
@@ -125,9 +126,9 @@ i18n
   });
 
 /**
- * Espera pelo catálogo da língua que o detector escolheu (o browser em `zh-CN`). O
- * `main.tsx` espera por isto antes do primeiro render: sem isso, quem tem o browser em
- * chinês via um relâmpago de português. Uma falha de rede não impede a aplicação de
+ * Espera pelo catálogo da língua que o detector escolheu (o browser em `en-GB` ou `zh-CN`). O
+ * `main.tsx` espera por isto antes do primeiro render: sem isso, quem tem o browser noutra
+ * língua via um relâmpago de português. Uma falha de rede não impede a aplicação de
  * arrancar — fica em português, que é o recurso final.
  */
 export function carregarIdiomaActivo(): Promise<void> {

@@ -8,8 +8,8 @@
 > em [`plano_implementacao.md`](./plano_implementacao.md).
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
-> e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-28
-> (até à Fase 134). Uma dependência
+> e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
+> (até à Fase 136). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -36,7 +36,7 @@ primeiro (contrato de API muda no backend antes do frontend passar a chamá-lo).
 
 **Nome do produto: ControlBusiness** (desde 2026-12-10). Chamou-se «SRG ControlCore»
 até 2026-10-23, «CoreBusiness» de 2026-10-23 a 2026-11-21 e «ControlCore» de
-2026-11-21 a 2026-12-10. «SRG» designa a empresa dona (© SRG, «Super Administrador
+2026-11-21 a 2026-12-10. «SRG» designa a empresa dona (© SRG Logistics, «Super Administrador
 (SRG)», «Mercado SRG»), não o produto. Os identificadores técnicos passaram a
 `controlbusiness`: audiências JWT `controlbusiness-*`, cabeçalhos
 `X-ControlBusiness-*` dos webhooks (§8), eventos `controlbusiness:*` e chaves
@@ -94,8 +94,8 @@ ControlBusiness», «Código ControlCore» e «Código CoreBusiness».
 `scripts/libertar-porto.mjs` antes de arrancar).
 
 **Multilínguas (frontend):** configuração em `src/i18n/index.ts`; textos em
-`src/locales/<língua>/<namespace>.json` (um namespace por feature; `pt` e `en` vão no
-bundle inicial, `zh` carrega-se sob pedido — ver abaixo). Chaves
+`src/locales/<língua>/<namespace>.json` (um namespace por feature; o `pt` vai no
+bundle inicial, `en` e `zh` carregam-se sob pedido — ver abaixo). Chaves
 tipadas contra o catálogo português (`src/i18n/tipos.d.ts`). Língua activa: a da sessão
 (vem no login — a escolha da pessoa ou a da empresa) → a guardada no browser
 (`localStorage.idioma`) → a do browser → português. Se a conta nunca gravou uma língua,
@@ -133,10 +133,10 @@ códigos), `adesao` (pedido público e fila de gestão), e as áreas do ERP/POS:
 `financeiro`, `fornecedores`, `b2b`, `produtos`, `lojas`, `empresas`, `utilizadores`,
 `modulos`, `painel`, `historico`, `pesquisa`, `lojaGestao` (gestão do Compra Fácil no
 ERP), `entrega` (zonas e configuração da entrega), `copiloto` (UI da Mayra) e `shell` (layout, guards, componentes genéricos de
-`shared/ui/`). **Em `pt` e `en`, todos vão no bundle inicial**, juntos por `import.meta.glob`:
-carregá-los sob pedido deixava o ecrã com as chaves cruas enquanto o ficheiro descarregava
-(não há `Suspense`) — se o ERP (crescimento futuro) fizer o bundle crescer muito, revê-se
-esta decisão. Os schemas do Zod constroem-se dentro do componente, com
+`shared/ui/`). **Em `pt`, todos vão no bundle inicial**, juntos por `import.meta.glob`:
+carregá-los um a um deixava o ecrã com as chaves cruas enquanto o ficheiro descarregava. O
+`en` (`src/i18n/en.ts`, desde a Fase 136) e o `zh` são um chunk cada, e a língua só muda
+depois de ele chegar. Os schemas do Zod constroem-se dentro do componente, com
 `useMemo(() => criarSchema(t), [t])`. O botão «Continuar com a Google» recebe o `locale`
 no `GoogleOAuthProvider` e aplica-o à carga da página (o script lê-o uma só vez).
 `formatInteiro`/`formatMoedaInteira` (`formatMoeda.ts`) servem valores sem casas decimais
@@ -147,6 +147,13 @@ chaves que o backend usa em `erros.b2b.nuit.*`, por isso o aviso é idêntico ao
 ao submeter.
 
 ---
+
+### 2.w Páginas a pedido (Fase 136, 29/12/2026)
+
+- **Uma página, um ficheiro.** As rotas (`src/router/index.tsx`) usam `pagina(nome, () => import(...))`, que é o `lazy` do React Router. Ficam no bundle inicial a página pública e as de entrada. Importa-se o ficheiro da página e não o `index.ts` da feature; a excepção é o estafeta, cujas páginas vão juntas para se mudar entre elas sem rede.
+- **Os `index.ts` não executam nada.** O `vite.config.ts` declara-os sem efeitos (`treeshake.moduleSideEffects`); sem isso, importar um hook de uma feature arrastava as páginas todas dela. Código solto num `index.ts` de `features/` ou `shared/` **não corre em produção**.
+- **Grupos.** `icones` (lucide) e `comum` (`src/shared`, menos o mapa) juntam o que ficaria em dezenas de ficheiros minúsculos.
+- **Depois de uma publicação**, quem tem o sistema aberto pede ficheiros que já não existem. O `ErroDaPagina` explica e oferece «Voltar» e «Recarregar»; não recarrega sozinho, para não perder o carrinho do POS.
 
 ### 2.x Compatibilidade entre browsers (Fase 48, 12/10/2026)
 
@@ -193,7 +200,7 @@ ao submeter.
 | Processamento de imagem | sharp | ^0.35.4 | compressão/normalização de imagens de produto |
 | Leitura de documentos | mammoth | ^1.12.2 | extracção de `.docx` |
 | Folhas de cálculo | exceljs | ^4.4.0 | exportações |
-| Documentação de API | @nestjs/swagger + swagger-ui-express | — | `/api/docs` |
+| Documentação de API | @nestjs/swagger + swagger-ui-express | — | `/api/docs`, só fora de produção |
 | Datas | date-fns | ^4.4.0 | |
 | Tradução (i18n) | nestjs-i18n | ^10.8.5 | mensagens do servidor em português, inglês e mandarim (`zh`); ver «Multilínguas» abaixo |
 | Identificadores | uuid | ^14.0.1 | |
@@ -753,7 +760,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 | **OpenStreetMap (tiles)** | Mapa das moradas e da localização da loja (Leaflet) | Gratuito, com política de uso (uso moderado, atribuição «© OpenStreetMap contributors» visível); tráfego sério pede servidor de tiles próprio ou pago | Sem chave. URL num só sítio: `URL_TILES` em `MapaEntrega.tsx`. Se falhar, o mapa fica cinzento e a morada não se consegue marcar |
 | **OpenStreetMap — Nominatim (geocodificação inversa e pesquisa)** | O nome do local a partir das coordenadas (rua, bairro, cidade) e a pesquisa de um local por nome (`/search`, só `countrycodes=mz`), para conferir e escolher a localização da loja e das moradas | Gratuito, com política de uso: **no máximo 1 pedido por segundo**, uso moderado; tráfego sério pede servidor próprio ou pago | Sem chave. URL em `shared/utils/nomeDoLocal.ts`. As coordenadas marcadas são enviadas ao servidor do OSM. Debounce de 800 ms e cache por ponto; se falhar, o ecrã diz que não obteve o nome e não bloqueia nada. Na cidade de Maputo o serviço não devolve `state`: a província deduz-se do código `ISO3166-2-lvl4` (tabela em `nomeDoLocal.ts`). Comparado com Google Geocoding e OpenRouteService em 10 pontos de Maputo (11/10/2026): melhor cobertura de rua/bairro |
 | **OpenRouteService** (Fase 43, 5C) | Rota por estrada e tempo estimado da entrega em rota, só para o cliente (`POST /v2/directions/driving-car/geojson`, chamado **só pelo backend**, com tempo-limite de 4 s). O resultado fica em Redis um minuto, por entrega e por célula de ~110 m. As coordenadas do estafeta e da morada são enviadas ao serviço | Plano gratuito com chave; **cota e termos por confirmar antes de produção** | `ORS_API_KEY` (**opcional**: sem ela não há tempo estimado, o rastreio funciona na mesma), `ORS_BASE_URL` (opcional, servidor próprio). Interface `ServicoRotas` — trocável |
-| **GitHub Actions** | CI/CD do backend | Gratuito nos limites do plano da organização | `.github/workflows/deploy.yml` |
+| **GitHub Actions** | CI/CD do backend; lint, compilação e testes do frontend | Gratuito nos limites do plano da organização | `.github/workflows/deploy.yml` (backend), `.github/workflows/verificar.yml` (frontend) |
 
 > Nenhuma chave paga fica no repositório — todas em `fly secrets` (runtime) ou
 > GitHub Secrets (CI). Um valor exposto revoga-se e substitui-se, nunca se
@@ -769,7 +776,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   contentor, não no workflow.
 - **Frontend:** Vercel, `npm run build` → `dist`, `vercel.json` faz *rewrite* de
   `/api/*` para `https://srg-controlcore-api.fly.dev/api/*` (cookies first-party,
-  essencial para Safari/iOS) e SPA fallback para `index.html`.
+  essencial para Safari/iOS) e SPA fallback para `index.html`. O `verificar.yml` corre lint,
+  compilação e testes no GitHub, mas **não trava** a publicação da Vercel.
 - **Região do backend:** Fly.io `fra` (Frankfurt), **não** Joanesburgo, apesar de
   Joanesburgo estar geograficamente mais perto de Maputo — decisão justificada
   por a base de dados estar em `eu-central-1` (o Neon na altura; o Supabase, desde
@@ -793,7 +801,8 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Variáveis `VITE_*`:** substituídas no build, não lidas em runtime — alterá-las
   exige novo deploy.
 - **Portas fixas:** `3100` (backend) e `5273` (frontend), por causa da lista
-  explícita de CORS (`CORS_ORIGINS`).
+  explícita de CORS (`CORS_ORIGINS`, mais o domínio do site em produção:
+  `src/shared/cors-origens.ts`).
 - **Fuso horário:** `TZ = "Africa/Maputo"` no `[env]` do `fly.toml` (desde
   29/09/2026; antes a máquina corria em UTC). O código que usa a hora local do
   processo — o ponto monta o início do turno com `setHours` — e os `@Cron` diários

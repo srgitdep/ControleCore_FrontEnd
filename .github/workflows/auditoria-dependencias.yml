@@ -2,8 +2,8 @@ name: Auditoria das dependências
 
 # OWASP Top 10 para LLM — Supply Chain: `npm audit` às dependências de produção.
 #
-# O frontend não tem outro CI: o build e o deploy são da Vercel. Este workflow só audita —
-# não bloqueia o deploy da Vercel; falha a partir de «high», para ficar visível no Actions
+# Os testes e a compilação estão no `verificar.yml`; o deploy é da Vercel. Este workflow só
+# audita — não bloqueia o deploy da Vercel; falha a partir de «high», para ficar visível no Actions
 # e no pull request.
 #
 # Corre também à segunda-feira: aparecem vulnerabilidades novas em pacotes que não mudaram.

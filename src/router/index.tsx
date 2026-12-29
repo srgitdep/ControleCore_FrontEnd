@@ -1,75 +1,20 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
-import { AppLayout } from '@/app/layout/AppLayout';
-import { LoginPage, ForgotPasswordPage, ResetPasswordPage, PrimeiroAcessoPage } from '@/features/auth';
+import { RaizDoRouter } from './RaizDoRouter';
+import { PaginaAEspera } from './PaginaAEspera';
+import { ErroDaPagina } from './ErroDaPagina';
+import { pagina } from './pagina';
+// A página pública e as de entrada vêm logo: são as primeiras que alguém vê.
 import { LandingPage } from '@/pages/LandingPage';
-import { PrecosPage } from '@/pages/PrecosPage';
-import { DashboardPage } from '@/features/dashboard';
-import { EmpresasPage } from '@/features/empresas';
-import { ModulosPage } from '@/features/modulos';
-import { UsersPage } from '@/features/users';
-import { HistoryPage } from '@/features/history';
-import { ProductListPage } from '@/features/produtos';
-import { PermissionsPage } from '@/pages/settings/PermissionsPage';
-import { ConfiguracoesEmpresaPage } from '@/pages/settings/ConfiguracoesEmpresaPage';
-import { POSPage } from '@/features/vendas';
-import { LojasPage } from '@/features/lojas';
-import { StockListPage } from '@/features/stock';
-import { StockDetailsPage } from '@/features/stock';
-import { ClientesPage } from '@/features/crm';
-import { FinanceiroDashboardPage } from '@/features/financeiro';
-import { PurchasesPage } from '@/features/compras';
-import { NecessidadesPage, HistoricoNecessidadesPage, AlertasPage } from '@/features/necessidades';
-import { TransferenciasPage } from '@/features/transferencias';
-import { PromocoesPage } from '@/features/promocoes';
-import { PrecificacaoPage } from '@/features/precificacao';
-import { ECommercePage } from '@/features/ecommerce';
 import {
-  EntregaPage,
-  EstafetaLayout,
-  MinhasEntregasPage,
-  OnboardingPage,
-  RegistoEstafetaPage,
-} from '@/features/estafeta-app';
-import { RequisicoesPage, PesosSourcingPage } from '@/features/b2b';
-import {
-  PortalLayout,
-  RegistarFornecedorPage,
-  EntrarPortalPage,
-  VitrinePage,
-  DocumentosPage,
-  ZonasPage,
-  PerfilPage,
-  ImportarCatalogoPage,
-} from '@/features/portal-fornecedor';
-import { MercadoPage, FichaFornecedorPage } from '@/features/mercado';
-import {
-  CompraFacilSessao,
-  LojaPublicaLayout,
-  LojaHomePage,
-  CatalogoPage,
-  ProdutoDetalhePage,
-  CarrinhoPage,
-  CheckoutPage,
-  EntrarContaPage,
-  CriarContaPage,
-  MeusPedidosPage,
-  NotificacoesPage,
-  PedidoDetalhePage,
-  FavoritosPage,
-  MoradasPage,
-} from '@/features/compra-facil';
-import {
-  AdesoesPage,
-  EscolherTipoContaPage,
-  PedirAdesaoPage,
-} from '@/features/adesao';
-import { ConferenciaPage } from '@/features/conferencia';
-import { FornecedorVitrinePage } from '@/features/fornecedores';
-import { ArmazensPage } from '@/features/armazens';
-import { RecursosHumanosPage } from '@/features/hr';
-import { useAuth, usePermissions } from '@/features/auth';
+  LoginPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  PrimeiroAcessoPage,
+  useAuth,
+  usePermissions,
+} from '@/features/auth';
 import { ACESSO_AS_CONFIGURACOES, PERMISSAO_DA_PAGINA, destinoInicial } from './permissaoDaPagina';
 import type { PaginaComPermissao } from './permissaoDaPagina';
 
@@ -100,23 +45,11 @@ function soComPermissao(pagina: PaginaComPermissao, rotas: RouteObject[]): Route
   };
 }
 
-/**
- * `/permissoes`. Numa empresa, as Permissões são um separador das Configurações da Empresa
- * (10/12/2026), e o endereço antigo — favoritos, ou o `destinoInicial` de quem só tem
- * `manage:users` — abre esse separador. O Super Admin da plataforma não tem Configurações da
- * Empresa: continua a editar aqui os perfis de sistema.
- */
-function PaginaDasPermissoes() {
-  const { hasRole } = useAuth();
-  if (hasRole(['SUPER_ADMIN'])) return <PermissionsPage />;
-  return <Navigate to="/configuracoes-empresa?tab=permissoes" replace />;
-}
-
-export const router = createBrowserRouter([
+const rotas: RouteObject[] = [
   // ──────────────── Rotas Públicas (não requerem autenticação) ───────────────────────────
   { path: '/',                 element: <RootRedirectOrLanding /> },
   { path: '/landing',          element: <LandingPage /> },
-  { path: '/precos',           element: <PrecosPage /> },
+  { path: '/precos',           ...pagina('PrecosPage', () => import('@/pages/PrecosPage')) },
   { path: '/login',            element: <LoginPage /> },
 
   // ─── Criar conta ────────────────────────────────────────────────────────────────
@@ -128,8 +61,8 @@ export const router = createBrowserRouter([
   //
   // Alcançável da landing page, que é o que o pedido exigia: sem isto o único caminho
   // para o registo de fornecedor era escrever o URL à mão.
-  { path: '/criar-conta',            element: <EscolherTipoContaPage /> },
-  { path: '/criar-conta/comprador',  element: <PedirAdesaoPage /> },
+  { path: '/criar-conta',            ...pagina('EscolherTipoContaPage', () => import('@/features/adesao/pages/EscolherTipoContaPage')) },
+  { path: '/criar-conta/comprador',  ...pagina('PedirAdesaoPage', () => import('@/features/adesao/pages/PedirAdesaoPage')) },
   { path: '/recuperar-senha',  element: <ForgotPasswordPage /> },
   { path: '/redefinir-senha',  element: <ResetPasswordPage /> },
   // Fora do `ProtectedRoute` de propósito: é ele que manda para aqui quem tem de mudar a senha provisória.
@@ -154,8 +87,8 @@ export const router = createBrowserRouter([
   // fornecedores sai a experimentar o ControlBusiness. Nada de nenhuma empresa compradora
   // aparece aqui — a fronteira está no backend, e estas páginas só conseguem chamar o
   // repositório partilhado.
-  { path: '/mercado',                          element: <MercadoPage /> },
-  { path: '/mercado/fornecedores/:organizacaoId', element: <FichaFornecedorPage /> },
+  { path: '/mercado',                          ...pagina('MercadoPage', () => import('@/features/mercado/pages/MercadoPage')) },
+  { path: '/mercado/fornecedores/:organizacaoId', ...pagina('FichaFornecedorPage', () => import('@/features/mercado/pages/FichaFornecedorPage')) },
 
   // ── Aplicação do estafeta ─────────────────────────────
   //
@@ -163,19 +96,22 @@ export const router = createBrowserRouter([
   // funcionário, e um estafeta não o é — a sua sessão é o cookie `tokenEstafeta`, com guarda próprio no
   // backend. O `EstafetaLayout` confirma essa sessão contra o servidor e manda entrar em `/login` (o ecrã
   // único, onde o código `E####` entra). É a única parte do sistema instalável como PWA.
+  //
+  // Estas rotas importam o barrel, ao contrário das outras: assim as páginas vão todas no mesmo ficheiro, e o
+  // estafeta que abriu a aplicação com rede consegue mudar de página sem ela.
   {
     path: '/estafeta',
-    element: <EstafetaLayout />,
+    ...pagina('EstafetaLayout', () => import('@/features/estafeta-app')),
     children: [
-      { index: true, element: <MinhasEntregasPage /> },
-      { path: 'entregas/:id', element: <EntregaPage /> },
+      { index: true, ...pagina('MinhasEntregasPage', () => import('@/features/estafeta-app')) },
+      { path: 'entregas/:id', ...pagina('EntregaPage', () => import('@/features/estafeta-app')) },
       // O assistente de documentos (plano §4.9): a única rota que quem ainda não completou o registo alcança.
-      { path: 'onboarding', element: <OnboardingPage /> },
+      { path: 'onboarding', ...pagina('OnboardingPage', () => import('@/features/estafeta-app')) },
     ],
   },
   // O registo de quem quer trabalhar como estafeta (plano §4.9). **Público e fora do `EstafetaLayout`** — o layout manda
   // para `/login` quem não tem sessão, e quem se está a registar ainda não tem. Abre a sessão no servidor ao concluir.
-  { path: '/estafeta/registo', element: <RegistoEstafetaPage /> },
+  { path: '/estafeta/registo', ...pagina('RegistoEstafetaPage', () => import('@/features/estafeta-app')) },
 
   // ── Compra Fácil ──────────────────────────────────────────────────────────
   //
@@ -187,39 +123,39 @@ export const router = createBrowserRouter([
   // já faz para o fornecedor.
   {
     path: '/loja',
-    element: <LojaPublicaLayout />,
+    ...pagina('LojaPublicaLayout', () => import('@/features/compra-facil/components/LojaPublicaLayout')),
     children: [
       {
-        element: <CompraFacilSessao />,
+        ...pagina('CompraFacilSessao', () => import('@/features/compra-facil/components/CompraFacilSessao')),
         children: [
-          { index: true, element: <LojaHomePage /> },
-          { path: ':lojaId', element: <CatalogoPage /> },
-          { path: ':lojaId/produtos/:produtoId', element: <ProdutoDetalhePage /> },
-          { path: ':lojaId/carrinho', element: <CarrinhoPage /> },
-          { path: ':lojaId/checkout', element: <CheckoutPage /> },
-          { path: ':lojaId/entrar', element: <EntrarContaPage /> },
-          { path: ':lojaId/criar-conta', element: <CriarContaPage /> },
-          { path: ':lojaId/pedidos', element: <MeusPedidosPage /> },
-          { path: ':lojaId/notificacoes', element: <NotificacoesPage /> },
-          { path: ':lojaId/pedidos/:pedidoId', element: <PedidoDetalhePage /> },
-          { path: ':lojaId/favoritos', element: <FavoritosPage /> },
-          { path: ':lojaId/moradas', element: <MoradasPage /> },
+          { index: true, ...pagina('LojaHomePage', () => import('@/features/compra-facil/pages/LojaHomePage')) },
+          { path: ':lojaId', ...pagina('CatalogoPage', () => import('@/features/compra-facil/pages/CatalogoPage')) },
+          { path: ':lojaId/produtos/:produtoId', ...pagina('ProdutoDetalhePage', () => import('@/features/compra-facil/pages/ProdutoDetalhePage')) },
+          { path: ':lojaId/carrinho', ...pagina('CarrinhoPage', () => import('@/features/compra-facil/pages/CarrinhoPage')) },
+          { path: ':lojaId/checkout', ...pagina('CheckoutPage', () => import('@/features/compra-facil/pages/CheckoutPage')) },
+          { path: ':lojaId/entrar', ...pagina('EntrarContaPage', () => import('@/features/compra-facil/pages/EntrarContaPage')) },
+          { path: ':lojaId/criar-conta', ...pagina('CriarContaPage', () => import('@/features/compra-facil/pages/CriarContaPage')) },
+          { path: ':lojaId/pedidos', ...pagina('MeusPedidosPage', () => import('@/features/compra-facil/pages/MeusPedidosPage')) },
+          { path: ':lojaId/notificacoes', ...pagina('NotificacoesPage', () => import('@/features/compra-facil/pages/NotificacoesPage')) },
+          { path: ':lojaId/pedidos/:pedidoId', ...pagina('PedidoDetalhePage', () => import('@/features/compra-facil/pages/PedidoDetalhePage')) },
+          { path: ':lojaId/favoritos', ...pagina('FavoritosPage', () => import('@/features/compra-facil/pages/FavoritosPage')) },
+          { path: ':lojaId/moradas', ...pagina('MoradasPage', () => import('@/features/compra-facil/pages/MoradasPage')) },
         ],
       },
     ],
   },
 
-  { path: '/fornecedor/registar', element: <RegistarFornecedorPage /> },
-  { path: '/fornecedor/entrar',   element: <EntrarPortalPage /> },
+  { path: '/fornecedor/registar', ...pagina('RegistarFornecedorPage', () => import('@/features/portal-fornecedor/pages/RegistarFornecedorPage')) },
+  { path: '/fornecedor/entrar',   ...pagina('EntrarPortalPage', () => import('@/features/portal-fornecedor/pages/EntrarPortalPage')) },
   {
     path: '/fornecedor',
-    element: <PortalLayout />,
+    ...pagina('PortalLayout', () => import('@/features/portal-fornecedor/components/PortalLayout')),
     children: [
-      { index: true,            element: <VitrinePage /> },
-      { path: 'documentos',     element: <DocumentosPage /> },
-      { path: 'zonas',          element: <ZonasPage /> },
-      { path: 'perfil',         element: <PerfilPage /> },
-      { path: 'importar',       element: <ImportarCatalogoPage /> },
+      { index: true,            ...pagina('VitrinePage', () => import('@/features/portal-fornecedor/pages/VitrinePage')) },
+      { path: 'documentos',     ...pagina('DocumentosPage', () => import('@/features/portal-fornecedor/pages/DocumentosPage')) },
+      { path: 'zonas',          ...pagina('ZonasPage', () => import('@/features/portal-fornecedor/pages/ZonasPage')) },
+      { path: 'perfil',         ...pagina('PerfilPage', () => import('@/features/portal-fornecedor/pages/PerfilPage')) },
+      { path: 'importar',       ...pagina('ImportarCatalogoPage', () => import('@/features/portal-fornecedor/pages/ImportarCatalogoPage')) },
     ],
   },
 
@@ -228,24 +164,24 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {
-        element: <AppLayout />,
+        ...pagina('AppLayout', () => import('@/app/layout/AppLayout')),
         children: [
 
           // Dashboard
-          soComPermissao('/dashboard', [{ path: '/dashboard', element: <DashboardPage /> }]),
+          soComPermissao('/dashboard', [{ path: '/dashboard', ...pagina('DashboardPage', () => import('@/features/dashboard/pages/DashboardPage')) }]),
 
           // Gestão do Sistema
           {
             path: '/empresas',
             element: <ProtectedRoute roles={['SUPER_ADMIN']} />,
-            children: [{ index: true, element: <EmpresasPage /> }]
+            children: [{ index: true, ...pagina('EmpresasPage', () => import('@/features/empresas/pages/EmpresasPage')) }]
           },
           // O catálogo global de módulos que as empresas contratam — plataforma, não
           // uma empresa, por isso ao lado de Empresas e não dentro do RH/Operação.
           {
             path: '/modulos',
             element: <ProtectedRoute roles={['SUPER_ADMIN']} />,
-            children: [{ index: true, element: <ModulosPage /> }]
+            children: [{ index: true, ...pagina('ModulosPage', () => import('@/features/modulos/pages/ModulosPage')) }]
           },
           // A fila de adesões vive ao lado das empresas porque é a origem delas: um
           // pedido aprovado **é** uma empresa nova. Só SUPER_ADMIN, e não por escolha do
@@ -254,10 +190,10 @@ export const router = createBrowserRouter([
           {
             path: '/adesoes',
             element: <ProtectedRoute roles={['SUPER_ADMIN']} />,
-            children: [{ index: true, element: <AdesoesPage /> }]
+            children: [{ index: true, ...pagina('AdesoesPage', () => import('@/features/adesao/pages/AdesoesPage')) }]
           },
-          soComPermissao('/utilizadores', [{ path: '/utilizadores', element: <UsersPage /> }]),
-          soComPermissao('/permissoes', [{ path: '/permissoes', element: <PaginaDasPermissoes /> }]),
+          soComPermissao('/utilizadores', [{ path: '/utilizadores', ...pagina('UsersPage', () => import('@/features/users/pages/UsersPage')) }]),
+          soComPermissao('/permissoes', [{ path: '/permissoes', ...pagina('PaginaDasPermissoes', () => import('./PaginaDasPermissoes')) }]),
           {
             // As configurações da própria empresa (não a lista de clientes da
             // plataforma, essa é `/empresas`, Super Admin). EDITAR_EMPRESA no backend
@@ -272,7 +208,7 @@ export const router = createBrowserRouter([
                 permissaoAlternativa={[ACESSO_AS_CONFIGURACOES.geral, ACESSO_AS_CONFIGURACOES.permissoes]}
               />
             ),
-            children: [{ index: true, element: <ConfiguracoesEmpresaPage /> }]
+            children: [{ index: true, ...pagina('ConfiguracoesEmpresaPage', () => import('@/pages/settings/ConfiguracoesEmpresaPage')) }]
           },
 
           // Módulos â€â€ em desenvolvimento
@@ -282,11 +218,11 @@ export const router = createBrowserRouter([
           // e há ligações gravadas (favoritos, respostas antigas da Mayra) que apontam
           // para aqui.
           soComPermissao('/stock', [
-            { path: '/produtos',      element: <ProductListPage /> },
-            { path: '/stock',         element: <StockListPage /> },
-            { path: '/stock/:id',     element: <StockDetailsPage /> },
+            { path: '/produtos',      ...pagina('ProductListPage', () => import('@/features/produtos/pages/ProductListPage')) },
+            { path: '/stock',         ...pagina('StockListPage', () => import('@/features/stock/pages/StockListPage')) },
+            { path: '/stock/:id',     ...pagina('StockDetailsPage', () => import('@/features/stock/pages/StockDetailsPage')) },
           ]),
-          soComPermissao('/armazens', [{ path: '/armazens', element: <ArmazensPage /> }]),
+          soComPermissao('/armazens', [{ path: '/armazens', ...pagina('ArmazensPage', () => import('@/features/armazens/pages/ArmazensPage')) }]),
 
           // ─── Compras ────────────────────────────────────────────────────
           // Fornecedores estava em dois lugares: uma entrada de menu com CRUD completo
@@ -295,21 +231,21 @@ export const router = createBrowserRouter([
           // Necessidades vive antes de Compras: é o painel que detecta o que precisa de
           // decisão e encaminha para a requisição — DT01 1.
           soComPermissao('/compras/necessidades', [
-            { path: '/compras/necessidades', element: <NecessidadesPage /> },
+            { path: '/compras/necessidades', ...pagina('NecessidadesPage', () => import('@/features/necessidades/pages/NecessidadesPage')) },
             // Histórico (DT01 §15.3) e Centro de Alertas (§15.4): ecrãs próprios,
             // atravessando todas as necessidades e todas as lojas, e não um separador
             // do painel operacional — que mostra só a fila activa de uma loja.
-            { path: '/compras/necessidades/historico', element: <HistoricoNecessidadesPage /> },
-            { path: '/compras/necessidades/alertas', element: <AlertasPage /> },
+            { path: '/compras/necessidades/historico', ...pagina('HistoricoNecessidadesPage', () => import('@/features/necessidades/pages/HistoricoNecessidadesPage')) },
+            { path: '/compras/necessidades/alertas', ...pagina('AlertasPage', () => import('@/features/necessidades/pages/AlertasPage')) },
           ]),
-          soComPermissao('/transferencias', [{ path: '/transferencias', element: <TransferenciasPage /> }]),
-          soComPermissao('/promocoes', [{ path: '/promocoes', element: <PromocoesPage /> }]),
-          soComPermissao('/precificacao', [{ path: '/precificacao', element: <PrecificacaoPage /> }]),
+          soComPermissao('/transferencias', [{ path: '/transferencias', ...pagina('TransferenciasPage', () => import('@/features/transferencias/pages/TransferenciasPage')) }]),
+          soComPermissao('/promocoes', [{ path: '/promocoes', ...pagina('PromocoesPage', () => import('@/features/promocoes/pages/PromocoesPage')) }]),
+          soComPermissao('/precificacao', [{ path: '/precificacao', ...pagina('PrecificacaoPage', () => import('@/features/precificacao/pages/PrecificacaoPage')) }]),
           // E-Commerce: pedidos do Compra Fácil, entregas, estafetas, acertos, zonas e procura
           // online num só ecrã com separadores (`?tab=`). Eram sete rotas planas e sete entradas
           // de menu. A protecção fina é do backend (@ModuloNecessario('commerce') + @Permissao) e
           // do <Can> dentro de cada separador; a página filtra os separadores por papel.
-          soComPermissao('/e-commerce', [{ path: '/e-commerce', element: <ECommercePage /> }]),
+          soComPermissao('/e-commerce', [{ path: '/e-commerce', ...pagina('ECommercePage', () => import('@/features/ecommerce/pages/ECommercePage')) }]),
           // As rotas antigas redireccionam: há notificações (`destinoDaNotificacao`), o painel e
           // ligações gravadas que ainda apontam para elas.
           { path: '/commerce/pedidos', element: <Navigate to="/e-commerce?tab=pedidos" replace /> },
@@ -319,39 +255,39 @@ export const router = createBrowserRouter([
           { path: '/entregas/zonas', element: <Navigate to="/e-commerce?tab=zonas" replace /> },
           { path: '/procura', element: <Navigate to="/e-commerce?tab=procura" replace /> },
           { path: '/procura/sistema', element: <Navigate to="/e-commerce?tab=procura_sistema" replace /> },
-          soComPermissao('/compras', [{ path: '/compras', element: <PurchasesPage /> }]),
+          soComPermissao('/compras', [{ path: '/compras', ...pagina('PurchasesPage', () => import('@/features/compras/pages/PurchasesPage')) }]),
           // As requisições vivem em rota própria e não como separador de Compras.
           //
           // São a fase **anterior** à ordem de compra — o documento que existe antes de haver
           // fornecedor — e enterrá-las num separador de «Compras» faria parecer que são mais
           // uma vista das ordens. O backend verifica cada acção; a rota pede a leitura.
           soComPermissao('/requisicoes', [
-            { path: '/requisicoes',   element: <RequisicoesPage /> },
-            { path: '/requisicoes/pesos', element: <PesosSourcingPage /> },
+            { path: '/requisicoes',   ...pagina('RequisicoesPage', () => import('@/features/b2b/pages/RequisicoesPage')) },
+            { path: '/requisicoes/pesos', ...pagina('PesosSourcingPage', () => import('@/features/b2b/pages/PesosSourcingPage')) },
           ]),
           // Conferência é secção própria e não separador das Compras: quem regista a
           // factura não a pode aprovar, e juntá-las no mesmo ecrã convidaria a que fosse
           // a mesma pessoa a fazer as duas coisas.
-          soComPermissao('/conferencia', [{ path: '/conferencia', element: <ConferenciaPage /> }]),
+          soComPermissao('/conferencia', [{ path: '/conferencia', ...pagina('ConferenciaPage', () => import('@/features/conferencia/pages/ConferenciaPage')) }]),
           { path: '/fornecedores',  element: <Navigate to="/compras?tab=fornecedores" replace /> },
           // A vitrine de um fornecedor específico — dentro do `AppLayout`, e não junto às
           // rotas públicas do mercado: exige sessão e o módulo B2B, e mostra dados
           // comerciais (e-mail, telefone) que a ficha pública do mercado não expõe.
-          { path: '/fornecedores/:organizacaoId/vitrine', element: <FornecedorVitrinePage /> },
+          { path: '/fornecedores/:organizacaoId/vitrine', ...pagina('FornecedorVitrinePage', () => import('@/features/fornecedores/pages/FornecedorVitrinePage')) },
 
           // ─── Vendas ─────────────────────────────────────────────────────
           // `/sessoes-historico` era o mesmo componente que o POS já monta no seu
           // separador «Histórico», e só era alcançável pelo menu.
-          soComPermissao('/vendas', [{ path: '/vendas', element: <POSPage /> }]),
+          soComPermissao('/vendas', [{ path: '/vendas', ...pagina('POSPage', () => import('@/features/vendas/pages/POSPage')) }]),
           { path: '/sessoes-historico', element: <Navigate to="/vendas" replace /> },
 
-          soComPermissao('/lojas', [{ path: '/lojas', element: <LojasPage /> }]),
+          soComPermissao('/lojas', [{ path: '/lojas', ...pagina('LojasPage', () => import('@/features/lojas/pages/LojasPage')) }]),
           soComPermissao('/crm', [
-            { path: '/crm',           element: <ClientesPage /> },
-            { path: '/clientes',      element: <ClientesPage /> },
+            { path: '/crm',           ...pagina('ClientesPage', () => import('@/features/crm/pages/ClientesPage')) },
+            { path: '/clientes',      ...pagina('ClientesPage', () => import('@/features/crm/pages/ClientesPage')) },
           ]),
           // Módulo Financeiro — o servidor pede `VER_FINANCEIRO` a todos (salvo ADMIN).
-          soComPermissao('/financeiro', [{ path: '/financeiro', element: <FinanceiroDashboardPage /> }]),
+          soComPermissao('/financeiro', [{ path: '/financeiro', ...pagina('FinanceiroDashboardPage', () => import('@/features/financeiro/pages/FinanceiroDashboardPage')) }]),
           // ─── Recursos Humanos ───────────────────────────────────────────
           // Eram três rotas planas, e `/rh/escalas` era inalcançável pela interface:
           // sem entrada no menu e sem nenhuma página a apontar-lhe. As três passam a
@@ -359,7 +295,7 @@ export const router = createBrowserRouter([
           //
           // Abre com `read:rh` (o perfil Gestor tem-na); o separador de colaboradores é que
           // se condiciona dentro da página.
-          soComPermissao('/rh', [{ path: '/rh', element: <RecursosHumanosPage /> }]),
+          soComPermissao('/rh', [{ path: '/rh', ...pagina('RecursosHumanosPage', () => import('@/features/hr/pages/RecursosHumanosPage')) }]),
           { path: '/rh/escalas',    element: <Navigate to="/rh?tab=escalas" replace /> },
           { path: '/rh/salarios',   element: <Navigate to="/rh?tab=salarios" replace /> },
 
@@ -367,7 +303,7 @@ export const router = createBrowserRouter([
           // construído. A rota redirecciona para o painel; `/permissoes`, que está em
           // `pages/settings/`, é independente e não foi afectada.
           { path: '/configuracoes', element: <Navigate to="/dashboard" replace /> },
-          { path: '/historico',     element: <HistoryPage /> },
+          { path: '/historico',     ...pagina('HistoryPage', () => import('@/features/history/pages/HistoryPage')) },
         ],
       },
     ],
@@ -375,4 +311,14 @@ export const router = createBrowserRouter([
 
   // Rota fallback
   { path: '*', element: <Navigate to="/" replace /> },
+];
+
+// Uma raiz comum, sem caminho: o sinal de «a carregar» e o ecrã de erro valem para todas.
+export const router = createBrowserRouter([
+  {
+    element: <RaizDoRouter />,
+    ErrorBoundary: ErroDaPagina,
+    HydrateFallback: PaginaAEspera,
+    children: rotas,
+  },
 ]);

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import i18n from '@/i18n';
+import i18n, { mudarIdioma } from '@/i18n';
 import { formatMoeda, formatMoedaCompacta } from './formatMoeda';
 import { formatData, formatDataRelativa } from './formatData';
 
@@ -36,7 +36,7 @@ describe('formatadores — português (o que já existia não muda)', () => {
 
 describe('formatadores — inglês', () => {
   beforeEach(async () => {
-    await i18n.changeLanguage('en');
+    await mudarIdioma('en');
   });
   afterAll(async () => {
     vi.useRealTimers();
