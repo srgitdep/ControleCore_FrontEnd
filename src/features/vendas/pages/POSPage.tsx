@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useSubseccao } from '@/router/useSubseccao';
 import { useIsMutating } from '@tanstack/react-query';
-import { Search, ShoppingCart, Plus, Minus, Trash2, RefreshCcw, CheckCircle, X, Lock, Store, History, ScanLine, ArrowLeft, ChevronUp, UserPlus, UserCheck, MessageCircleQuestion } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, Trash2, RefreshCcw, CheckCircle, X, ArrowLeft, ChevronUp, UserPlus, UserCheck, MessageCircleQuestion } from 'lucide-react';
 import { useProducts, useCategories, catalogApi, urlImagemProduto } from '@/features/produtos';
 import { usePosStore, getStockDisponivel, getStockNoutrosArmazens, mensagemDeRecusa, precoUnitarioDoItem } from '@/features/vendas';
 import type { CartResult, VendaProcessada } from '@/features/vendas';
@@ -14,6 +15,7 @@ import { useMinhaSessao, useCaixasDisponiveis, useAbrirSessao, useFecharSessao, 
 import toast from 'react-hot-toast';
 import type { Product } from '@/features/produtos';
 import { CaixasHistoricoPage } from './CaixasHistoricoPage';
+import { BarraDoPdv } from '../components/BarraDoPdv';
 import { ReceiptModal } from '../components/ReceiptModal';
 import { LeitorCameraModal } from '../components/LeitorCameraModal';
 import { IdentificarClienteModal } from '../components/IdentificarClienteModal';
@@ -24,7 +26,7 @@ import { cn, formatDataHora, formatInteiro, formatMoeda, mensagemDeErro, nomeDeE
 import { ConfirmDialog } from '@/shared/ui';
 import { jaRegistadaDiferente } from '../utils/cobranca';
 import { formatNumero2 } from '../utils/formatNumero';
-import { estadoDaSessao } from '../utils/estadoDaSessao';
+import { estadoDaSessao, type EstadoDaSessao } from '../utils/estadoDaSessao';
 import { CHAVE_PROCESSAR_VENDA } from '../hooks/useVendas';
 
 // Meio cêntimo de MZN: o backend aceita esta mesma tolerância ao comparar o pago com o
@@ -149,18 +151,11 @@ export function POSPage() {
   // (para registar troco).
   const [currentAmountPaid, setCurrentAmountPaid] = useState<number>(0);
   
-  // Abas do painel principal (Catálogo vs Histórico)
-  const [activeTab, setActiveTab] = useState<'CATALOG' | 'HISTORY'>('CATALOG');
+  // O balcão ou o histórico de sessões: escolhe-se no menu (`/vendas?tab=historico`).
+  const activeTab = useSubseccao('/vendas') === 'historico' ? 'HISTORY' : 'CATALOG';
 
-  // O carrinho é uma coluna `fixed` de altura total (≥ lg), por cima da faixa do cabeçalho: com a lista de artigos
-  // a começar abaixo do cabeçalho e dos separadores, a venda com muitas linhas deixava pouco espaço para as ver.
-  // Sendo `fixed`, não herda a margem que a Mayra aberta dá ao conteúdo — aplica-se-lhe a mesma classe.
+  // O carrinho é uma coluna `fixed` de altura total (≥ lg), ao lado da barra e dos produtos. Sendo `fixed`, não herda a margem que a Mayra aberta dá ao conteúdo — aplica-se-lhe a mesma classe.
   const margemDaMayra = classeMargemDaMayra(useCopilotStore());
-  const definirCarrinhoLateral = useUIStore((s) => s.definirCarrinhoLateral);
-  useEffect(() => {
-    definirCarrinhoLateral(activeTab === 'CATALOG');
-    return () => definirCarrinhoLateral(false);
-  }, [activeTab, definirCarrinhoLateral]);
 
   const [receiptData, setReceiptData] = useState<VendaProcessada | null>(null);
 
@@ -182,6 +177,12 @@ export function POSPage() {
   const [observacoesClose, setObservacoesClose] = useState('');
 
   const [currentSessaoId, setCurrentSessaoId] = useState<string | null>(null);
+
+  // O que o ícone do caixa mostra. `hasSession` começa a `true` para não pedir a abertura do caixa
+  // antes de o servidor responder: só com a sessão conhecida é que o caixa está mesmo aberto.
+  const estadoDoCaixa: EstadoDaSessao = hasSession
+    ? currentSessaoId ? 'aberta' : 'a_verificar'
+    : erroAVerificarSessao ? 'desconhecida' : 'sem_sessao';
 
   // Esc key handler para fechar o modal
   useEffect(() => {
@@ -258,15 +259,13 @@ export function POSPage() {
   /** `lg` é onde o carrinho volta a ser coluna fixa e este estado deixa de contar. */
   const ecraGrande = useBreakpoint('lg');
 
-  // O checkout mobile (o carrinho ocupa o ecrã inteiro abaixo de `lg`) é minimalista de propósito:
-  // sem o cabeçalho global (hambúrguer + sino) nem o cabeçalho de abas do POS por cima — incluindo
-  // o botão «Abrir Sessão», que só faz sentido no ecrã anterior (catálogo), nunca a meio do pagamento.
+  // O balcão tem a sua barra (`BarraDoPdv`) em vez do cabeçalho da aplicação; o histórico usa o de
+  // todas as páginas. Antes de pintar, para o cabeçalho não aparecer e desaparecer ao entrar.
   const definirCabecalhoOculto = useUIStore((s) => s.definirCabecalhoOculto);
-  useEffect(() => {
-    const oculto = activeTab === 'CATALOG' && carrinhoAberto && !ecraGrande;
-    definirCabecalhoOculto(oculto);
+  useLayoutEffect(() => {
+    definirCabecalhoOculto(activeTab === 'CATALOG');
     return () => definirCabecalhoOculto(false);
-  }, [activeTab, carrinhoAberto, ecraGrande, definirCabecalhoOculto]);
+  }, [activeTab, definirCabecalhoOculto]);
 
   // Um produto escolhido na pesquisa do cabeçalho (`destinoDoResultado`): procura-se na grelha,
   // onde se vê o preço e o stock desta loja antes de o juntar à venda. O parâmetro sai logo do
@@ -277,8 +276,8 @@ export function POSPage() {
     if (!aProcurar) return;
     setSearchTerm(aProcurar);
     setSelectedCategory(null);
-    setActiveTab('CATALOG');
     setCarrinhoAberto(false);
+    // Sem parâmetros, o endereço volta ao balcão.
     setParametros({}, { replace: true });
   }, [aProcurar, setSearchTerm, setSelectedCategory, setParametros]);
 
@@ -570,82 +569,23 @@ export function POSPage() {
     <div className="h-full flex flex-col bg-slate-50 overflow-hidden">
       
       {/* ── Header ──────────────────────────────────────────────────────────── */}
-      {/* No telemóvel o cabeçalho é comprimido: com o tamanho de computador sobravam
-          menos de 200 px dos 667 para os produtos, e não cabia uma linha inteira. O
-          subtítulo desaparece — a barra de navegação já diz «Ponto de Venda».
-
-          Escondido por completo no checkout mobile (carrinho a ocupar o ecrã, abaixo de
-          `lg`): é o ecrã anterior a este que mostra as abas e o botão «Abrir Sessão», não
-          o checkout — um ecrã minimalista não arrasta consigo controlos de outro ecrã. */}
-      {!(activeTab === 'CATALOG' && carrinhoAberto && !ecraGrande) && (
-      <div className={cn('bg-white border-b border-slate-200 px-4 pt-3 pb-0 shrink-0 sm:px-6 sm:pt-5', activeTab === 'CATALOG' && 'lg:mr-[420px]')}>
-        {/* O «Vendas» saiu com o subtítulo, e pela mesma razão: a barra de navegação
-            já diz «Ponto de Venda». Neste ecrã o espaço vale ainda mais — cada linha
-            recuperada no topo é uma linha de produtos a mais no telemóvel. */}
-        <div className="flex items-center justify-end gap-2 mb-2 sm:mb-4">
-          <div className="flex items-center gap-3">
-            {hasSession ? (
-              <>
-                {/* `whitespace-nowrap`: sem isto quebrava em «Sessão / Aberta» e o
-                    cabeçalho crescia uma linha no telemóvel. */}
-                <span className="whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-600 sm:px-3 sm:text-sm">
-                  {t('pdv.sessao_aberta')}
-                </span>
-              </>
-            ) : erroAVerificarSessao ? (
-              <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-800 sm:text-sm" role="alert">
-                <span>{t('pdv.erro_verificar_sessao')}</span>
-                <button
-                  onClick={() => verificarSessaoDeNovo()}
-                  disabled={aVerificarSessao}
-                  className="font-semibold underline underline-offset-2 disabled:opacity-50"
-                >
-                  {t('pdv.tentar_de_novo')}
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setShowOpenSessionModal(true)}
-                className="bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-              >
-                {t('pdv.abrir_sessao')}
-              </button>
-            )}
-          </div>
+      {/* Escondida no checkout do telemóvel (o carrinho ocupa o ecrã inteiro, abaixo de `lg`): um
+          ecrã de pagamento não arrasta consigo a pesquisa nem o caixa do ecrã anterior. */}
+      {activeTab === 'CATALOG' && !(carrinhoAberto && !ecraGrande) && (
+        <div className="lg:mr-[420px]">
+          <BarraDoPdv
+            pesquisa={searchTerm}
+            aoPesquisar={setSearchTerm}
+            temCamara={temCamara}
+            aoLerCodigo={() => setLeitorAberto(true)}
+            caixa={estadoDoCaixa}
+            aoCarregarNoCaixa={() =>
+              hasSession ? setShowCloseSessionModal(true) : setShowOpenSessionModal(true)
+            }
+            aoTentarDeNovo={() => void verificarSessaoDeNovo()}
+            aTentarDeNovo={aVerificarSessao}
+          />
         </div>
-
-        <div className="flex gap-1 relative">
-          <button
-            onClick={() => setActiveTab('CATALOG')}
-            className={cn(
-              // `whitespace-nowrap`: «Ponto de Venda» quebrava em duas linhas e os
-              // separadores ficavam com o dobro da altura.
-              'flex items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 transition-all duration-150 -mb-px sm:px-4 sm:py-3',
-              activeTab === 'CATALOG'
-                ? 'border-slate-900 text-slate-900'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            )}
-          >
-            <Store size={16} />
-            {t('pdv.tab_pdv')}
-          </button>
-          <button
-            onClick={() => setActiveTab('HISTORY')}
-            className={cn(
-              // `whitespace-nowrap`: «Ponto de Venda» quebrava em duas linhas e os
-              // separadores ficavam com o dobro da altura.
-              'flex items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 transition-all duration-150 -mb-px sm:px-4 sm:py-3',
-              activeTab === 'HISTORY'
-                ? 'border-slate-900 text-slate-900'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            )}
-          >
-            <History size={16} />
-            {t('pdv.tab_historico')}
-          </button>
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-slate-200" />
-        </div>
-      </div>
       )}
 
       {/* ── Tab Content ──────────────────────────────────────────────────────â”€ */}
@@ -656,39 +596,7 @@ export function POSPage() {
           <div className="relative flex h-full w-full overflow-hidden">
             <div className="flex-1 flex flex-col overflow-hidden relative lg:mr-[420px]">
               
-              {/* Search Header */}
-              <div className="bg-white p-4 shadow-sm z-10 border-b border-gray-100">
-                <div className="relative max-w-2xl mx-auto flex items-center gap-4">
-                  <div className="relative w-full">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
-                    <input 
-                      type="text" 
-                      placeholder={t('pdv.pesquisar')}
-                      className="w-full pl-12 pr-4 py-3 bg-gray-100/80 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-sm"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                  </div>
-
-                  {/* Sempre visível, mesmo sem câmara: escondê-lo tornava a
-                      funcionalidade invisível num computador sem webcam, e
-                      indistinguível de não existir. Sem câmara abre na entrada manual do
-                      código, que serve para embalagens rasgadas e códigos gastos. */}
-                  <button
-                    onClick={() => setLeitorAberto(true)}
-                    className="flex shrink-0 items-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-sm shadow-blue-200 transition-colors hover:bg-blue-700"
-                    title={
-                      temCamara
-                        ? t('pdv.ler_codigo_titulo_camara')
-                        : t('pdv.ler_codigo_titulo_sem_camara')
-                    }
-                  >
-                    <ScanLine className="h-5 w-5" />
-                    <span className="hidden sm:inline">{t('pdv.ler_codigo')}</span>
-                  </button>
-              </div>
-            </div>
-            <div className="bg-white border-b border-gray-100 px-6 py-3 flex gap-3 overflow-x-auto hide-scrollbar shrink-0">
+            <div className="bg-white border-b border-gray-100 px-3 pb-3 pt-1 flex gap-2 overflow-x-auto hide-scrollbar shrink-0 sm:px-6">
               <button
                 onClick={() => setSelectedCategory(null)}
                 className={`px-6 py-2 rounded-full whitespace-nowrap text-sm font-semibold transition-all ${
@@ -772,8 +680,8 @@ export function POSPage() {
             <ShoppingCart className="h-6 w-6 text-blue-600" />
             <span className="hidden sm:inline">{t('pdv.carrinho')}</span>
           </h2>
-          {/* Deslizável no telemóvel: os três botões de sessão mais o contador não cabem
-              em 375 px, e sem isto o «Fechar» ficava cortado no bordo do ecrã. */}
+          {/* Deslizável no telemóvel: os botões do caixa mais o contador podem não caber em
+              375 px. Fechar o caixa é no ícone da `BarraDoPdv`. */}
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto hide-scrollbar">
             {hasSession && (
               <>
@@ -792,14 +700,6 @@ export function POSPage() {
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {t('pdv.reforco')}
-                </button>
-                <button 
-                  onClick={() => setShowCloseSessionModal(true)}
-                  className="bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 text-xs font-bold px-3 h-11 shrink-0 rounded-lg flex items-center gap-1 transition-colors sm:h-auto sm:py-1.5"
-                  title={t('pdv.fechar_titulo')}
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  {t('pdv.fechar')}
                 </button>
               </>
             )}
@@ -1156,7 +1056,8 @@ export function POSPage() {
       </div>
 
       {/* ──â”€ Open Session Modal ──â”€ */}
-      {showOpenSessionModal && (
+      {/* Só no balcão: quem vai ao histórico não precisa de caixa aberto. */}
+      {showOpenSessionModal && activeTab === 'CATALOG' && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-200 relative">
             

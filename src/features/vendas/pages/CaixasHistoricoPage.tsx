@@ -72,10 +72,9 @@ export function CaixasHistoricoPage() {
   };
 
   return (
-    // Este componente é montado dentro do separador «Histórico» do POS, que já tem o
-    // seu `<h1>Vendas</h1>` — dois `<h1>` na mesma página são ambíguos para um leitor
-    // de ecrã. A rota `/sessoes-historico`, que o mostrava como página autónoma, saiu:
-    // era a mesma vista em dois lugares, alcançável só pelo menu.
+    // Este componente é a sub-secção «Histórico de Sessões» do PDV (`/vendas?tab=historico`).
+    // A rota `/sessoes-historico`, que o mostrava como página autónoma, encaminha para lá:
+    // era a mesma vista em dois lugares.
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
