@@ -47,7 +47,7 @@ Interface web responsiva que alimenta o sistema **ControlBusiness** (antes Contr
 src/
 ├── app/layout/               # AppLayout, Sidebar, Header
 ├── router/                   # Rotas, ProtectedRoute e a permissão de cada página
-├── features/                 # Uma pasta por área (40): produtos, stock, vendas, crm,
+├── features/                 # Uma pasta por área (42): produtos, stock, vendas, crm,
 │   └── produtos/             #   financeiro, compra-facil, estafeta-app, ai-copilot…
 │       ├── api/              # Chamadas à API
 │       ├── components/
@@ -58,10 +58,12 @@ src/
 ├── shared/
 │   ├── config/               # axios (cookies, refresh, língua) e endereços da API
 │   ├── exportacao/           # MenuExportar: PDF, Excel, CSV, imprimir e partilhar
+│   ├── pwa/                  # Instalar como aplicação: gestão e estafeta
 │   ├── hooks/ · utils/       # useBreakpoint, formatMoeda, diaDeMaputo…
 │   └── ui/                   # Button, ResponsiveTable, Tabs, ConfirmDialog, mapa…
 ├── i18n/                     # Configuração e teste de paridade das línguas
 ├── locales/{pt,en,zh}/       # Um ficheiro por área
+├── seo/                      # Páginas públicas geradas em HTML, sitemap e metadados
 └── pages/                    # Landing, preços e configurações
 ```
 
@@ -72,7 +74,7 @@ Nem todas as áreas têm todas as pastas.
 ## 🚀 Instalação e Execução
 
 ### Pré-requisitos
-- Node.js v20+
+- Node.js v22
 - Backend ControlBusiness API a correr em `http://localhost:3100`
 
 ### 1. Instalar dependências
@@ -108,11 +110,23 @@ Aplicação disponível em: **http://localhost:5273**
 3. No POS, toca em **Ler código** e aponta a câmara ao produto
 4. Confirma a quantidade e toca em **Adicionar**
 
-É tudo. Não há aplicação para instalar, nem configuração, nem avisos para aceitar.
+É tudo. Não é preciso instalar nada, nem configurar, nem aceitar avisos.
 
 Funciona porque produção é servida em **HTTPS** (Vercel no frontend, Fly.io na API), e o
 HTTPS é a única condição que a câmara exige. Nada de especial é preciso fazer: já está
 satisfeita.
+
+### Instalar como aplicação (opcional)
+
+A gestão e o PDV podem instalar-se, com ícone próprio e em ecrã inteiro. Depois de entrar:
+
+- **Android e computador (Chrome ou Edge):** no menu lateral, **Instalar**. Se o cartão já foi fechado, a opção está
+  no menu do utilizador, em baixo.
+- **iPhone (Safari):** Partilhar → **Adicionar ao ecrã principal**.
+
+Continua a precisar de internet: sem ela aparece um aviso, e o sistema volta a abrir quando a ligação regressa. Ao
+abrir a aplicação, pede-se a entrada. O estafeta tem uma aplicação própria, em `/estafeta`. Como funciona:
+[TRD](Docs/TRD.md) §2.u.
 
 ### Em desenvolvimento — porque é que aqui dá trabalho
 
@@ -210,8 +224,8 @@ Em [`src/shared/config/axios.ts`](src/shared/config/axios.ts):
 - **Língua:** `Accept-Language` leva a língua activa, para as mensagens do servidor virem nela.
 - **Assinatura bloqueada e senha provisória:** um `403` próprio leva ao ecrã certo.
 
-No `sessionStorage` ficam só os dados do utilizador (nome, cargo, permissões), para desenhar o menu. Quem
-autoriza é sempre o servidor. Em produção a API sai por `/api/v1`, na origem da página: ver [DEPLOY.md](DEPLOY.md).
+No `sessionStorage` ficam os dados do utilizador (nome, cargo, permissões), para desenhar o menu, e a venda em
+curso no PDV, até acabar ou a pessoa sair. Quem autoriza é sempre o servidor. Em produção a API sai por `/api/v1`, na origem da página: ver [DEPLOY.md](DEPLOY.md).
 
 ---
 
@@ -238,7 +252,8 @@ sempre). A fonte única, para o menu e para as rotas, é
 | `/historico` | Histórico | todos |
 | `/empresas` · `/modulos` · `/adesoes` | Gestão da plataforma | só SUPER_ADMIN |
 
-Fora do ERP: `/` e `/precos` (site), `/login`, `/loja` (Compra Fácil), `/mercado`, `/fornecedor` (portal do
+Fora do ERP: o site (`/`, `/precos`, `/en`, `/zh`, páginas de conteúdo, `/termos` e `/privacidade`; a lista está em
+[`src/seo/paginas.ts`](src/seo/paginas.ts)), `/login`, `/loja` (Compra Fácil), `/mercado`, `/fornecedor` (portal do
 fornecedor) e `/estafeta` (aplicação do estafeta, instalável).
 
 O separador vai no endereço: `/stock?tab=categorias&categoria=<id>` abre os produtos dessa categoria.
@@ -261,10 +276,10 @@ O separador vai no endereço: `/stock?tab=categorias&categoria=<id>` abre os pro
 
 ```bash
 npm run dev        # Servidor de desenvolvimento (HMR)
-npm run build      # Build de produção (tsc + vite build)
+npm run build      # Build de produção (tsc, vite build e páginas públicas em HTML)
 npm run preview    # Preview do build
 npm run lint       # Oxlint
-npm test           # Vitest (54 ficheiros, 697 testes a 2026-12-28)
+npm test           # Vitest (70 ficheiros, 834 testes a 2026-12-30)
 npm run dev:infisical   # Desenvolvimento com os segredos partilhados no Infisical
 ```
 

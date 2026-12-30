@@ -3317,7 +3317,7 @@ esse merge trouxe.
   >
   > **Cuidado.** O *worker* da gestão é também o que recebe os avisos *push* dela; dois com o âmbito `/` substituíam-se um ao outro. Ao mudar `sem-ligacao.html`, subir a versão em `sistema-sw.js`. A sessão vive em `sessionStorage`: ao abrir a aplicação instalada, pede-se a entrada. A loja e o portal do fornecedor não se instalam (§4.8, pergunta 2).
   >
-  > **Verificação.** 70 ficheiros (834 testes), lint, tipos e compilação. No Chrome, com a API simulada: cumpre os critérios de instalação, sem rede mostra o aviso, em português e em chinês, e volta sozinha. **Não testei** a instalação num telemóvel verdadeiro, Android ou iPhone, nem um aviso *push* recebido na aplicação instalada.
+  > **Verificação.** 70 ficheiros (834 testes), lint, tipos e compilação. No Chrome, com a API simulada: cumpre os critérios de instalação, sem rede mostra o aviso, em português e em chinês, e volta sozinha. Repetido no site depois de publicar, com a API simulada. **Não testei** a instalação num telemóvel verdadeiro, Android ou iPhone, nem um aviso *push* recebido na aplicação instalada.
   >
   > **Notas de deploy.** Só frontend, sem migração.
 
