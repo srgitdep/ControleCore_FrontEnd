@@ -3236,6 +3236,17 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. Textos revistos e confirmados pelo utilizador em 2026-12-30, incluindo a ajuda a carregar os produtos, a formação na primeira loja, a demonstração de meia hora e a instalação local por proposta.
 
+### Fase 150 — PDV: pesquisa do cabeçalho, quebras de rede e versões novas (30 Dez 2026)
+
+- **2026-12-30 · [FE] · Antonio Mambo** — `fix/pdv-pesquisa-e-versao-nova`
+  - fix(pesquisa): um produto escolhido na pesquisa do cabeçalho levava a `/stock`, que o Operador de Caixa não abre: via «Sem permissão» e o PDV montava-se de novo. No PDV, o produto passa a procurar-se na própria grelha. Os resultados que a pessoa não pode abrir deixam de aparecer.
+  - fix(pos): uma verificação da sessão que falhasse por rede mostrava o caixa como fechado, embora continuasse aberto no servidor.
+  - fix(router): depois de uma publicação, uma página nova recarrega sozinha em vez de mostrar «Não foi possível abrir esta página». Com uma venda a meio, o ecrã e o aviso continuam, para não se perder o carrinho.
+
+  > **Verificação.** 63 ficheiros (784 testes), tipos, lint e compilação. No Chrome, com a API simulada, os mesmos seis cenários na versão publicada (que falhava) e nesta. **Não testei** na Vercel depois de publicar, num telemóvel, nem com um caixa real.
+  >
+  > **Notas de deploy.** Só frontend. Quem tiver o sistema aberto quando isto for publicado ainda tem a versão antiga: precisa de recarregar uma última vez à mão.
+
 ---
 
 ## 3. Backlog — Por Fazer
