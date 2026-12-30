@@ -29,7 +29,8 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       ...(comHttps ? [basicSsl()] : []),
 
-      // A PWA do estafeta (plano §4.5, D6) — só dela. O ControlBusiness, a loja e o portal não são PWA.
+      // A PWA do estafeta (plano §4.5, D6) — só dela. O ControlBusiness tem a sua, sem este plugin
+      // (`public/sistema-sw.js`, `src/shared/pwa`); a loja e o portal não são PWA.
       //  - `manifest: false` e `injectRegister: false`: o manifest é `public/estafeta.webmanifest` e liga-se (e o
       //    service worker regista-se, com âmbito `/estafeta/`) só quando a aplicação do estafeta monta —
       //    ver `features/estafeta-app/pwa.ts`. Sem isto o plugin metia o manifest e um worker de âmbito `/` em

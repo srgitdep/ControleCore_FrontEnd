@@ -1,7 +1,7 @@
 /*
  * Os avisos push (plano §4.8, D7): mostrar o aviso e abrir o destino. Sem `fetch` e sem cache — nunca
- * guarda páginas nem toca na API. O worker do estafeta importa este ficheiro (`vite.config.ts`); a loja e
- * a gestão registam-no directamente, com os âmbitos `/loja/` e `/`.
+ * guarda páginas nem toca na API. O worker do estafeta (`vite.config.ts`) e o
+ * da gestão (`sistema-sw.js`) importam este ficheiro; a loja regista-o directamente, com o âmbito `/loja/`.
  */
 self.addEventListener('push', (evento) => {
   let aviso = {};

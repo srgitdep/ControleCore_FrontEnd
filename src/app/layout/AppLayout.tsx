@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useUIStore } from '@/shared/hooks';
+import { ligarPwa } from '@/shared/pwa/ligarPwa';
+import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
 import { cn } from '@/shared/utils';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -23,6 +25,9 @@ export function AppLayout() {
   // Só a partir de `md`: abaixo disso a Mayra ocupa o ecrã inteiro, e reservar-lhe
   // margem deixaria o conteúdo sem largura nenhuma.
   const margemDaMayra = classeMargemDaMayra(useCopilotStore());
+
+  // A gestão e o PDV instalam-se como aplicação; o site público e a loja, não.
+  useEffect(() => ligarPwa(PWA_DO_SISTEMA), []);
 
   // Fecha o drawer mobile em cada mudança de rota (UX: evita menu aberto após navegar)
   useEffect(() => {

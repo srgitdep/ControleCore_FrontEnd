@@ -5,6 +5,8 @@
  * isso o telemóvel continuava a mostrar os avisos de quem saiu — no estafeta, com a morada do cliente.
  */
 
+import { aplicacaoInstalada, eIos } from '@/shared/pwa/instalacao';
+
 export interface PushDoAparelho {
   /** O worker que recebe os avisos e o seu âmbito: separado por tipo de utilizador. */
   worker: string;
@@ -42,11 +44,6 @@ export function mesmaChave(actual: ArrayBuffer | null | undefined, chave: string
 }
 
 const suportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-
-// O iPad apresenta-se como Mac; o ecrã táctil distingue-o.
-const eIos = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const instalada = () => window.matchMedia('(display-mode: standalone)').matches;
 
 async function registo(push: PushDoAparelho): Promise<ServiceWorkerRegistration | undefined> {
   const todos = await navigator.serviceWorker.getRegistrations();
@@ -88,7 +85,7 @@ async function subscrever(push: PushDoAparelho, chave: string): Promise<void> {
 export async function consultarPush(push: PushDoAparelho): Promise<EstadoDoPush> {
   const chave = await push.chave();
   if (!chave) return 'desligado';
-  if (!suportado()) return push.instalavel && eIos() && !instalada() ? 'instalar' : 'sem_suporte';
+  if (!suportado()) return push.instalavel && eIos() && !aplicacaoInstalada() ? 'instalar' : 'sem_suporte';
   if (Notification.permission === 'denied') return 'recusado';
   if (Notification.permission !== 'granted') return 'por_pedir';
   if (!(await (await registo(push))?.pushManager.getSubscription())) return 'por_pedir';
