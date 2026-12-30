@@ -10,15 +10,8 @@ interface UIState {
   isSidebarCollapsed: boolean;
   toggleSidebarCollapse: () => void;
 
-  // O carrinho do POS ocupa a coluna da direita em toda a altura do ecrã (>= lg), por cima da faixa do cabeçalho.
-  // O cabeçalho é `fixed` e não vê o POS, por isso encurta-se por aqui para não ficar por baixo do carrinho.
-  carrinhoLateralActivo: boolean;
-  definirCarrinhoLateral: (activo: boolean) => void;
-
-  // O cabeçalho é `fixed`, por cima de qualquer ecrã — inclusive o carrinho/checkout do POS no
-  // telemóvel, que o cobre como um overlay de ecrã inteiro. Um ecrã pode pedir para o esconder
-  // por completo quando não há espaço nem necessidade dele (o checkout mobile do POS é o caso
-  // de origem: minimalista, sem hambúrguer nem sino por cima do próprio fluxo de pagamento).
+  // Um ecrã pode pedir para esconder o cabeçalho da aplicação. É o caso do PDV, que tem a sua
+  // barra (`BarraDoPdv`) para o espaço ficar para os produtos.
   cabecalhoOculto: boolean;
   definirCabecalhoOculto: (oculto: boolean) => void;
 }
@@ -26,15 +19,12 @@ interface UIState {
 export const useUIStore = create<UIState>((set) => ({
   isMobileMenuOpen: false,
   isSidebarCollapsed: false,
-  carrinhoLateralActivo: false,
   cabecalhoOculto: false,
 
   toggleMobileMenu: () =>
     set((state) => ({ isMobileMenuOpen: !state.isMobileMenuOpen })),
 
   closeMobileMenu: () => set({ isMobileMenuOpen: false }),
-
-  definirCarrinhoLateral: (activo) => set({ carrinhoLateralActivo: activo }),
 
   definirCabecalhoOculto: (oculto) => set({ cabecalhoOculto: oculto }),
 

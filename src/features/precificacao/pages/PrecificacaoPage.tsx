@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSubseccao } from '@/router/useSubseccao';
 import { Check, Loader2, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatData, formatMoeda } from '@/shared/utils';
@@ -749,45 +749,14 @@ function SeparadorHistorico() {
   );
 }
 
-const SEPARADORES = [
-  'politicas',
-  'simulacao',
-  'excecoes',
-  'reprecificacao',
-  'simulacaoEmLote',
-  'historico',
-] as const;
-type Separador = (typeof SEPARADORES)[number];
-
 export function PrecificacaoPage() {
   const { t } = useTranslation('precificacao');
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  // A notificação de um preço pendente leva a ?tab=excecoes; um valor inválido ou ausente
-  // cai nas políticas, o separador de leitura.
-  const doUrl = searchParams.get('tab');
-  const separador: Separador = SEPARADORES.includes(doUrl as Separador)
-    ? (doUrl as Separador)
-    : 'politicas';
-
-  const mudarSeparador = (novo: Separador) => setSearchParams({ tab: novo }, { replace: true });
+  // A notificação de um preço pendente leva a ?tab=excecoes.
+  const separador = useSubseccao('/precificacao');
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
       <h1 className="text-lg font-bold text-slate-900">{t('titulo')}</h1>
-
-      <div className="flex gap-2 overflow-x-auto border-b border-slate-200">
-        {SEPARADORES.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => mudarSeparador(s)}
-            className={`shrink-0 px-3 py-2 text-sm font-semibold ${separador === s ? 'border-b-2 border-blue-600 text-blue-600' : 'text-slate-500'}`}
-          >
-            {t(`separador.${s}`)}
-          </button>
-        ))}
-      </div>
 
       {separador === 'politicas' && <SeparadorPoliticas />}
       {separador === 'simulacao' && <SeparadorSimulacao />}

@@ -1,7 +1,6 @@
 {
   "titulo": "Company Settings",
   "separadores": {
-    "etiqueta": "Settings sections",
     "geral": "General",
     "permissoes": "Permissions"
   },

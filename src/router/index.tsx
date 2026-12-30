@@ -289,10 +289,10 @@ const rotas: RouteObject[] = [
           { path: '/fornecedores/:organizacaoId/vitrine', ...pagina('FornecedorVitrinePage', () => import('@/features/fornecedores/pages/FornecedorVitrinePage')) },
 
           // ─── Vendas ─────────────────────────────────────────────────────
-          // `/sessoes-historico` era o mesmo componente que o POS já monta no seu
-          // separador «Histórico», e só era alcançável pelo menu.
+          // `/sessoes-historico` era o mesmo componente que o PDV já monta na sua
+          // sub-secção «Histórico de Sessões».
           soComPermissao('/vendas', [{ path: '/vendas', ...pagina('POSPage', () => import('@/features/vendas/pages/POSPage')) }]),
-          { path: '/sessoes-historico', element: <Navigate to="/vendas" replace /> },
+          { path: '/sessoes-historico', element: <Navigate to="/vendas?tab=historico" replace /> },
 
           soComPermissao('/lojas', [{ path: '/lojas', ...pagina('LojasPage', () => import('@/features/lojas/pages/LojasPage')) }]),
           soComPermissao('/crm', [

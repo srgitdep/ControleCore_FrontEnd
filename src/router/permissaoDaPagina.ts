@@ -48,7 +48,7 @@ export type PaginaComPermissao = keyof typeof PERMISSAO_DA_PAGINA;
 
 /**
  * Quem abre as Configurações da Empresa — a mesma regra no menu (`Sidebar.tsx`), na rota
- * (`router/index.tsx`) e nos separadores (`separadoresDasConfiguracoes.ts`).
+ * (`router/index.tsx`) e nas sub-secções (`subseccoes.ts`).
  *
  * Fica fora de `PERMISSAO_DA_PAGINA` porque também abre pelo cargo: o gestor escolhe lá o seu
  * relatório diário, que o servidor aceita pelo cargo (`RolesGuard`).

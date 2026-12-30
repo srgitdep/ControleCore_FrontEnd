@@ -153,7 +153,7 @@ export function UsersPage() {
 
   return (
     <div className="space-y-6">
-      {/* «Lista de Utilizadores» repetia o «Utilizadores» do cabeçalho da aplicação.
+      {/* «Lista de Utilizadores» repetia o «Utilizadores» do menu lateral.
           O total fica: é dado. */}
       <BarraDaPagina
         resumo={t('pagina.resumo', { count: filteredUsers?.length || 0 })}

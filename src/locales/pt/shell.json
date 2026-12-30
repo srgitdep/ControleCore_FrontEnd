@@ -48,25 +48,6 @@
     "erro_terminar": "Erro ao terminar sessão."
   },
   "cabecalho": {
-    "titulo": {
-      "dashboard": "Dashboard",
-      "stock": "Produtos & Stock",
-      "armazens": "Armazéns",
-      "compras": "Compras",
-      "requisicoes": "Requisições de Compra",
-      "conferencia": "Conferência",
-      "vendas": "Ponto de Venda",
-      "lojas": "Lojas & Caixas",
-      "crm": "CRM",
-      "financeiro": "Financeiro",
-      "rh": "Recursos Humanos",
-      "ecommerce": "E-Commerce",
-      "empresas": "Empresas",
-      "utilizadores": "Utilizadores",
-      "permissoes": "Permissões",
-      "configuracoesEmpresa": "Configurações da Empresa",
-      "historico": "Histórico no Sistema"
-    },
     "abrir_menu": "Abrir menu de navegação",
     "alertas": "Alertas",
     "sem_alertas": "Sem alertas activos.",
@@ -82,7 +63,6 @@
   },
   "ecommerce": {
     "abas": {
-      "etiqueta": "Secções do E-Commerce",
       "pedidos": "Pedidos Compra Fácil",
       "entregas": "Entregas",
       "estafetas": "Estafetas",

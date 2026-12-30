@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
 import {
   ShoppingBag,
   ShoppingCart,
@@ -8,13 +7,10 @@ import {
   Sparkles,
   PackageCheck,
   Loader2,
-  PackageX,
   Send,
   Gavel,
   MessageSquare,
   UserCheck,
-  FileSpreadsheet,
-  ShieldCheck,
   FileEdit,
   History,
   XCircle,
@@ -36,9 +32,9 @@ import {
 } from '../api/purchases.api';
 import type { PurchaseOrder, SugestaoCompra } from '../api/purchases.api';
 import { FornecedoresTab } from '@/features/fornecedores';
-import { Tabs, type TabDefinition } from '@/shared/ui';
+import { useSubseccao } from '@/router/useSubseccao';
 import { MenuExportar } from '@/shared/exportacao';
-import { usePermissions, useAuth } from '@/features/auth';
+import { useAuth } from '@/features/auth';
 import { cn, formatData, formatMoeda, mensagemDeErro } from '@/shared/utils';
 import { RecebimentoModal } from '../components/RecebimentoModal';
 import { RececoesModal } from '../components/RececoesModal';
@@ -52,11 +48,6 @@ import { QualificacaoTab } from '@/features/b2b';
 import { CriarAvisoModal } from '../components/CriarAvisoModal';
 import { AlterarLinhasPedidoModal } from '../components/AlterarLinhasPedidoModal';
 import { VersoesPedidoModal } from '../components/VersoesPedidoModal';
-
-// «qualificacao» vive aqui e não numa entrada de menu própria: é a fila de fornecedores
-// por verificar, e quem a trata é quem trata de fornecedores. Uma entrada de menu para
-// uma tarefa que se faz uma vez por semana seria uma entrada que ninguém abre.
-type Aba = 'pedidos' | 'reposicao' | 'expedicoes' | 'catalogo' | 'fornecedores' | 'qualificacao';
 
 /**
  * A secção Compras: pedidos e fornecedores.
@@ -79,51 +70,11 @@ type Aba = 'pedidos' | 'reposicao' | 'expedicoes' | 'catalogo' | 'fornecedores' 
 export function PurchasesPage() {
   const { t } = useTranslation('compras');
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { hasPermission } = usePermissions();
   // Serve só para avisar, antes de decidir, que a aprovação vai ser uma auto-aprovação.
   // Quem decide mesmo é o backend, que a marca como excepção de segregação de funções.
   const utilizadorId = useAuth().user?.id;
 
-  // As rotas de fornecedor exigem `VER_FORNECEDOR`, as de compras `GERIR_COMPRAS`. Um
-  // perfil com uma e não a outra veria o separador falhar com 403 — melhor não o
-  // mostrar do que mostrar um erro.
-  const podeVerFornecedores = hasPermission('read', 'fornecedores');
-
-  // A fila de verificação exige `read:vitrines` — a permissão do módulo B2B. Um perfil com
-  // acesso a fornecedores mas sem ela veria o separador falhar com 403; melhor não o
-  // mostrar do que mostrar um erro.
-  const podeQualificar = hasPermission('read', 'vitrines');
-
-  const ABAS: TabDefinition<Aba>[] = [
-    { id: 'pedidos', label: t('pagina.aba_pedidos'), icon: ShoppingCart },
-    // A seguir aos pedidos, e antes dos fornecedores: é o que se consulta para
-    // decidir o que encomendar. Estava atrás de um botão que abria um diálogo — uma
-    // lista de rupturas que é preciso saber procurar não é uma lista que alguém veja.
-    { id: 'reposicao', label: t('pagina.aba_reposicao'), icon: PackageX },
-    // A seguir ao que se vai encomendar vem o que já vem a caminho. Responde a «o que
-    // chega esta semana» — pergunta que antes só tinha resposta abrindo cada ordem uma
-    // a uma e adivinhando pela data prevista.
-    { id: 'expedicoes', label: t('pagina.aba_expedicoes'), icon: Truck },
-    // O catálogo vem antes dos fornecedores porque é sobre o que eles vendem, e a
-    // pergunta «a que preço?» faz-se mais vezes do que «quem é este fornecedor?».
-    ...(podeVerFornecedores
-      ? [
-          { id: 'catalogo' as Aba, label: t('pagina.aba_catalogo'), icon: FileSpreadsheet },
-          { id: 'fornecedores' as Aba, label: t('pagina.aba_fornecedores'), icon: Truck },
-        ]
-      : []),
-    // Por último: é a tarefa menos frequente, e a única que trata de fornecedores que
-    // ainda não são fornecedores de ninguém. Um fornecedor auto-registado não tem relação
-    // com nenhuma empresa e por isso não aparece no separador Fornecedores — sem esta fila
-    // submeteria o alvará e ficaria à espera para sempre.
-    ...(podeQualificar
-      ? [{ id: 'qualificacao' as Aba, label: t('pagina.aba_qualificacao'), icon: ShieldCheck }]
-      : []),
-  ];
-
-  const doUrl = searchParams.get('tab');
-  const aba: Aba = ABAS.some((a) => a.id === doUrl) ? (doUrl as Aba) : 'pedidos';
+  const aba = useSubseccao('/compras');
 
   const [aReceber, setAReceber] = useState<PurchaseOrder | null>(null);
   const [aVerRececoes, setAVerRececoes] = useState<PurchaseOrder | null>(null);
@@ -248,8 +199,8 @@ export function PurchasesPage() {
 
   return (
     <div className="space-y-6">
-      {/* O nome e a descrição saíram: o cabeçalho da aplicação já diz «Compras», e os
-          separadores abaixo dizem o resto. Sobram as acções, encostadas à direita. */}
+      {/* O nome e a descrição saíram: o menu lateral já diz «Compras» e a sub-secção
+          aberta. Sobram as acções, encostadas à direita. */}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {aba === 'pedidos' && (
           <div className="flex flex-wrap gap-2">
@@ -273,14 +224,6 @@ export function PurchasesPage() {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <Tabs
-          tabs={ABAS}
-          active={aba}
-          onChange={(id) => setSearchParams({ tab: id }, { replace: true })}
-          label={t('pagina.titulo_abas')}
-          className="px-4"
-        />
-
         <div className="p-4 sm:p-6">
           {aba === 'reposicao' && (
             <SugestoesDeCompra onCriarPedido={daSugestaoParaPedido} />

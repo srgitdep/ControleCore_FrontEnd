@@ -6,7 +6,7 @@ export function CustomersList() {
 
   return (
     <div className="space-y-6">
-      {/* O cabeçalho da aplicação já diz «CRM». */}
+      {/* O menu lateral já diz «CRM». */}
       <div className="flex items-center justify-end">
         <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
           {t('clientes.novo')}

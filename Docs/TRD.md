@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-30
-> (até à Fase 155). Uma dependência
+> (até à Fase 156). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -148,6 +148,15 @@ ao submeter.
 
 ---
 
+### 2.t Menu com sub-secções e barra do PDV (Fase 156, 30/12/2026)
+
+- **Uma só lista.** `src/router/subseccoes.ts` diz, por página, que sub-secções existem, com o nome, o ícone e quem as vê. O menu desenha-as e a página lê a aberta com `useSubseccao('/pagina')`. Acrescentar uma sub-secção é acrescentar uma linha lá e o bloco na página: não há barras de separadores nas páginas.
+- **No endereço.** A aberta está em `?tab=<id>`, por isso abre-se por ligação e o «voltar» funciona. Um `?tab=` desconhecido, ou que o cargo não vê, abre a primeira permitida. A ficha de um cliente é `/crm?cliente=<id>`.
+- **Menu (`app/layout/MenuDeSeccoes.tsx`).** Carregar numa secção com sub-secções só a expande ou recolhe; abre uma de cada vez e a actual abre-se sozinha. Com uma só sub-secção visível, a entrada é uma ligação simples. Recolhido, as sub-secções abrem num painel ao lado. As entradas estão em `app/layout/menu.ts`.
+- **Cabeçalho da aplicação.** Só tem a pesquisa global e o sino. O nome da página é o menu que o diz, e a língua está no menu do utilizador, ao fundo do menu lateral.
+- **PDV (`BarraDoPdv`).** O balcão esconde o cabeçalho (`useUIStore.cabecalhoOculto`) e usa uma só barra: menu, pesquisa de produtos, leitor de código e caixa. O ícone do caixa (`IconeDoCaixa`) abre e fecha o caixa: verde e com a gaveta aberta, vermelho e fechado, amarelo quando não se conseguiu saber o estado.
+- **Mayra no menu.** `podeUsarMayra` (`features/ai-copilot/utils/acesso.ts`): administrador da empresa, gestor e Super Admin. É uma regra do ecrã: os endpoints `/copilot` ainda não verificam o cargo.
+
 ### 2.u Gestão e PDV instaláveis (Fase 155, 30/12/2026)
 
 - **Duas aplicações no mesmo domínio.** A do estafeta (`/estafeta.webmanifest`, `/sw.js`, âmbito `/estafeta/`) e a da gestão e do PDV (`/sistema.webmanifest`, `/sistema-sw.js`, âmbito `/`). Os âmbitos sobrepõem-se e ganha o mais específico: nas páginas `/estafeta` manda o *worker* do estafeta. A loja e o portal do fornecedor não se instalam.
@@ -193,9 +202,9 @@ ao submeter.
 ### 2.y Layout do POS e do menu (Fase 51, 13/10/2026)
 
 - **Topos em ecrã estreito (Fase 142):** um topo que ponha o `SelectorIdioma` na mesma linha que botões usa `compacto` (só o ícone abaixo de 640px, com o `<select>` transparente por cima). O que não couber muda de sítio, não se esconde: no sítio público, «Entrar» vai para o menu até aos 480px. **Ao medir**, comparar com a largura do aparelho e não com `innerWidth`: num telemóvel a janela cresce com o conteúdo e o excesso não se nota.
-- **POS:** em ≥ `lg` o carrinho é `fixed` de altura total à direita (420 px); `POSPage` regista-o em `useUIStore.carrinhoLateralActivo` e o `Header` (também `fixed`) encurta-se com `lg:right-[420px]`. O carrinho, sendo `fixed`, não herda a margem do conteúdo: aplica-se-lhe `classeMargemDaMayra` só quando `useBreakpoint('lg')`.
+- **POS:** em ≥ `lg` o carrinho é `fixed` de altura total à direita (420 px); a barra do PDV fica na coluna dos produtos (Fase 156). O carrinho, sendo `fixed`, não herda a margem do conteúdo: aplica-se-lhe `classeMargemDaMayra` só quando `useBreakpoint('lg')`.
 - **Comparação de fornecedores (Fase 55):** `features/compras/components/ComparacaoFornecedores.tsx` dentro do `CriarPedidoModal`; os cursores de pesos recalculam (com *debounce*) sem gravar e `useQuery` usa a chave das linhas + pesos. O seletor do modal lista todos os fornecedores (desactiva os que `podeComprarAoEstado` recusa).
-- **Sino do cabeçalho (Fase 53):** um só `SinoDeNotificacoes`; os alertas de reposição entram pela prop `secaoExtra` e somam-se ao número. **Tabelas:** o `data` e as `columns` passados ao `useReactTable` têm de ter referência estável (nunca `data ?? []` nem dependências que mudem a cada render), senão o TanStack Table entra em ciclo de re-renders.
+- **Sino do cabeçalho (Fase 53):** um só `SinoDeNotificacoes`; os alertas de reposição entram pela prop `secaoExtra` e somam-se ao número. **Tabelas:** o `data` e as `columns` passados ao `useReactTable` têm de ter referência estável (nunca `data ?? []`: usar `data ?? LISTA_VAZIA`, de `@/shared/utils`; nem dependências que mudem a cada render), senão o TanStack Table entra em ciclo de re-renders.
 - **Menu lateral:** `app/layout/caminhoActivo.ts` escolhe o prefixo mais comprido, por segmentos, para acender uma só entrada.
 
 ### 2.z Vídeo no painel do login (Fase 59, 15/10/2026)

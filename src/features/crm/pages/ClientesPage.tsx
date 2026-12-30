@@ -4,13 +4,6 @@ import {
   Users,
   Search,
   Plus,
-  UserSquare,
-  PieChart,
-  Megaphone,
-  Sparkles,
-  SlidersHorizontal,
-  GitMerge,
-  ClipboardList,
   Trash2,
   Edit2,
   ChevronLeft,
@@ -29,9 +22,9 @@ import { FusaoDuplicadosPanel } from '../components/FusaoDuplicadosPanel';
 import { ProcuraPanel } from '../components/ProcuraPanel';
 import { cn, formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { useTranslation } from 'react-i18next';
+import { useSubseccao } from '@/router/useSubseccao';
 import { TableScroll, ConfirmDialog } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
-import { usePermissions } from '@/features/auth';
 
 // ──â”€ Debounce hook ────────────────────────────────────────────────────────────
 function useDebounce<T>(value: T, delay: number): T {
@@ -44,8 +37,6 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 // ──â”€ Tab Definition ──────────────────────────────────────────────────────────â”€
-type Tab = 'clientes' | 'procura' | 'analise' | 'segmentos' | 'campanhas' | 'duplicados' | 'definicoes' | 'detalhes';
-
 // ── A origem do cliente: online, balcão ou ambos ───────────────────────────────
 function BadgeOrigem({ origem }: { origem: OrigemCliente }) {
   const { t } = useTranslation('crm');
@@ -64,17 +55,11 @@ function BadgeOrigem({ origem }: { origem: OrigemCliente }) {
 // ──â”€ Main Page ────────────────────────────────────────────────────────────────
 export function ClientesPage() {
   const { t } = useTranslation('crm');
-  const { hasPermission } = usePermissions();
-  const podeFundir = hasPermission('manage', 'clientes');
-  const podeVerProcura = hasPermission('read', 'oportunidades');
-  // `?cliente=<id>` abre direito o detalhe (é por onde se chega dos pedidos online).
+  const aba = useSubseccao('/crm');
+  // `?cliente=<id>` abre o detalhe, por cima da sub-secção de onde se veio (é também por onde se
+  // chega dos pedidos online).
   const [searchParams, setSearchParams] = useSearchParams();
-  const clienteDoUrl = searchParams.get('cliente');
-  const abaDoUrl = searchParams.get('aba');
-  const [activeTab, setActiveTab] = useState<Tab>(
-    clienteDoUrl ? 'detalhes' : abaDoUrl === 'procura' && podeVerProcura ? 'procura' : 'clientes',
-  );
-  const [selectedClienteId, setSelectedClienteId] = useState<string | null>(clienteDoUrl);
+  const selectedClienteId = searchParams.get('cliente');
   const [search, setSearch] = useState('');
   // Quem comprou online, ao balcão ou nos dois (plano §4.13, D2). Vazio = todos.
   const [origem, setOrigem] = useState<OrigemCliente | ''>('');
@@ -103,40 +88,28 @@ export function ClientesPage() {
 
   const { mutate: apagar, isPending: isApagando } = useDeleteCliente();
 
-  const handleSelectCliente = (id: string) => {
-    setSelectedClienteId(id);
-    setActiveTab('detalhes');
+  // Mantém o `?tab=`: fechar o detalhe volta ao sítio de onde se abriu.
+  const comCliente = (id: string | null) => {
+    const seguintes = new URLSearchParams(searchParams);
+    if (id) seguintes.set('cliente', id);
+    else seguintes.delete('cliente');
+    return seguintes;
   };
-
-  // Sair do detalhe tira o `?cliente=` do endereço: senão um refresh voltava a abri-lo.
-  const voltarALista = () => {
-    setActiveTab('clientes');
-    if (searchParams.has('cliente')) setSearchParams({}, { replace: true });
-  };
-
-  const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
-    { id: 'clientes', label: t('clientes.aba_clientes'), icon: Users },
-    ...(podeVerProcura
-      ? [{ id: 'procura' as Tab, label: t('clientes.aba_procura'), icon: ClipboardList }]
-      : []),
-    { id: 'analise', label: 'MAYRA', icon: Sparkles },
-    { id: 'segmentos', label: t('clientes.aba_segmentos'), icon: PieChart },
-    { id: 'campanhas', label: t('clientes.aba_campanhas'), icon: Megaphone },
-    // Quem decide fusões é quem tem `manage` sobre clientes — a mesma permissão que
-    // apaga um cliente, e não a de o editar: fundir apaga um dos dois de facto.
-    ...(podeFundir ? [{ id: 'duplicados' as Tab, label: t('clientes.aba_duplicados'), icon: GitMerge }] : []),
-    { id: 'definicoes', label: t('clientes.aba_definicoes'), icon: SlidersHorizontal },
-    { id: 'detalhes', label: t('clientes.aba_detalhes'), icon: UserSquare },
-  ];
+  const handleSelectCliente = (id: string) => setSearchParams(comCliente(id));
+  const voltarALista = () => setSearchParams(comCliente(null), { replace: true });
+  const activeTab = selectedClienteId ? 'detalhes' : aba;
 
   return (
     <div className="h-full flex flex-col bg-slate-50">
       {/* ── Header ──────────────────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-slate-200 px-6 pt-5 pb-0">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <p className="text-sm text-slate-500">{t('clientes.subtitulo')}</p>
-          </div>
+      <div className="bg-white border-b border-slate-200 px-6 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-sm text-slate-500">
+            {t('clientes.subtitulo')}
+            {activeTab === 'clientes' && total > 0 && (
+              <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{total}</span>
+            )}
+          </p>
           <div className="flex items-center gap-2">
             {activeTab === 'clientes' && (
               <MenuExportar
@@ -155,40 +128,6 @@ export function ClientesPage() {
           </div>
         </div>
 
-        {/* ── Tabs (Anatomia conforme imagem referência) ──────────────────── */}
-        <div className="relative flex gap-1 overflow-x-auto">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            const Icon = tab.icon;
-            const isDetalhes = tab.id === 'detalhes';
-            const isDisabled = isDetalhes && !selectedClienteId;
-
-            return (
-              <button
-                key={tab.id}
-                disabled={isDisabled}
-                onClick={() => !isDisabled && setActiveTab(tab.id)}
-                className={cn(
-                  'relative z-10 -mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-all duration-150',
-                  isActive
-                    ? 'border-slate-900 text-slate-900'
-                    : 'border-transparent text-slate-500 hover:text-slate-700',
-                  isDisabled && 'opacity-40 cursor-not-allowed',
-                )}
-              >
-                <Icon size={16} />
-                {tab.label}
-                {tab.id === 'clientes' && total > 0 && (
-                  <span className="px-1.5 py-0.5 bg-emerald-500 text-white text-[10px] font-bold rounded-full">
-                    {total}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-          {/* Divider line */}
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-slate-200" />
-        </div>
       </div>
 
       {/* ── Tab Content ──────────────────────────────────────────────────────â”€ */}
@@ -429,7 +368,7 @@ export function ClientesPage() {
         )}
 
         {/* Tab: Procura */}
-        {activeTab === 'procura' && podeVerProcura && (
+        {activeTab === 'procura' && (
           <ProcuraPanel onVerCliente={handleSelectCliente} />
         )}
 
@@ -445,7 +384,7 @@ export function ClientesPage() {
         {activeTab === 'campanhas' && <CampanhasPanel />}
 
         {/* Tab: Duplicados */}
-        {activeTab === 'duplicados' && podeFundir && <FusaoDuplicadosPanel />}
+        {activeTab === 'duplicados' && <FusaoDuplicadosPanel />}
 
         {/* Tab: Definicoes */}
         {activeTab === 'definicoes' && <ConfiguracaoPanel />}

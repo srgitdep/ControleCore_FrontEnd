@@ -1,46 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Settings, Shield } from 'lucide-react';
-import { useAuth, usePermissions } from '@/features/auth';
-import type { Role } from '@/features/auth';
+import { Loader2, Settings } from 'lucide-react';
 import { useMinhaEmpresa, useUpdateEmpresa } from '@/features/empresas';
 import { RelatorioDiarioPreferencias } from '@/features/lojas';
-import { Tabs, type TabDefinition } from '@/shared/ui';
+import { useSubseccao } from '@/router/useSubseccao';
 import { PermissionsPage } from './PermissionsPage';
-import {
-  separadorAberto,
-  separadoresVisiveis,
-  type SeparadorDasConfiguracoes,
-} from './separadoresDasConfiguracoes';
-
 /**
  * As configurações da própria empresa — distinto de `/empresas`, que é a plataforma a gerir
- * os seus clientes. Dois separadores:
+ * os seus clientes. Duas sub-secções, no menu:
  *
  * - **Geral**: o interruptor de IVA e, para cada administrador ou gestor, como recebe o
  *   relatório diário de vendas.
  * - **Permissões**: os perfis de acesso e a matriz de cada um. Era uma entrada própria do
- *   menu até 10/12/2026; o endereço antigo (`/permissoes`) abre este separador.
+ *   menu até 10/12/2026; o endereço antigo (`/permissoes`) abre esta.
  *
- * Cada separador aparece a quem o podia ver antes (`separadoresDasConfiguracoes.ts`).
+ * Cada uma aparece a quem a podia ver antes (`router/subseccoes.ts`).
  */
 export function ConfiguracoesEmpresaPage() {
   const { t } = useTranslation('configuracoesEmpresa');
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { hasRole } = useAuth();
-  const { hasPermission } = usePermissions();
-
-  const visiveis = separadoresVisiveis(
-    (roles) => hasRole(roles as Role[]),
-    (p) => hasPermission(...(p.split(':') as [string, string])),
-  );
-  const aberto = separadorAberto(visiveis, searchParams.get('tab'));
-
-  const definicoes: Record<SeparadorDasConfiguracoes, TabDefinition<SeparadorDasConfiguracoes>> = {
-    geral: { id: 'geral', label: t('separadores.geral'), icon: Settings },
-    permissoes: { id: 'permissoes', label: t('separadores.permissoes'), icon: Shield },
-  };
+  const aberto = useSubseccao('/configuracoes-empresa');
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
@@ -49,18 +27,7 @@ export function ConfiguracoesEmpresaPage() {
         <h1 className="text-lg font-bold text-slate-900">{t('titulo')}</h1>
       </div>
 
-      {/* Com um só separador (um gestor sem `manage:users`), a barra não diz nada: a página
-          fica como era antes. */}
-      {visiveis.length > 1 && aberto && (
-        <Tabs
-          tabs={visiveis.map((s) => definicoes[s])}
-          active={aberto}
-          onChange={(id) => setSearchParams({ tab: id }, { replace: true })}
-          label={t('separadores.etiqueta')}
-        />
-      )}
-
-      {/* Montagem condicional: cada separador busca os seus dados ao montar. */}
+      {/* Montagem condicional: cada uma busca os seus dados ao montar. */}
       {aberto === 'geral' && <ConfiguracoesGerais />}
       {aberto === 'permissoes' && <PermissionsPage dentroDasConfiguracoes />}
     </div>

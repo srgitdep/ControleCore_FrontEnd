@@ -1,7 +1,6 @@
 {
   "titulo": "公司设置",
   "separadores": {
-    "etiqueta": "设置分区",
     "geral": "常规",
     "permissoes": "权限"
   },

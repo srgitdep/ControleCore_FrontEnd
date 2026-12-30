@@ -49,7 +49,6 @@
     "tab_movimentos": "Movements",
     "tab_inventario": "Balance / Stock count",
     "tab_pedidos_cliente": "Customer Requests",
-    "etiqueta_tabs": "Products and stock",
     "produto": "Product",
     "produto_desconhecido": "Unknown product",
     "codigo": "Code: {{codigo}}",

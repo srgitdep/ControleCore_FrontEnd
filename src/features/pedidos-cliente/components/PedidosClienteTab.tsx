@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useReactTable, getCoreRowModel, createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
 import { ResponsiveTable } from '@/shared/ui';
-import { formatDataHora } from '@/shared/utils';
+import { LISTA_VAZIA, formatDataHora } from '@/shared/utils';
 import { MenuExportar } from '@/shared/exportacao';
 import { useRankingPedidosCliente } from '../hooks/usePedidosCliente';
 import type { RankingPedidoCliente } from '../api/pedidosCliente.api';
@@ -17,7 +17,7 @@ const columnHelper = createColumnHelper<RankingPedidoCliente>();
 export function PedidosClienteTab() {
   const { t } = useTranslation('stock');
   const { data, isLoading } = useRankingPedidosCliente();
-  const pedidos = data ?? [];
+  const pedidos = data ?? LISTA_VAZIA;
 
   const columns = useMemo<ColumnDef<RankingPedidoCliente, any>[]>(
     () => [

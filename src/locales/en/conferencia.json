@@ -77,8 +77,7 @@
   "pagina": {
     "aba_facturas": "Invoices",
     "aba_excepcoes": "Exceptions",
-    "aba_tolerancias": "Tolerances",
-    "seccoes": "Reconciliation sections"
+    "aba_tolerancias": "Tolerances"
   },
   "detalhe": {
     "a_carregar": "Loading invoice...",

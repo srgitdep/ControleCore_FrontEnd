@@ -44,7 +44,6 @@
     "tab_movimentos": "变动",
     "tab_inventario": "盘点 / 清查",
     "tab_pedidos_cliente": "顾客请求",
-    "etiqueta_tabs": "商品与库存",
     "produto": "商品",
     "produto_desconhecido": "未知商品",
     "codigo": "代码：{{codigo}}",

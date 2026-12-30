@@ -79,7 +79,7 @@ export function EmpresasPage() {
 
   return (
     <div className="space-y-6">
-      {/* «Lista de Empresas» repetia o «Empresas» do cabeçalho da aplicação. O total
+      {/* «Lista de Empresas» repetia o «Empresas» do menu lateral. O total
           fica: é dado. */}
       <BarraDaPagina
         resumo={t('pagina.resumo', { count: filteredEmpresas?.length || 0 })}

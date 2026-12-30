@@ -49,7 +49,6 @@
     "tab_movimentos": "Movimentos",
     "tab_inventario": "Balanço / Inventário",
     "tab_pedidos_cliente": "Pedidos de Clientes",
-    "etiqueta_tabs": "Produtos e stock",
     "produto": "Produto",
     "produto_desconhecido": "Produto Desconhecido",
     "codigo": "Cód: {{codigo}}",

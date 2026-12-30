@@ -11,8 +11,7 @@
     "contratos": "Contracts",
     "turnos": "Shifts",
     "escalas": "Rosters",
-    "salarios": "Payroll",
-    "etiqueta": "Human resources"
+    "salarios": "Payroll"
   },
   "cargo": {
     "SUPER_ADMIN": "Super Admin",

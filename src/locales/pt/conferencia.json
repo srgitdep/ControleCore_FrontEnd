@@ -77,8 +77,7 @@
   "pagina": {
     "aba_facturas": "Facturas",
     "aba_excepcoes": "Excepções",
-    "aba_tolerancias": "Tolerâncias",
-    "seccoes": "Secções da conferência"
+    "aba_tolerancias": "Tolerâncias"
   },
   "detalhe": {
     "a_carregar": "A carregar factura...",

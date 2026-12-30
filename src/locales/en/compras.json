@@ -6,7 +6,6 @@
     "aba_catalogo": "Catalogue",
     "aba_fornecedores": "Suppliers",
     "aba_qualificacao": "To verify",
-    "titulo_abas": "Purchasing",
     "toast_enviada": "Order marked as sent. You can now record the supplier's response.",
     "erro_enviar": "Error marking the order as sent.",
     "toast_submetido": "Order submitted. It now awaits approval and can no longer be edited.",

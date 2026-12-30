@@ -7,10 +7,9 @@ import { cn } from '@/shared/utils';
  * ## O que substitui, e porquê
  *
  * Cada página trazia o seu próprio `<h1>` com o nome da secção — «Armazéns», «Compras»,
- * «Lojas & Caixas» — e uma linha a descrevê-la. Mas o cabeçalho da aplicação já mostra
- * esse nome, em todos os tamanhos de ecrã: no telemóvel ocupa a barra toda, no
- * computador fica ao lado do menu lateral. O nome aparecia duas vezes, a poucos pixels
- * de distância.
+ * «Lojas & Caixas» — e uma linha a descrevê-la. Mas o menu lateral já mostra
+ * esse nome, com a secção e a sub-secção acesas. O nome aparecia duas vezes, a poucos
+ * pixels de distância. (Desde a Fase 156 também o cabeçalho da aplicação deixou de o dizer.)
  *
  * Num telemóvel isso custava caro. Entre a barra da aplicação, o título repetido e a
  * descrição, o conteúdo só começava perto de um terço do ecrã — e o que se vai ali

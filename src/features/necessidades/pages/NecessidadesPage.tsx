@@ -20,6 +20,7 @@ import {
   useRecalcularNecessidades,
 } from '../hooks/useNecessidades';
 import type { LinhaNecessidade, RecomendacaoNecessidade } from '../types/necessidade.types';
+import { LISTA_VAZIA } from '@/shared/utils';
 
 /**
  * Painel Central de Necessidades e Compras Inteligentes — DT01.
@@ -198,7 +199,7 @@ export function NecessidadesPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white">
             <TabelaNecessidades
-              linhas={lista?.dados ?? []}
+              linhas={lista?.dados ?? LISTA_VAZIA}
               isLoading={isLoading}
               onAbrirDetalhe={setNecessidadeAberta}
               onCriarRequisicao={handleCriarRequisicao}

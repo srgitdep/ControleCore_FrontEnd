@@ -8,19 +8,14 @@ import {
 } from '@tanstack/react-table';
 import {
   Package,
-  Boxes,
   ArrowRightLeft,
   Plus,
   Minus,
   FileText,
-  BarChart3,
-  ClipboardList,
   Clock,
   ArrowUp,
   ArrowDown,
   Settings2,
-  HeartPulse,
-  CalendarClock,
   Timer,
   ShieldQuestion,
   Lock,
@@ -28,16 +23,14 @@ import {
   PackageCheck,
   Layers3,
   MapPin,
-  Tag,
-  MessageCircleQuestion,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { useStockList, useAllMovements } from '@/features/stock';
 import { useSocket, useBreakpoint } from '@/shared/hooks';
-import { ResponsiveTable, Button, Tabs, type TabDefinition } from '@/shared/ui';
-import { formatDataHora } from '@/shared/utils';
+import { useSubseccao } from '@/router/useSubseccao';
+import { ResponsiveTable, Button } from '@/shared/ui';
+import { LISTA_VAZIA, formatDataHora } from '@/shared/utils';
 import { MovementModals } from '../components/MovementModals';
 import { InventoryTab } from '../components/InventoryTab';
 import { SaudeStockTab } from '../components/SaudeStockTab';
@@ -57,25 +50,7 @@ import { PedidosClienteTab } from '@/features/pedidos-cliente';
 import type { Stock, StockMovement } from '@/features/stock';
 
 // ──â”€ Tab definition ──────────────────────────────────────────────────────────â”€
-type StockTab = 'produtos' | 'categorias' | 'estoque' | 'reservas' | 'saude' | 'validade' | 'movimentos' | 'inventario' | 'pedidos-cliente';
-
-// «Produtos» é a lista do que se vende (nome, preço, IVA); «Stock» são as quantidades
-// por armazém. Vem primeiro o produto: é por onde se começa, e as quantidades só
-// existem depois de haver produtos.
-// Função e não constante: os rótulos dependem da língua activa.
-const criarTabs = (t: TFunction<'stock'>): TabDefinition<StockTab>[] => [
-  { id: 'produtos', label: t('lista.tab_produtos'), icon: Boxes },
-  { id: 'categorias', label: t('lista.tab_categorias'), icon: Tag },
-  { id: 'estoque', label: t('lista.tab_estoque'), icon: Package },
-  { id: 'reservas', label: t('lista.tab_reservas'), icon: Timer },
-  { id: 'saude', label: t('lista.tab_saude'), icon: HeartPulse },
-  { id: 'validade', label: t('lista.tab_validade'), icon: CalendarClock },
-  { id: 'movimentos', label: t('lista.tab_movimentos'), icon: BarChart3 },
-  { id: 'inventario', label: t('lista.tab_inventario'), icon: ClipboardList },
-  { id: 'pedidos-cliente', label: t('lista.tab_pedidos_cliente'), icon: MessageCircleQuestion },
-];
-
-// ──â”€ Column helper tipado ──────────────────────────────────────────────────────
+// ─── Column helper tipado ─────────────────────────────────────────────────────
 const stockColumnHelper = createColumnHelper<Stock>();
 const movementColumnHelper = createColumnHelper<StockMovement>();
 
@@ -149,7 +124,7 @@ function StockCurrentTab() {
     armazemOrigem: null,
   });
 
-  const stocks = data?.data ?? [];
+  const stocks = data?.data ?? LISTA_VAZIA;
   const totalPages = data?.lastPage ?? 1;
 
   const openModal = (
@@ -684,7 +659,7 @@ function MovementsTab() {
   const [page, setPage] = useState(1);
   const { data, isLoading } = useAllMovements({ page, limit: 15 });
 
-  const movements = data?.data ?? [];
+  const movements = data?.data ?? LISTA_VAZIA;
   const totalPages = data?.lastPage ?? 1;
 
   const TYPE_STYLES: Record<string, { label: string; icon: React.ReactNode; cls: string }> = {
@@ -853,36 +828,21 @@ function MovementsTab() {
 
 // ──â”€ Página Principal ────────────────────────────────────────────────────────â”€
 /**
- * A secção Stock, com o catálogo de produtos como primeiro separador.
+ * A secção Stock, com o catálogo de produtos primeiro.
  *
- * O separador activo vive no URL (`?tab=produtos`) e não apenas no estado local, por
- * três razões: a rota `/produtos` redirecciona para cá e precisa de dizer para onde;
- * um link partilhado abre no separador certo; e o botão «voltar» do browser funciona
- * entre separadores. É a primeira tab-bar do projecto a fazê-lo — as outras oito
- * guardam o estado só em memória.
+ * A sub-secção aberta vive no URL (`?tab=produtos`) e escolhe-se no menu
+ * (`router/subseccoes.ts`): a rota `/produtos` redirecciona para cá e precisa de dizer para
+ * onde, e um link partilhado abre no sítio certo.
  */
 export function StockListPage() {
-  const { t } = useTranslation('stock');
-  const tabs = criarTabs(t);
   useSocket();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const doUrl = searchParams.get('tab');
-  const activeTab: StockTab = tabs.some((tab) => tab.id === doUrl) ? (doUrl as StockTab) : 'produtos';
-
-  const mudarTab = (id: StockTab) => {
-    // `replace` para não encher o histórico: dez cliques em separadores exigiriam dez
-    // «voltar» para sair da página.
-    setSearchParams({ tab: id }, { replace: true });
-  };
+  const activeTab = useSubseccao('/stock');
 
   return (
     <div className="space-y-6">
 
       {/* ──â”€ Tabs ────────────────────────────────────────────────────────────â”€ */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-        <Tabs tabs={tabs} active={activeTab} onChange={mudarTab} label={t('lista.etiqueta_tabs')} className="px-4" />
-
         <div className="p-4 sm:p-6">
           {activeTab === 'produtos' && <ProductsTab />}
           {activeTab === 'categorias' && <CategoriasTab />}

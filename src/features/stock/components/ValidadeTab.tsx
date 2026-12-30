@@ -8,7 +8,7 @@ import {
 import { CalendarX2, CalendarClock, CalendarCheck, Info, Lock } from 'lucide-react';
 import { ResponsiveTable, KpiCard } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
-import { formatData, formatMoeda } from '@/shared/utils';
+import { LISTA_VAZIA, formatData, formatMoeda } from '@/shared/utils';
 import { useSaudeResumo, useValidade } from '../hooks/useSaudeStock';
 import {
   ESTADO_VALIDADE_META,
@@ -145,7 +145,7 @@ export function ValidadeTab() {
   );
 
   const table = useReactTable({
-    data: data?.lotes ?? [],
+    data: data?.lotes ?? LISTA_VAZIA,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
   });
