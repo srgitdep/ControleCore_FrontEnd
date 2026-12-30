@@ -3354,6 +3354,23 @@ esse merge trouxe.
 
 ---
 
+### Fase 158 — Sem barra no topo e aviso de versão nova (30 Dez 2026)
+
+- **2026-12-30 · [FE] · Antonio Mambo** — `feat/sem-cabecalho-aviso-de-versao` (pedido do utilizador)
+  - feat(cabecalho): no computador, a barra do topo saiu de todos os ecrãs. A pesquisa global abre-se pelo menu lateral ou com Ctrl+K, e o sino está ao fundo do menu. No telemóvel fica a barra com o botão do menu e o sino.
+  - feat(cabecalho): saíram os títulos que repetiam o nome do menu em Configurações da Empresa, Precificação, Promoções e Requisições.
+  - feat(pwa): quando sai uma versão nova, uma faixa avisa e um botão actualiza. Também na aplicação do estafeta. No PDV, a venda em curso mantém-se.
+  - fix(pos): no PDV, o carrinho tapava os botões das faixas de aviso, incluindo o de sair do modo suporte.
+  - fix(crm): no telemóvel, o botão «Novo Cliente» saía do ecrã.
+
+  > **Cuidado.** O aviso só existe a partir desta versão: quem tem a aplicação aberta numa anterior ainda tem de a fechar e abrir uma vez.
+  >
+  > **Verificação.** 72 ficheiros (861 testes), lint, tipos e compilação. No Chrome, sobre a compilação de produção e com a API simulada: as 62 páginas do menu sem barra, a pesquisa, o sino com o menu aberto e recolhido, o telemóvel, e o aviso com e sem versão nova, incluindo actualizar com uma venda no carrinho. Também na aplicação do estafeta. **Não testei** num telemóvel verdadeiro.
+  >
+  > **Notas de deploy.** Só frontend, sem migração.
+
+---
+
 ## 3. Backlog — Por Fazer
 
 ### Bibliotecas e Node — depois da Fase 145 (2026-12-29)
