@@ -1,4 +1,11 @@
 {
+  "instalar": {
+    "titulo": "Install the app",
+    "ios": "On iPhone: tap Share (□↑), then «Add to Home Screen».",
+    "android": "Opens from its own icon, full screen. It still needs the internet.",
+    "botao": "Install",
+    "dispensar": "Dismiss"
+  },
   "menu": {
     "grupo": {
       "gestao": "Management",

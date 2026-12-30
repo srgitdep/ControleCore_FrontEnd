@@ -1,4 +1,11 @@
 {
+  "instalar": {
+    "titulo": "安装应用",
+    "ios": "在 iPhone 上：点按“分享”（□↑），再点“添加到主屏幕”。",
+    "android": "通过独立图标全屏打开。仍需联网使用。",
+    "botao": "安装",
+    "dispensar": "忽略"
+  },
   "menu": {
     "grupo": {
       "gestao": "管理",

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ChevronRight, FileWarning, Loader2, PackageCheck, Radio, RefreshCw } from 'lucide-react';
 import { cn, formatMoeda } from '@/shared/utils';
-import { AjudaDeInstalacao } from '../components/AjudaDeInstalacao';
+import { AjudaDeInstalacao } from '@/shared/ui';
+import { PWA_DO_ESTAFETA } from '../pwa';
 import { EstadoDaEntrega } from '../components/EstadoDaEntrega';
 import { useMeuPerfil, useMinhasEntregas } from '../hooks/useEstafeta';
 import type { EntregaEstafeta } from '../types/estafeta';
@@ -41,7 +42,11 @@ export function MinhasEntregasPage() {
 
   return (
     <div className="space-y-4">
-      <AjudaDeInstalacao />
+      <AjudaDeInstalacao
+        manifest={PWA_DO_ESTAFETA.manifest}
+        chaveDispensado="estafeta.instalar.dispensado"
+        textos={t('instalar', { returnObjects: true })}
+      />
 
       {/* Um estafeta anterior ao onboarding não fica bloqueado (a frota não pára por uma regra nova), mas vê isto até
           completar os documentos (plano §4.9, D9). */}
