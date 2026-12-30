@@ -9,3 +9,4 @@ export * from './nuit';
 export * from './pcm-player';
 export * from './imagem';
 export * from './precoAtacado';
+export * from './novoUuid';
