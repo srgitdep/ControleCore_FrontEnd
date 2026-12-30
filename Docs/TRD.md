@@ -8,8 +8,8 @@
 > em [`plano_implementacao.md`](./plano_implementacao.md).
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
-> e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-29
-> (até à Fase 149). Uma dependência
+> e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-30
+> (até à Fase 155). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -77,7 +77,7 @@ ControlBusiness», «Código ControlCore» e «Código CoreBusiness».
 | HTTP client | axios | ^1.18.1 | endereço da API deduzido do anfitrião em dev |
 | WebSocket client | socket.io-client | ^4.8.3 | eventos em tempo real + voz da Mayra |
 | Gráficos | recharts | ^3.9.2 | |
-| PWA | vite-plugin-pwa | ^2.0.0 | **só a aplicação do estafeta** (`/estafeta`, desde a Fase 4B, 10/10/2026): *service worker* de âmbito `/estafeta/` sem *precache* e **sem guardar a API**; manifest em `public/estafeta.webmanifest`, ligado só nessas rotas (`features/estafeta-app/pwa.ts`) |
+| PWA | vite-plugin-pwa | ^2.0.0 | **só para a aplicação do estafeta** (`/estafeta`, desde a Fase 4B, 10/10/2026); a gestão tem a sua, sem este plugin (§2.u): *service worker* de âmbito `/estafeta/` sem *precache* e **sem guardar a API**; manifest em `public/estafeta.webmanifest`, ligado só nessas rotas (`features/estafeta-app/pwa.ts`) |
 | PDF | jspdf + jspdf-autotable | ^4.2.1 / ^5.0.8 | geração de documentos no browser |
 | Leitura de código de barras | @zxing/browser + @zxing/library | ^0.2.1 / 0.23.0 | usa a câmara do telemóvel (exige contexto seguro: `localhost` ou HTTPS) |
 | Markdown | react-markdown + remark-gfm | ^10.1.0 / ^4.0.1 | respostas da Mayra |
@@ -148,6 +148,16 @@ ao submeter.
 
 ---
 
+### 2.u Gestão e PDV instaláveis (Fase 155, 30/12/2026)
+
+- **Duas aplicações no mesmo domínio.** A do estafeta (`/estafeta.webmanifest`, `/sw.js`, âmbito `/estafeta/`) e a da gestão e do PDV (`/sistema.webmanifest`, `/sistema-sw.js`, âmbito `/`). Os âmbitos sobrepõem-se e ganha o mais específico: nas páginas `/estafeta` manda o *worker* do estafeta. A loja e o portal do fornecedor não se instalam.
+- **Ligar.** `ligarPwa(app)` (`src/shared/pwa/ligarPwa.ts`) acrescenta o manifest e as etiquetas do iPhone, regista o *worker* (só em produção) e devolve a função que retira as etiquetas. A da gestão liga-se no `AppLayout`, ou seja, depois de entrar: o `index.html` e a `app.html` não têm manifest.
+- **O que o *worker* da gestão faz.** Recebe os avisos *push* (importa `push-handlers.js`) e, quando uma página não abre por falta de rede, mostra `public/sem-ligacao.html`. **Não guarda mais nada**, nem páginas nem API (a razão da D6, plano §4.5). Depois de instalado, o seu âmbito inclui o site e a loja nesse browser. Ao mudar `sem-ligacao.html`, subir a versão de `CACHE` em `sistema-sw.js`.
+- **Um só *worker* por âmbito.** `pushDaGestao` usa o mesmo `sistema-sw.js`: registar outro com o âmbito `/` substituía-o.
+- **Sem rede.** A página pergunta ao servidor de 5 em 5 segundos e recarrega quando há resposta. Não depende só do evento `online`, que nem sempre dispara.
+- **Convite.** `useInstalacao(manifest)` (`instalacao.ts`) guarda o `beforeinstallprompt`, que só vem uma vez, com o manifest que estava ligado. `AjudaDeInstalacao` (`shared/ui`) mostra o cartão: no menu lateral da gestão e na lista de entregas do estafeta. No iPhone não há botão, só instruções. Dispensado, a gestão continua com a opção no menu do utilizador.
+- **Limites.** Precisa de internet para tudo. Os dados do utilizador vivem em `sessionStorage`: ao abrir a aplicação, pede-se a entrada (`start_url` é `/login`).
+
 ### 2.v Páginas públicas no HTML (Fase 141, 29/12/2026)
 
 - **Uma lista.** `src/seo/paginas.ts` diz que páginas podem aparecer num motor de pesquisa: a inicial e a dos preços nas três línguas, `/termos`, `/privacidade` e as páginas de conteúdo só em português. Delas saem o HTML com texto, os metadados, o `sitemap.xml` e o `robots.txt`. **O resto recebe a `app.html`, com `noindex`**: uma rota nova nunca é indexada por esquecimento.
@@ -167,14 +177,16 @@ ao submeter.
 - **Uma página, um ficheiro.** As rotas (`src/router/index.tsx`) usam `pagina(nome, () => import(...))`, que é o `lazy` do React Router. Ficam no bundle inicial a página pública e as de entrada. Importa-se o ficheiro da página e não o `index.ts` da feature; a excepção é o estafeta, cujas páginas vão juntas para se mudar entre elas sem rede.
 - **Os `index.ts` não executam nada.** O `vite.config.ts` declara-os sem efeitos (`treeshake.moduleSideEffects`); sem isso, importar um hook de uma feature arrastava as páginas todas dela. Código solto num `index.ts` de `features/` ou `shared/` **não corre em produção**.
 - **Grupos.** `icones` (lucide) e `comum` (`src/shared`, menos o mapa) juntam o que ficaria em dezenas de ficheiros minúsculos.
-- **Depois de uma publicação**, quem tem o sistema aberto pede ficheiros que já não existem. O `ErroDaPagina` explica e oferece «Voltar» e «Recarregar»; não recarrega sozinho, para não perder o carrinho do POS.
+- **Depois de uma publicação**, quem tem o sistema aberto pede ficheiros que já não existem. Desde a Fase 150, a página recarrega sozinha (`useRecarregarSozinho`). Se não puder, o `ErroDaPagina` explica e oferece «Voltar» e «Recarregar».
+- **A venda em curso** (Fase 152) guarda-se na aba (`posStore`, `sessionStorage`) até acabar ou a pessoa sair da conta, por isso sobrevive à recarga. Ao mudar a forma do que se guarda, subir a `version` em `posStore.ts`.
+- **Uma renovação de sessão que falhe por rede** não leva ao login (Fase 152): só um 401 ou 403 o faz.
 
 ### 2.x Compatibilidade entre browsers (Fase 48, 12/10/2026)
 
 - **Alvo.** Safari iOS ≥ 16.4 sem ressalvas; iOS mais antigo abre a aplicação, mas a Mayra não formata respostas. Chrome/Android actual.
 - **Regra de ouro:** nenhuma dependência pode pôr no *bundle* principal sintaxe que o Safari antigo não leia (o caso real: regex com *lookbehind* do `react-markdown`). O `MessageBubble` é `React.lazy`. Verificar depois de actualizar dependências: `grep -lF '(?<=' dist/assets/index-*.js` não deve devolver nada.
 - **CSS só-iOS** em `src/app/index.css` sob `@supports (-webkit-touch-callout: none)` (campos a 16 px para evitar o zoom); `100dvh` sobre `min-h-screen`/`h-screen`.
-- **PWA do estafeta** (`features/estafeta-app/pwa.ts`): `viewport-fit=cover` e `overscroll-behavior-y` só nas rotas `/estafeta`; instalação por `beforeinstallprompt` (Android) ou instruções (iOS, que não tem o evento).
+- **PWA do estafeta** (`features/estafeta-app/pwa.ts`): `viewport-fit=cover` e `overscroll-behavior-y` só nas rotas `/estafeta`; instalação por `beforeinstallprompt` (Android) ou instruções (iOS, que não tem o evento). Ver §2.u.
 - **Segundo plano.** O iOS suspende a página: `useCanalDeEntregas` religa o socket e `useEmitirPosicao` reinicia o `watchPosition` ao `visibilitychange`. Sem aplicação nativa, a posição pára com o ecrã bloqueado.
 - **Fontes:** firt.dev (iOS PWA Compatibility), webkit.org (ITP: armazenamento limitado a 7 dias fora da PWA instalada), caniuse.com.
 
@@ -224,7 +236,7 @@ ao submeter.
 | Análise estática de código (dev) | ts-morph | ^28.0.0 | scripts internos, não faz parte do runtime |
 
 **Porta de desenvolvimento:** `3100` (fixa; `scripts/libertar-porto.mjs`).
-**Prefixo global da API:** `/api/v1`. **Node:** `>=20 <23`.
+**Prefixo global da API:** `/api/v1`. **Node:** 22 (`>=22 <23`, desde a Fase 146).
 
 **Multilínguas (backend):** catálogo em `src/i18n/<língua>/*.json` (copiado para
 `dist/src/i18n` pelo `nest-cli.json`), configuração em `src/shared/configuracao-i18n.ts`.
@@ -393,6 +405,18 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Lista `produtos-cadastrados`** (§3.2m; `VER_PRODUTO`). **Exige um período ou uma categoria** (400 `exportacao.filtro_obrigatorio`); o armazém sozinho seria o inventário inteiro. `ids` ou `excluir` levam a escolha feita à mão. Sem preço de custo nem margem.
 - **Frontend.** `ImprimirCadastros` (Produtos, Stock e página da categoria): hoje, intervalo ou qualquer data (esta só com categoria), categoria, armazém e produtos a desmarcar — até 200 (`LIMITE_DE_ESCOLHA`); acima disso imprimem-se todos, com aviso. O menu «Exportar» de Produtos e do Stock sem filtro fica só com Excel e CSV. «Imprimir stock da loja» continua a trazer tudo: é a folha de contagem.
 - **Categorias.** Clicar numa abre `ProdutosDaCategoria` (`/stock?tab=categorias&categoria=<id>`): quantidade total e por armazém, pesquisa e filtro por armazém. Não há subcategorias.
+
+### 3.2t Vendas — cobrança repetida e talão (Fases 153 e 154, 30/12/2026)
+
+- **A mesma cobrança só se regista uma vez.** `POST /vendas/processar` aceita o cabeçalho `Idempotency-Key`, guardado em `Venda.chaveIdempotencia` e único por empresa. Repetido com o mesmo conteúdo, devolve a venda já registada com `repetida: true`; com outros artigos, cliente, desconto ou pagamento, responde 409 `venda.ja_registada_diferente` (`vendas/domain/venda-repetida.ts`). Anular a venda liberta a chave. O levantamento e o despacho do Compra Fácil usam `pedido:<id>`.
+- **No PDV**, cada carrinho tem uma chave, a mesma em todas as tentativas e depois de recarregar. Sem resposta ou com um erro 5xx, avisa que não se sabe se a venda ficou registada (`utils/cobranca.ts`).
+- **O talão tem uma só fonte.** `vendas/domain/talao.ts` monta `emitente` (empresa, NUIT, sede, telefone, loja), `cliente` (só se for da mesma empresa) e a taxa de IVA cobrada em cada linha. Vêm na resposta da venda e em `GET /caixas/sessoes/:id/vendas`, e o e-mail (`POST /vendas/:id/send-receipt`) usa os mesmos.
+- **Frontend.** `lerTalao` (`features/vendas/utils/talao.ts`) alimenta o ecrã e o PDF (`talaoPdf.ts`), na venda e no histórico. Ao imprimir, só sai o elemento marcado `data-so-imprimir` (`src/app/index.css`).
+- **Limites.** O talão mostra os dados que a empresa tem **hoje**, e não os da data da venda; o de uma venda anulada não o diz; não há notas de crédito. **O sistema não está certificado pela AT.**
+
+### 3.2u Pesquisa do cabeçalho (Fases 150 e 151, 30/12/2026)
+
+`GET /pesquisa` procura em produtos, fornecedores, requisições, RFQ e ordens de compra, e só devolve as categorias que o perfil pode ler: `PERMISSAO_DA_CATEGORIA` (`pesquisar-global.use-case.ts`), com as mesmas permissões das listagens. As outras nem se consultam e vêm vazias. No PDV, um produto escolhido procura-se na própria grelha.
 
 ### 3.2c Stock — reservas (Fase 53, 13/10/2026)
 
@@ -984,7 +1008,7 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
 - **Que avisos e por quanto tempo:** `modules/notificacao/domain/push.ts`. Textos em `i18n/<língua>/push.json`.
 - **Dados do cliente:** só em `entrega.nova`, só para o estafeta da entrega, lidos no envio. Aparecem no ecrã bloqueado.
 - **Falhas:** 404/410 apaga o aparelho; 400/413 apaga à 5.ª; chaves, limites e rede não apagam ninguém.
-- **Frontend:** `public/push-handlers.js`, `shared/notificacoes/push.ts`, `shared/ui/AvisosPush.tsx`. Âmbitos `/estafeta/` (dentro do `sw.js`), `/loja/` e `/` (sem `fetch`). Sair da conta anula a subscrição.
+- **Frontend:** `public/push-handlers.js`, `shared/notificacoes/push.ts`, `shared/ui/AvisosPush.tsx`. Âmbitos `/estafeta/` (dentro do `sw.js`), `/loja/` (sem `fetch`) e `/` (dentro do `sistema-sw.js`, §2.u). Sair da conta anula a subscrição.
 - **Limites:** no iPhone só com a aplicação instalada no ecrã inicial; a localização continua a parar com o telemóvel bloqueado.
 
 ### 8.3 Super Admins e autoridade da plataforma (Fases 64 a 68, 70 e 71, 26–31/10/2026)
