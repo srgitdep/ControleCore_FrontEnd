@@ -1,4 +1,11 @@
 {
+  "instalar": {
+    "titulo": "Instalar a aplicação",
+    "ios": "No iPhone: toque em Partilhar (□↑) e depois em «Adicionar ao ecrã principal».",
+    "android": "Abre com um ícone próprio e em ecrã inteiro. Continua a precisar de internet.",
+    "botao": "Instalar",
+    "dispensar": "Dispensar"
+  },
   "menu": {
     "grupo": {
       "gestao": "Gestão",

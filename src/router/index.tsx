@@ -108,7 +108,7 @@ const rotas: RouteObject[] = [
   // Fora do `ProtectedRoute` de propósito, como `/loja` e `/fornecedor`: esse guarda exige um `User` do lado
   // funcionário, e um estafeta não o é — a sua sessão é o cookie `tokenEstafeta`, com guarda próprio no
   // backend. O `EstafetaLayout` confirma essa sessão contra o servidor e manda entrar em `/login` (o ecrã
-  // único, onde o código `E####` entra). É a única parte do sistema instalável como PWA.
+  // único, onde o código `E####` entra). Instala-se como aplicação própria.
   //
   // Estas rotas importam o barrel, ao contrário das outras: assim as páginas vão todas no mesmo ficheiro, e o
   // estafeta que abriu a aplicação com rede consegue mudar de página sem ela.

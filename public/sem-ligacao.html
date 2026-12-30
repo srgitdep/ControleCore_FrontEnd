@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>ControlBusiness</title>
+    <!-- Tudo aqui dentro: sem rede não há outros ficheiros. É o que `sistema-sw.js` guarda. -->
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8fafc; color: #0f172a; font-family: system-ui, sans-serif; text-align: center; }
+      main { max-width: 22rem; padding: 2rem 1.5rem; }
+      svg { width: 4rem; height: 4rem; }
+      h1 { margin: 1.5rem 0 0.5rem; font-size: 1.25rem; }
+      p { margin: 0 0 1.5rem; color: #475569; line-height: 1.5; }
+      button { min-height: 3rem; padding: 0 1.5rem; border: 0; border-radius: 0.75rem; background: #1d4ed8; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d4ed8"/><g transform="translate(7.04 7.04) scale(0.747)"><path d="M12 3 L21 8 L12 13 L3 8 Z" fill="#60a5fa"/><path d="M3 8 L12 13 L12 21 L3 16 Z" fill="#fff" opacity="0.5"/><path d="M21 8 L21 16 L12 21 L12 13 Z" fill="#fff" opacity="0.82"/></g></svg>
+      <h1 id="titulo">Sem ligação à internet</h1>
+      <p id="texto">O ControlBusiness precisa de internet para vender e mostrar os seus dados. Volta a abrir sozinho quando a ligação regressar.</p>
+      <button type="button" id="tentar">Tentar de novo</button>
+    </main>
+    <script>
+      const TEXTOS = {
+        en: ['No internet connection', 'ControlBusiness needs the internet to sell and to show your data. It reopens by itself when the connection is back.', 'Try again'],
+        zh: ['没有网络连接', 'ControlBusiness 需要联网才能销售和显示您的数据。网络恢复后会自动重新打开。', '重试'],
+      };
+      let lingua;
+      try {
+        lingua = localStorage.getItem('idioma');
+      } catch {
+        /* Sem armazenamento, fica a língua do browser. */
+      }
+      lingua = lingua || navigator.language.split('-')[0];
+      if (TEXTOS[lingua]) {
+        document.documentElement.lang = lingua === 'zh' ? 'zh-CN' : lingua;
+        ['titulo', 'texto', 'tentar'].forEach((id, i) => {
+          document.getElementById(id).textContent = TEXTOS[lingua][i];
+        });
+      }
+      const abrir = () => location.reload();
+      document.getElementById('tentar').addEventListener('click', abrir);
+      // O evento `online` nem sempre dispara, e com o Wi-Fi ligado ainda pode não haver internet: só
+      // se volta a abrir quando o servidor responde mesmo.
+      const verificar = () =>
+        fetch('/sem-ligacao.html', { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok && abrir(), () => {});
+      window.addEventListener('online', verificar);
+      setInterval(verificar, 5000);
+    </script>
+  </body>
+</html>

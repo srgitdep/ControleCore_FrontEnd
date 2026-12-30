@@ -26,6 +26,7 @@ import {
   PackageCheck,
   Percent,
   Tag,
+  Download,
 } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -35,10 +36,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth, usePermissions } from '@/features/auth';
 import { adesoes } from '@/features/adesao';
 import { useUIStore } from '@/shared/hooks';
+import { useInstalacao } from '@/shared/pwa/instalacao';
+import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
 import { useCopilotStore } from '@/features/ai-copilot';
 import type { Role } from '@/features/auth';
 import { definirIdiomaApi } from '@/features/auth/api/auth.api';
-import { SelectorIdioma } from '@/shared/ui';
+import { AjudaDeInstalacao, SelectorIdioma } from '@/shared/ui';
 import { caminhoActivo } from './caminhoActivo';
 import { entradaVisivel } from './entradaVisivel';
 import { ACESSO_AS_CONFIGURACOES, PERMISSAO_DA_PAGINA } from '@/router/permissaoDaPagina';
@@ -238,6 +241,7 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const instalacao = useInstalacao(PWA_DO_SISTEMA.manifest);
 
   const handleLogout = async () => {
     const toastId = toast.loading(t('menu.a_terminar'));
@@ -405,6 +409,16 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
         </div>
       )}
 
+      {/* O convite para instalar. Dispensado, continua no menu do utilizador, em baixo. */}
+      {(!isCollapsed || isMobileDrawer) && (
+        <AjudaDeInstalacao
+          manifest={PWA_DO_SISTEMA.manifest}
+          chaveDispensado="sistema.instalar.dispensado"
+          textos={t('instalar', { returnObjects: true })}
+          className="mx-4 mb-3 gap-2 rounded-xl p-3"
+        />
+      )}
+
       {/* Utilizador (Rodapé) ──────────────────────────────────────── */}
       {user && (
         <div className="relative p-4 border-t border-slate-200 bg-white">
@@ -412,6 +426,18 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
           {/* Menu Dropdown de Perfil */}
           {showProfileMenu && (
             <div className="absolute bottom-full left-4 right-4 mb-2 bg-white border border-slate-200 shadow-lg rounded-xl overflow-hidden animate-in slide-in-from-bottom-2">
+              {instalacao.estado !== 'nao' && (
+                <button
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    if (instalacao.estado === 'pronta') void instalacao.instalar();
+                    else toast(t('instalar.ios'), { duration: 10000 });
+                  }}
+                  className="w-full flex items-center gap-2 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors text-left"
+                >
+                  <Download size={16} /> {t('instalar.titulo')}
+                </button>
+              )}
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center gap-2 px-4 py-3 text-sm text-rose-600 hover:bg-rose-50 transition-colors text-left"
