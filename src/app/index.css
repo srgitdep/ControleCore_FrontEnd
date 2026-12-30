@@ -252,3 +252,10 @@
   }
 }
 
+/* Com um elemento `data-so-imprimir` em `body` (o talão), a impressão leva só esse: sem a página
+ * por trás, nem o aviso «Venda processada», que saía por cima do nome da empresa. */
+@media print {
+  body:has(> [data-so-imprimir]) > :not([data-so-imprimir]) {
+    display: none !important;
+  }
+}

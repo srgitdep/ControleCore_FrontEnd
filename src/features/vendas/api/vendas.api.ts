@@ -27,11 +27,72 @@ export interface ProcessarVendaDto {
 
 // ──â”€ API Functions ────────────────────────────────────────────────────────────
 
-/** O que o servidor devolve de uma venda registada. O resto dos campos é o recibo que os lê. */
+export interface ItemDaVenda {
+  /** Na venda acabada de fazer. No histórico vem em `produto.nome`. */
+  nomeProduto?: string;
+  produto?: { nome: string } | null;
+  quantidade: number;
+  precoUnitario: number;
+  desconto: number;
+  /** Com IVA, quando a empresa o cobra. */
+  subtotal: number;
+  taxaIva: number;
+}
+
+export interface PagamentoDaVenda {
+  metodo: string;
+  valorPago: number;
+  troco: number;
+}
+
+/** Quem vende, como sai no talão. */
+export interface EmitenteDoTalao {
+  nome: string;
+  nuit: string;
+  morada: string | null;
+  telefone: string | null;
+  /** A loja onde se vendeu; nula quando não acrescenta nada ao nome e à morada da empresa. */
+  loja: { nome: string; morada: string | null } | null;
+}
+
+/** O cliente identificado na venda. */
+export interface ClienteDoTalao {
+  nome: string;
+  nuit: string | null;
+}
+
+/** O que o servidor devolve de uma venda registada, com o que o talão mostra. */
 export interface VendaProcessada {
-  vendaCriada: { id: string; numeroFatura: string };
+  vendaCriada: { id: string; numeroFatura: string; createdAt: string; taxaEntrega?: number };
+  itensPreparados: ItemDaVenda[];
+  pagamentosPreparados: PagamentoDaVenda[];
+  subtotalGlobal: number;
+  descontoGlobal: number;
+  ivaGlobal: number;
+  totalGlobal: number;
+  trocoGlobal: number;
+  caixeiro: { name: string } | null;
+  emitente?: EmitenteDoTalao;
+  cliente?: ClienteDoTalao | null;
   /** A venda já estava registada, de uma cobrança anterior com a mesma chave. */
   repetida?: boolean;
+}
+
+/** Uma venda no histórico de uma sessão de caixa. */
+export interface VendaDaSessao {
+  id: string;
+  numeroFatura: string;
+  estado: string;
+  createdAt: string;
+  subtotal: number;
+  totalIva: number;
+  totalDesconto: number;
+  taxaEntrega?: number;
+  totalFinal: number;
+  itens: ItemDaVenda[];
+  pagamentos: PagamentoDaVenda[];
+  emitente?: EmitenteDoTalao;
+  cliente?: ClienteDoTalao | null;
 }
 
 /**
