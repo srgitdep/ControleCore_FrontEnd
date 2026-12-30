@@ -9,7 +9,7 @@ import { urlImagemProduto } from '../utils/imagem';
 import { useAuth, usePermissions } from '@/features/auth';
 import { Button, ResponsiveTable, ConfirmDialog } from '@/shared/ui';
 import { useDebounce, useBreakpoint } from '@/shared/hooks';
-import { formatMoeda } from '@/shared/utils';
+import { LISTA_VAZIA, formatMoeda } from '@/shared/utils';
 import { FOLHAS_DE_CALCULO, MenuExportar } from '@/shared/exportacao';
 import type { ColumnDef, VisibilityState } from '@tanstack/react-table';
 import { getCoreRowModel, useReactTable, createColumnHelper } from '@tanstack/react-table';
@@ -65,7 +65,7 @@ export function ProductsTab() {
   const { data, isLoading } = useProducts({ search: debouncedSearch, page, limit });
   const deleteProductMutation = useDeleteProduct();
 
-  const products = data?.data ?? [];
+  const products = data?.data ?? LISTA_VAZIA;
   const totalPages = data?.totalPages ?? 1;
 
   const columns = useMemo<ColumnDef<Product, any>[]>(() => {

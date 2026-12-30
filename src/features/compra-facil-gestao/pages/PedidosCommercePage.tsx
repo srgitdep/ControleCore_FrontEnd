@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getLojas } from '@/features/lojas';
-import { cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
+import { LISTA_VAZIA, cn, formatMoeda, mensagemDeErro } from '@/shared/utils';
 import { BarraDaPagina } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
 import { TabelaPedidosCommerce } from '../components/TabelaPedidosCommerce';
@@ -133,7 +133,7 @@ export function PedidosCommercePage() {
         </div>
       ) : (
         <div className="rounded-xl border border-slate-200 bg-white">
-          <TabelaPedidosCommerce pedidos={pedidos ?? []} isLoading={isLoading} onAbrir={setPedidoAberto} />
+          <TabelaPedidosCommerce pedidos={pedidos ?? LISTA_VAZIA} isLoading={isLoading} onAbrir={setPedidoAberto} />
         </div>
       )}
 

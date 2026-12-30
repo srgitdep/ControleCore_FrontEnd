@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { ResponsiveTable, KpiCard } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
-import { formatMoeda } from '@/shared/utils';
+import { LISTA_VAZIA, formatMoeda } from '@/shared/utils';
 import { useSaudeProdutos, useSaudeResumo } from '../hooks/useSaudeStock';
 import { CLASSE_META, type ClasseStock, type DiagnosticoProduto } from '../types/saude.types';
 
@@ -179,7 +179,7 @@ export function SaudeStockTab() {
   );
 
   const table = useReactTable({
-    data: lista?.produtos ?? [],
+    data: lista?.produtos ?? LISTA_VAZIA,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
   });

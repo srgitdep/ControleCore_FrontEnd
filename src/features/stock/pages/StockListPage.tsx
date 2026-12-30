@@ -37,7 +37,7 @@ import type { TFunction } from 'i18next';
 import { useStockList, useAllMovements } from '@/features/stock';
 import { useSocket, useBreakpoint } from '@/shared/hooks';
 import { ResponsiveTable, Button, Tabs, type TabDefinition } from '@/shared/ui';
-import { formatDataHora } from '@/shared/utils';
+import { LISTA_VAZIA, formatDataHora } from '@/shared/utils';
 import { MovementModals } from '../components/MovementModals';
 import { InventoryTab } from '../components/InventoryTab';
 import { SaudeStockTab } from '../components/SaudeStockTab';
@@ -149,7 +149,7 @@ function StockCurrentTab() {
     armazemOrigem: null,
   });
 
-  const stocks = data?.data ?? [];
+  const stocks = data?.data ?? LISTA_VAZIA;
   const totalPages = data?.lastPage ?? 1;
 
   const openModal = (
@@ -684,7 +684,7 @@ function MovementsTab() {
   const [page, setPage] = useState(1);
   const { data, isLoading } = useAllMovements({ page, limit: 15 });
 
-  const movements = data?.data ?? [];
+  const movements = data?.data ?? LISTA_VAZIA;
   const totalPages = data?.lastPage ?? 1;
 
   const TYPE_STYLES: Record<string, { label: string; icon: React.ReactNode; cls: string }> = {

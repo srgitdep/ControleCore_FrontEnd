@@ -4,7 +4,7 @@ import { useReactTable, getCoreRowModel, createColumnHelper } from '@tanstack/re
 import { useTranslation } from 'react-i18next';
 import { BarraDaPagina, ResponsiveTable } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
-import { formatDataHora } from '@/shared/utils';
+import { LISTA_VAZIA, formatDataHora } from '@/shared/utils';
 import { useHistoricoNecessidades } from '../hooks/useNecessidades';
 import type { LinhaHistoricoNecessidade } from '../types/necessidade.types';
 
@@ -86,7 +86,7 @@ export function HistoricoNecessidadesPage() {
   );
 
   const table = useReactTable({
-    data: data?.dados ?? [],
+    data: data?.dados ?? LISTA_VAZIA,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (l) => l.id,

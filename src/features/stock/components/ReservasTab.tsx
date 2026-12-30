@@ -4,7 +4,7 @@ import { useReactTable, getCoreRowModel, createColumnHelper } from '@tanstack/re
 import { AlarmClockOff, AlertTriangle, Timer } from 'lucide-react';
 import { ResponsiveTable, KpiCard } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
-import { formatData, formatDataHora } from '@/shared/utils';
+import { LISTA_VAZIA, formatData, formatDataHora } from '@/shared/utils';
 import { useReservas } from '../hooks/useReservas';
 import type { EstadoReserva, ReservaStock } from '../types/stock.types';
 
@@ -19,13 +19,6 @@ const ESTADO_META: Record<EstadoReserva, { pastilha: string }> = {
 };
 
 const ESTADOS: EstadoReserva[] = ['ACTIVA', 'CONSUMIDA', 'LIBERTADA', 'EXPIRADA'];
-
-/**
- * Uma referência **estável** para «ainda sem dados». `data: reservas ?? []` criava um array novo a cada render
- * enquanto o pedido não chegava, e o TanStack Table trata uma `data` nova como mudança (repõe a página, o que volta a
- * renderizar): um ciclo sem fim que congelava o separador.
- */
-const SEM_RESERVAS: ReservaStock[] = [];
 
 /**
  * Reservas de stock: mercadoria comprometida sem ter saído (§14).
@@ -127,12 +120,12 @@ export function ReservasTab() {
       }),
     ],
     // Só `t`: as colunas não podem depender de objectos que mudam a cada render (antes, `mutacoes` — um objecto novo
-    // em cada render — refazia as colunas e realimentava o ciclo descrito em `SEM_RESERVAS`).
+    // em cada render — refazia as colunas e realimentava o ciclo descrito em `LISTA_VAZIA`).
     [t],
   );
 
   const table = useReactTable({
-    data: reservas ?? SEM_RESERVAS,
+    data: reservas ?? LISTA_VAZIA,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
   });

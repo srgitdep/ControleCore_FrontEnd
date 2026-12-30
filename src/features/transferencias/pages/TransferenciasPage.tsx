@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/shared/utils';
+import { LISTA_VAZIA, cn } from '@/shared/utils';
 import { useDebounce } from '@/shared/hooks';
 import { BarraDaPagina } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
@@ -181,7 +181,7 @@ export function TransferenciasPage() {
 
       <div className="rounded-xl border border-slate-200 bg-white">
         <TabelaTransferencias
-          linhas={lista?.dados ?? []}
+          linhas={lista?.dados ?? LISTA_VAZIA}
           isLoading={isLoading}
           onAprovar={(linha) =>
             // Com corte, quem aprova escolhe; sem corte continua a ser um clique.
