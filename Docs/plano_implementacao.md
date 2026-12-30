@@ -3215,6 +3215,17 @@ esse merge trouxe.
 
   > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API.
 
+### Fase 148 — SEO e GEO, etapa S2: um endereço por língua (30 Dez 2026)
+
+- **2026-12-30 · [FE] · Antonio Mambo** — `feat/seo-linguas` (plano em §4.19)
+  - feat(seo): a página inicial e a dos preços passam a ter endereço próprio em inglês (`/en`, `/en/pricing`) e em mandarim (`/zh`, `/zh/pricing`), com o texto, o título e a descrição já no HTML. As três versões ligam-se entre si (`hreflang`), e o mapa do sítio leva-as todas.
+  - feat(site): o selector e o convite de língua mudam de endereço nestas páginas, sem perder a altura em que se estava. As ligações internas mantêm a língua. Quem já tinha escolhido inglês ou mandarim passa de `/` para o endereço da sua língua; uma ligação `/en` abre em inglês a toda a gente.
+  - test: a compilação falha se uma versão não apontar para as outras, se tiver o `lang` errado ou se a página chinesa não sair em chinês.
+
+  > **Verificação.** 60 ficheiros (746 testes), lint e compilação. No Chrome, com um servidor local que segue o `vercel.json` e a API bloqueada: 31 verificações (convite, selector, «voltar», âncoras, escolha guardada, sem JavaScript, e 360 e 1300px). **Não testei** na Vercel, num telemóvel, nem `/en` com sessão aberta (deve abrir o painel, como `/`).
+  >
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. Depois de publicar, submeter o `sitemap.xml` no Search Console.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3780,7 +3791,7 @@ Plano completo em **§4.19**.
 
 - [ ] **S0 — Preparação** (utilizador): perguntas do §7, Search Console, Bing, dados do rodapé.
 - [x] **S1 — Base técnica**: HTML gerado na compilação, metadados, mapa, `robots.txt`, dados estruturados, `noindex` por omissão, endereço antigo a redireccionar. *(Fase 141, 2026-12-29; em produção e verificada no mesmo dia.)*
-- [ ] **S2 — Línguas**: um endereço por língua.
+- [x] **S2 — Línguas**: um endereço por língua. *(Fase 148, 2026-12-30.)*
 - [ ] **S3 — Conteúdo**: páginas que respondem ao que as pessoas perguntam.
 - [ ] **S4 — Lojas e produtos do Compra Fácil**, a pedido de cada empresa.
 - [ ] **S5 — Medir** todos os meses.
@@ -3815,7 +3826,7 @@ Plano completo em **§4.19**.
 | 4.16 | Precificação (DT-07): políticas, decisão de preço e fila de excepções | **Primeiro âmbito concluído** — D7-0 a D7-4 fundidas em `main` (19–21 Nov, Fases 77 a 79); o que fica é «Mais tarde» | Secção 3 → «Precificação (DT-07)» |
 | 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0, F1 e F2 concluídas (Fases 128 e 129); próxima: F3 | Secção 3 → «CRM comercial (P0)» |
 | 4.18 | Rentabilidade das lojas: custos, resultado e stock investido por loja | **Implementado** (Fase 130, 2026-12-20) — em produção desde 2026-12-20 | Secção 3 → «Rentabilidade das lojas» |
-| 4.19 | SEO e GEO: ser encontrado no Google e citado pelos assistentes de IA | **Em curso** — S1 feita (Fase 141); S2 a S5 a aguardar as respostas do §7 | Secção 3 → «SEO e GEO» |
+| 4.19 | SEO e GEO: ser encontrado no Google e citado pelos assistentes de IA | **Em curso** — S1 e S2 feitas (Fases 141 e 148); segue-se a S3 | Secção 3 → «SEO e GEO» |
 
 ### 4.1 Entrega ao domicílio (Compra Fácil)
 
@@ -7431,7 +7442,7 @@ Rateio da sede; fotografia mensal do stock e rotação; orçamento e desvio por 
 ### 4.19 SEO e GEO: ser encontrado no Google e citado pelos assistentes de IA
 
 - **Data**: 2026-12-29
-- **Estado**: S1 aprovada pelo utilizador e feita em 2026-12-29 (Fase 141). S2 a S5 a aguardar as respostas do §7.
+- **Estado**: S1 aprovada pelo utilizador e feita em 2026-12-29 (Fase 141). S2 aprovada e feita em 2026-12-30 (Fase 148). Segue-se a S3; a S4 aguarda a resposta 1 do §7.
 - **Âmbito**: Frontend nas etapas S1 a S3; Fullstack na S4.
 - **Endereço**: `https://www.controlbusiness.co.mz` (o endereço sem `www` já redirecciona para este).
 
@@ -7484,7 +7495,7 @@ O pedido foi «aplicar SEO e GEO». São quatro trabalhos, por esta ordem de efe
 - **D1 — O HTML gera-se na compilação**, com o próprio React, e não com um servidor nem mudando para Next.js. O sítio público muda poucas vezes e a aplicação fica como está. Não entra nenhuma dependência nova.
 - **D2 — Duas páginas-base.** `index.html` passa a ser a página inicial gerada; tudo o que é aplicação passa a receber uma `app.html` vazia com `noindex`. Sem esta separação, `/login` e `/dashboard` mostrariam por instantes a página inicial. Dá também a regra «fechado por omissão»: uma rota nova nunca aparece no Google sem alguém a pôr na lista, e um endereço inexistente deixa de ser indexável.
 - **D3 — Substituir, não hidratar.** O React desenha por cima do HTML gerado quando a página já está pronta a mostrar. Evita as diferenças entre o gerado e o browser (ano do rodapé, preferência de movimento, rota carregada a pedido) sem mudança visível.
-- **D4 — Cada língua tem o seu endereço**: `/` em português, `/en` e `/zh`, ligadas por `hreflang`, com português por omissão. Muda um comportamento: quem abre `/` com o browser em inglês passa a ver português com uma ligação para inglês, e já não a tradução automática. Quem já escolheu uma língua neste browser continua a tê-la. *(O português por omissão já entrou na S1, com um convite para a língua do browser: o robô do Google apresenta-se em inglês. Faltam os endereços.)*
+- **D4 — Cada língua tem o seu endereço**: `/` em português, `/en` e `/zh`, ligadas por `hreflang`, com português por omissão. Muda um comportamento: quem abre `/` com o browser em inglês passa a ver português com uma ligação para inglês, e já não a tradução automática. Quem já escolheu uma língua neste browser continua a tê-la. *(O português por omissão já entrou na S1, com um convite para a língua do browser: o robô do Google apresenta-se em inglês. Os endereços entraram na S2.)*
 - **D5 — Uma só lista de páginas** (`src/seo/paginas.ts`) alimenta títulos, descrições, canónicos, `hreflang`, `sitemap.xml`, `llms.txt` e os testes. Sem biblioteca de metadados: um `hook` pequeno actualiza o título ao navegar.
 - **D6 — Dados estruturados só do que é verdade**: `Organization`, `WebSite`, `BreadcrumbList` e `SoftwareApplication` com os três planos em MZN, lidos de `PLANOS`. Sem `aggregateRating`: não há avaliações. `FAQPage` é opcional, porque o Google deixou de o mostrar em 2026-05-07.
 - **D7 — Lojas e produtos ficam para depois (S4)** e a pedido de cada empresa. Hoje `CatalogoPublicoService` publica todas as lojas activas de qualquer empresa com o módulo `commerce`, sem uma escolha própria para os motores. Até lá, `/loja` e `/mercado` ficam com `noindex`.
@@ -7582,8 +7593,8 @@ Começa quando houver a primeira loja real que o queira.
 #### 7. Perguntas em aberto
 
 1. **As lojas e os produtos que hoje aparecem no Compra Fácil são reais ou de demonstração?** Bloqueia a S4. Se forem de demonstração, devem sair da vista do público antes da divulgação.
-2. **A quem se dirige o sítio?** Proposta: supermercados, mercearias e lojas de retalho. O título actual só fala em supermercados.
-3. **Indexar as três línguas já?** Proposta: página inicial e preços nas três; páginas novas primeiro em português.
+2. ~~**A quem se dirige o sítio?**~~ Respondida em 2026-12-30: supermercados, mercearias e lojas de retalho.
+3. ~~**Indexar as três línguas já?**~~ Respondida em 2026-12-30: página inicial e preços nas três; páginas novas primeiro em português.
 4. **Os robôs que treinam modelos são aceites?** Proposta: sim (D8).
 5. **Quem revê os textos** e quem assina os guias?
 

@@ -7,7 +7,7 @@ vi.stubGlobal('localStorage', {
   removeItem: (k: string) => void armazem.delete(k),
 });
 
-const { default: i18n, aplicarLinguaDaPagina, idiomaActivo, linguaSemEscolha, mudarIdioma, temIdiomaEscolhido } =
+const { default: i18n, aplicarIdiomaGuardado, aplicarLinguaDaPagina, idiomaActivo, linguaDaPagina, linguaSemEscolha, mudarIdioma, temIdiomaEscolhido } =
   await import('./index');
 
 const browserEm = (...languages: string[]) => vi.stubGlobal('window', { navigator: { languages } });
@@ -39,6 +39,36 @@ describe('a língua de quem nunca escolheu', () => {
     expect(temIdiomaEscolhido()).toBe(false);
     await aplicarLinguaDaPagina('/');
     expect(idiomaActivo()).toBe('pt');
+  });
+
+  it('🔴 um endereço traduzido manda no browser e até numa escolha antiga', async () => {
+    browserEm('pt-PT');
+    expect(linguaDaPagina('/en')).toBe('en');
+    await mudarIdioma('pt');
+    expect(linguaDaPagina('/zh/pricing')).toBe('zh');
+    await aplicarLinguaDaPagina('/en');
+    expect(idiomaActivo()).toBe('en');
+    expect(armazem.get('idioma')).toBe('pt');
+    await aplicarLinguaDaPagina('/login');
+    expect(idiomaActivo()).toBe('pt');
+  });
+
+  it('quem vem de `/en` sem ter escolhido continua em inglês onde não há versões', async () => {
+    browserEm('pt-PT');
+    await aplicarLinguaDaPagina('/en');
+    for (const c of ['/termos', '/login']) {
+      await aplicarLinguaDaPagina(c);
+      expect(idiomaActivo(), c).toBe('en');
+    }
+    await aplicarLinguaDaPagina('/precos');
+    expect(idiomaActivo()).toBe('pt');
+  });
+
+  it('a língua da conta guarda-se mesmo quando já é a que está à vista', async () => {
+    browserEm('pt-PT');
+    await aplicarLinguaDaPagina('/en');
+    aplicarIdiomaGuardado('en');
+    await vi.waitFor(() => expect(armazem.get('idioma')).toBe('en'));
   });
 
   it('uma escolha guarda-se e manda em todas as páginas', async () => {

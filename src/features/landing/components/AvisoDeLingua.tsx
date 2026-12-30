@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { idiomaActivo, linguaDoBrowser, mudarIdioma, temIdiomaEscolhido, type Idioma } from '@/i18n';
+import { idiomaActivo, linguaDoBrowser, temIdiomaEscolhido, type Idioma } from '@/i18n';
+import { useMudarIdioma } from '@/shared/hooks/useMudarIdioma';
 
 /** Cada frase na sua língua: quem precisa dela pode não ler português. */
 const CONVITE: Record<Idioma, { ver: string; fechar: string }> = {
@@ -14,9 +15,9 @@ const CONVITE: Record<Idioma, { ver: string; fechar: string }> = {
 /**
  * O convite a ler na língua do browser, nas páginas públicas.
  *
- * Estas páginas abrem em português a quem nunca escolheu língua (ver `linguaSemEscolha`): têm um
- * endereço só, e é em português que se quer que o Google as leia. Quem tem o browser em inglês ou
- * chinês não fica sem saída — é um toque, e a escolha fica guardada.
+ * Estas páginas abrem na língua do seu endereço (ver `linguaDaPagina`), que pode não ser a de quem
+ * chega. Um convite e não um redireccionamento: o robô do Google tem o browser em inglês, e nunca
+ * chegava a ler a versão portuguesa. É um toque, e a escolha fica guardada.
  *
  * Flutua no fundo em vez de empurrar a página: só se sabe a língua do browser depois de a página
  * já estar à vista.
@@ -26,6 +27,7 @@ const CONVITE: Record<Idioma, { ver: string; fechar: string }> = {
  */
 export function AvisoDeLingua() {
   useTranslation(); // volta a desenhar quando a língua muda
+  const mudarIdioma = useMudarIdioma();
   const [noBrowser, setNoBrowser] = useState(false);
   const [decidido, setDecidido] = useState(false);
   useEffect(() => setNoBrowser(true), []);

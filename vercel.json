@@ -18,6 +18,22 @@
       "destination": "/precos/index.html"
     },
     {
+      "source": "/en",
+      "destination": "/en/index.html"
+    },
+    {
+      "source": "/en/pricing",
+      "destination": "/en/pricing/index.html"
+    },
+    {
+      "source": "/zh",
+      "destination": "/zh/index.html"
+    },
+    {
+      "source": "/zh/pricing",
+      "destination": "/zh/pricing/index.html"
+    },
+    {
       "source": "/termos",
       "destination": "/termos/index.html"
     },
