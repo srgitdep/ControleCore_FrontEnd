@@ -6,7 +6,6 @@
     "aba_catalogo": "商品目录",
     "aba_fornecedores": "供应商",
     "aba_qualificacao": "待核验",
-    "titulo_abas": "采购",
     "toast_enviada": "订单已标记为已发送。现在可以登记供应商的答复了。",
     "erro_enviar": "标记为已发送时出错。",
     "toast_submetido": "订单已提交。等待审批，不再可编辑。",

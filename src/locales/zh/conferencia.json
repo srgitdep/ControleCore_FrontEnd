@@ -77,8 +77,7 @@
   "pagina": {
     "aba_facturas": "发票",
     "aba_excepcoes": "异常",
-    "aba_tolerancias": "容差",
-    "seccoes": "核对栏目"
+    "aba_tolerancias": "容差"
   },
   "detalhe": {
     "a_carregar": "正在加载发票……",

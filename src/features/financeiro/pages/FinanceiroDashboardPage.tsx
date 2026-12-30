@@ -36,6 +36,7 @@ import {
   useProcessarPagamento,
 } from '@/features/financeiro';
 import type { EstadoLancamento, RegistroFinanceiro } from '@/features/financeiro';
+import { useSubseccao } from '@/router/useSubseccao';
 import { CardCarousel, KpiCard as SharedKpiCard, TableScroll } from '@/shared/ui';
 import { format, parseISO } from 'date-fns';
 import { formatData, formatMoeda, nomeDeExibicao } from '@/shared/utils';
@@ -223,14 +224,12 @@ function CustomCashFlowTooltip({ active, payload, label }: any) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-type Tab = 'dre' | 'cashflow' | 'receber' | 'pagar' | 'lojas' | 'rentabilidade';
-
 export function FinanceiroDashboardPage() {
   const { t } = useTranslation('financeiro');
   const now = new Date();
   const [mes, setMes] = useState(now.getMonth() + 1);
   const [ano, setAno] = useState(now.getFullYear());
-  const [tab, setTab] = useState<Tab>('dre');
+  const tab = useSubseccao('/financeiro');
   const [pageReceber, setPageReceber] = useState(1);
   const [pagePagar, setPagePagar] = useState(1);
 
@@ -253,14 +252,6 @@ export function FinanceiroDashboardPage() {
   const dre = dreQuery.data;
   const cf = cashFlowQuery.data;
 
-  const TABS: { id: Tab; label: string }[] = [
-    { id: 'dre', label: t('abas.dre') },
-    { id: 'cashflow', label: t('abas.fluxo') },
-    { id: 'receber', label: t('abas.receber') },
-    { id: 'pagar', label: t('abas.pagar') },
-    { id: 'lojas', label: t('abas.lojas') },
-    { id: 'rentabilidade', label: t('abas.rentabilidade') },
-  ];
   const periodo = `${t(`meses.${MONTH_KEYS[mes - 1]}`)} ${ano}`;
 
   return (
@@ -268,31 +259,6 @@ export function FinanceiroDashboardPage() {
     // telemóvel de 375px, o padding a dobrar comia 64px dos 375 — quase um quinto da
     // largura, antes de a tabela começar.
     <div>
-      {/* O nome e a descrição saíram: o cabeçalho da aplicação já diz «Financeiro», e
-          os separadores logo abaixo enumeram o mesmo que a descrição enumerava — com
-          a vantagem de se poder carregar neles. */}
-
-      {/* Separadores.
-          Sublinhado em vez de pastilha preenchida: é o padrão que o Stock e o RH já
-          usam, e um bloco de cor sólida a competir com os números do relatório tirava-lhes
-          a atenção — num relatório financeiro, o que salta à vista deve ser o valor. */}
-      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200 hide-scrollbar">
-        {TABS.map((aba) => (
-          <button
-            key={aba.id}
-            id={`tab-${aba.id}`}
-            onClick={() => setTab(aba.id)}
-            className={`-mb-px flex-shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
-              tab === aba.id
-                ? 'border-blue-600 text-blue-700'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            {aba.label}
-          </button>
-        ))}
-      </div>
-
       {/* ─── TAB: DRE ─── */}
       {tab === 'dre' && (
         <div className="space-y-6">

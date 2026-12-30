@@ -30,10 +30,11 @@ export function AppLayout() {
   // A gestão e o PDV instalam-se como aplicação; o site público e a loja, não.
   useEffect(() => ligarPwa(PWA_DO_SISTEMA), []);
 
-  // Fecha o drawer mobile em cada mudança de rota (UX: evita menu aberto após navegar)
+  // Fecha o drawer mobile em cada mudança de página (UX: evita menu aberto após navegar). Com o
+  // `search`, porque as sub-secções de uma página só mudam o `?tab=`.
   useEffect(() => {
     closeMobileMenu();
-  }, [location.pathname, closeMobileMenu]);
+  }, [location.pathname, location.search, closeMobileMenu]);
 
   const isPOS = location.pathname === '/vendas';
 

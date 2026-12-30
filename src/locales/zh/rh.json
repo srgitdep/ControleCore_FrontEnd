@@ -11,8 +11,7 @@
     "contratos": "合同",
     "turnos": "班次",
     "escalas": "排班",
-    "salarios": "工资",
-    "etiqueta": "人力资源"
+    "salarios": "工资"
   },
   "cargo": {
     "SUPER_ADMIN": "超级管理员",

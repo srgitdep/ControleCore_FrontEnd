@@ -1,7 +1,6 @@
 {
   "titulo": "Configurações da Empresa",
   "separadores": {
-    "etiqueta": "Secções das configurações",
     "geral": "Geral",
     "permissoes": "Permissões"
   },

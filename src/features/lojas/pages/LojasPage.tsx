@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Store, Plus, MapPin, Search, Edit2, Box, MonitorSmartphone, X, Ban, CheckCircle2, Lock } from 'lucide-react';
+import { Plus, MapPin, Search, Edit2, Box, MonitorSmartphone, X, Ban, CheckCircle2, Lock } from 'lucide-react';
 import { getLojas, createLoja, updateLoja, deleteLoja } from '@/features/lojas';
 import { getAllCaixas, removerCaixa, atualizarCaixa, FecharSessaoPeloGestorModal } from '@/features/vendas';
 import type { SessaoAFechar } from '@/features/vendas';
@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { LojaDetailsModal } from '../components/LojaDetailsModal';
 import type { AbaLoja } from '../components/LojaDetailsModal';
+import { useSubseccao } from '@/router/useSubseccao';
 import { ConfirmDialog } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
 import { ExportarStockDaLoja } from '../components/ExportarStockDaLoja';
@@ -16,7 +17,7 @@ import { formatDataHora, mensagemDeErro } from '@/shared/utils';
 
 export function LojasPage() {
   const { t } = useTranslation('lojas');
-  const [activeTab, setActiveTab] = useState<'LOJAS' | 'CAIXAS'>('LOJAS');
+  const activeTab = useSubseccao('/lojas') === 'caixas' ? 'CAIXAS' : 'LOJAS';
   
   const [lojas, setLojas] = useState<any[]>([]);
   const [caixas, setCaixas] = useState<any[]>([]);
@@ -190,8 +191,8 @@ export function LojasPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        {/* O nome e a descrição saíram: o cabeçalho da aplicação já diz «Lojas &
-            Caixas», e os separadores abaixo dizem o resto melhor do que uma frase. */}
+        {/* O nome e a descrição saíram: o menu lateral já diz «Lojas &
+            Caixas» e a sub-secção aberta. */}
         <div className="flex flex-wrap gap-2">
           {activeTab === 'LOJAS' && (
             <>
@@ -218,21 +219,6 @@ export function LojasPage() {
             </button>
           )}
         </div>
-      </div>
-
-      <div className="flex border-b border-slate-200">
-        <button 
-          onClick={() => setActiveTab('LOJAS')}
-          className={`px-6 py-3 font-medium border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'LOJAS' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
-        >
-          <Store size={18} /> {t('pagina.aba_lojas')}
-        </button>
-        <button 
-          onClick={() => setActiveTab('CAIXAS')}
-          className={`px-6 py-3 font-medium border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'CAIXAS' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
-        >
-          <MonitorSmartphone size={18} /> {t('pagina.aba_caixas')}
-        </button>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">

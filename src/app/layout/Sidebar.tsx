@@ -1,197 +1,20 @@
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Scale,
-  BarChart2,
-  Box,
-  Store,
-  Users,
-  UserSquare,
-  Settings,
-  ChevronRight,
-  ChevronLeft,
-  Building2,
-  LogOut,
-  MoreVertical,
-  History,
-  X,
-  Sparkles,
-  ClipboardList,
-  Inbox,
-  Blocks,
-  AlertTriangle,
-  ArrowLeftRight,
-  PackageCheck,
-  Percent,
-  Tag,
-  Download,
-} from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Download, LogOut, MoreVertical, Sparkles, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/shared/utils';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth, usePermissions } from '@/features/auth';
+import { cn } from '@/shared/utils';
+import { useAuth } from '@/features/auth';
+import { definirIdiomaApi } from '@/features/auth/api/auth.api';
 import { adesoes } from '@/features/adesao';
-import { useUIStore } from '@/shared/hooks';
-import { useInstalacao } from '@/shared/pwa/instalacao';
-import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
 import { useCopilotStore } from '@/features/ai-copilot';
 import { podeUsarMayra } from '@/features/ai-copilot/utils/acesso';
-import type { Role } from '@/features/auth';
-import { definirIdiomaApi } from '@/features/auth/api/auth.api';
+import { useFecharAoSair, useUIStore } from '@/shared/hooks';
+import { useInstalacao } from '@/shared/pwa/instalacao';
+import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
 import { AjudaDeInstalacao, SelectorIdioma } from '@/shared/ui';
-import { caminhoActivo } from './caminhoActivo';
-import { entradaVisivel } from './entradaVisivel';
-import { ACESSO_AS_CONFIGURACOES, PERMISSAO_DA_PAGINA } from '@/router/permissaoDaPagina';
-
-type ChaveItem =
-  | 'dashboard' | 'empresas' | 'adesoes' | 'modulos' | 'utilizadores' | 'permissoes' | 'configuracoesEmpresa'
-  | 'vendas' | 'crm' | 'financeiro' | 'stock' | 'armazens' | 'transferencias'
-  | 'ecommerce' | 'promocao' | 'precificacao' | 'necessidades' | 'requisicoes' | 'compras' | 'conferencia'
-  | 'lojas' | 'rh' | 'historico';
-
-interface NavItem {
-  /** Chave do rótulo no catálogo (`menu.item.<chave>`): o texto vem da língua activa. */
-  chave: ChaveItem;
-  icon: React.ElementType;
-  path: string;
-  roles?: Role[];
-  /**
-   * `acção:recurso` que também dá acesso a esta entrada, para lá do cargo.
-   *
-   * Sem isto, um perfil próprio da empresa (Permissões, Parte 2) dava permissões que o
-   * servidor aceitava mas que o menu não mostrava: um «Utilizador» com um perfil que inclui
-   * o Financeiro tinha a permissão e nenhuma forma de lá chegar. As entradas da plataforma
-   * não levam permissão — essas são só por cargo.
-   *
-   * Pode ser mais do que uma: basta **uma** delas. O Ponto de Venda exigia `read:vendas`,
-   * mas na matriz «Caixas / POS» e «Vendas» são duas linhas distintas — a empresa que só
-   * marcava Caixas ao seu Caixa ficava sem a entrada do POS no menu, apesar de o servidor
-   * o deixar vender.
-   *
-   * Nas entradas `soPelaPermissao` vem de `PERMISSAO_DA_PAGINA`, a mesma que a rota exige.
-   */
-  permissao?: string | readonly string[];
-  /**
-   * O cargo não chega: só a `permissao` mostra a entrada (ver `entradaVisivel.ts`), e os
-   * `roles` deixam de contar. Para as páginas em que o servidor não aceita ninguém pelo cargo,
-   * só pela permissão do perfil (ADMIN e SUPER_ADMIN passam sempre) — todas as que têm
-   * permissão, desde 08/12/2026, menos as Configurações da Empresa. A rota de cada uma exige
-   * a mesma permissão (`router/permissaoDaPagina.ts`).
-   */
-  soPelaPermissao?: boolean;
-  badge?: string;
-}
-
-/**
- * O que é da plataforma e não de uma empresa: o que um Super Admin fora do modo suporte vê.
- * `/e-commerce` fica porque o separador dos estafetas da plataforma vive lá; `/historico`
- * porque a auditoria global é dele.
- */
-const ROTAS_DA_PLATAFORMA = new Set([
-  '/dashboard',
-  '/empresas',
-  '/adesoes',
-  '/modulos',
-  '/utilizadores',
-  '/permissoes',
-  '/historico',
-  '/e-commerce',
-]);
-
-interface NavGroup {
-  chave: 'gestao' | 'operacao' | 'empresa';
-  items: NavItem[];
-}
-
-/**
- * O menu.
- *
- * Tinha quinze entradas, três delas duplicadas ou vazias: **Fornecedores** aparecia
- * aqui e como separador das Compras, **Histórico de Sessões** aqui e como separador do
- * POS (nos dois casos era o mesmo componente montado em dois sítios), e
- * **Configurações** apontava para um placeholder que nunca foi construído. **Produtos**
- * e **Stock** eram a mesma matéria vista de dois ângulos, e **Salários** vivia fora do
- * RH quando é RH.
- *
- * Ficam onze, sem duplicados. O que saiu continua alcançável: as rotas antigas
- * redireccionam para o separador respectivo.
- */
-const navGroups: NavGroup[] = [
-  {
-    chave: 'gestao',
-    items: [
-      { chave: 'dashboard', icon: LayoutDashboard, path: '/dashboard', permissao: PERMISSAO_DA_PAGINA['/dashboard'], soPelaPermissao: true },
-      { chave: 'empresas', icon: Building2, path: '/empresas', roles: ['SUPER_ADMIN'] },
-      // Ao lado de Empresas porque é a origem delas: um pedido aprovado é uma empresa nova.
-      { chave: 'adesoes', icon: Inbox, path: '/adesoes', roles: ['SUPER_ADMIN'] },
-      // O catálogo global do que uma empresa pode contratar — plataforma, não operação.
-      { chave: 'modulos', icon: Blocks, path: '/modulos', roles: ['SUPER_ADMIN'] },
-      { chave: 'utilizadores', icon: Users, path: '/utilizadores', permissao: PERMISSAO_DA_PAGINA['/utilizadores'], soPelaPermissao: true },
-      // Só o Super Admin da plataforma, que edita lá os perfis de sistema e não tem
-      // Configurações da Empresa. Numa empresa, as Permissões são um separador das
-      // Configurações (10/12/2026) e saíram daqui.
-      { chave: 'permissoes', icon: Settings, path: '/permissoes', roles: ['SUPER_ADMIN'] },
-      // A própria empresa, não a lista de clientes da plataforma (essa é «empresas», acima).
-      // Continua também pelo cargo: o gestor escolhe lá o seu relatório diário de vendas, que
-      // o servidor aceita pelo cargo (`RolesGuard`), sem permissão do perfil. Aparece também a
-      // quem só pode gerir as Permissões, que vivem lá.
-      {
-        chave: 'configuracoesEmpresa',
-        icon: Settings,
-        path: '/configuracoes-empresa',
-        roles: [...ACESSO_AS_CONFIGURACOES.cargos],
-        permissao: [ACESSO_AS_CONFIGURACOES.geral, ACESSO_AS_CONFIGURACOES.permissoes],
-      },
-    ]
-  },
-  {
-    chave: 'operacao',
-    items: [
-      { chave: 'vendas', icon: Store, path: '/vendas', permissao: PERMISSAO_DA_PAGINA['/vendas'], soPelaPermissao: true },
-      { chave: 'crm', icon: UserSquare, path: '/crm', permissao: PERMISSAO_DA_PAGINA['/crm'], soPelaPermissao: true },
-      { chave: 'promocao', icon: Percent, path: '/promocoes', permissao: PERMISSAO_DA_PAGINA['/promocoes'], soPelaPermissao: true },
-      { chave: 'precificacao', icon: Tag, path: '/precificacao', permissao: PERMISSAO_DA_PAGINA['/precificacao'], soPelaPermissao: true },
-      { chave: 'financeiro', icon: BarChart2, path: '/financeiro', permissao: PERMISSAO_DA_PAGINA['/financeiro'], soPelaPermissao: true },
-      // Produtos e Stock numa entrada: o catálogo é o primeiro separador.
-      { chave: 'stock', icon: Package, path: '/stock', permissao: PERMISSAO_DA_PAGINA['/stock'], soPelaPermissao: true },
-      { chave: 'armazens', icon: Box, path: '/armazens', permissao: PERMISSAO_DA_PAGINA['/armazens'], soPelaPermissao: true },
-      // O workflow real por trás das oportunidades que o painel de Necessidades
-      // mostra (DT01 §12/§15.1): aprovar, expedir, receber.
-      { chave: 'transferencias', icon: ArrowLeftRight, path: '/transferencias', permissao: PERMISSAO_DA_PAGINA['/transferencias'], soPelaPermissao: true },
-      // A loja online (Compra Fácil) num só item: pedidos, entregas, estafetas, acertos, zonas e
-      // procura são separadores. Visível a quem vê pelo menos um (o POS vê a fila de pedidos,
-      // porque o levantamento fecha exactamente como uma venda de balcão).
-      { chave: 'ecommerce', icon: PackageCheck, path: '/e-commerce', permissao: PERMISSAO_DA_PAGINA['/e-commerce'], soPelaPermissao: true },
-      // Necessidades **antes** de Requisições: é o painel que detecta o que precisa de
-      // decisão e encaminha para lá — a requisição nasce de uma necessidade, não o
-      // contrário (DT01 1).
-      { chave: 'necessidades', icon: AlertTriangle, path: '/compras/necessidades', permissao: PERMISSAO_DA_PAGINA['/compras/necessidades'], soPelaPermissao: true },
-      // Requisições **antes** de Compras, e é a ordem do processo: primeiro decide-se a
-      // quem comprar, depois emite-se a ordem. A ordem inversa no menu sugeriria que a
-      // requisição é um detalhe da ordem, quando é o contrário.
-      { chave: 'requisicoes', icon: ClipboardList, path: '/requisicoes', permissao: PERMISSAO_DA_PAGINA['/requisicoes'], soPelaPermissao: true },
-      // Compras leva Fornecedores como separador.
-      { chave: 'compras', icon: ShoppingCart, path: '/compras', permissao: PERMISSAO_DA_PAGINA['/compras'], soPelaPermissao: true },
-      // O perfil Armazenista não tem `facturas_fornecedor`: quem recebe mercadoria não deve
-      // libertar o pagamento dela.
-      { chave: 'conferencia', icon: Scale, path: '/conferencia', permissao: PERMISSAO_DA_PAGINA['/conferencia'], soPelaPermissao: true },
-      { chave: 'lojas', icon: Store, path: '/lojas', permissao: PERMISSAO_DA_PAGINA['/lojas'], soPelaPermissao: true },
-    ]
-  },
-  {
-    chave: 'empresa',
-    items: [
-      // Salários, que era entrada própria, vive aqui. Dentro da secção, o separador de
-      // colaboradores é condicionado.
-      { chave: 'rh', icon: UserSquare, path: '/rh', permissao: PERMISSAO_DA_PAGINA['/rh'], soPelaPermissao: true },
-      { chave: 'historico', icon: History, path: '/historico' },
-    ]
-  }
-];
+import { Divisoria, MenuDeSeccoes } from './MenuDeSeccoes';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -202,21 +25,17 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
   const { t } = useTranslation('shell');
   const { user, hasRole, logout } = useAuth();
-  const { hasPermission } = usePermissions();
+  const { toggleSidebarCollapse, closeMobileMenu } = useUIStore();
+  const { toggleOpen: toggleCopilot } = useCopilotStore();
+  const navigate = useNavigate();
+  const instalacao = useInstalacao(PWA_DO_SISTEMA.manifest);
+  // A gaveta do telemóvel mostra sempre o menu inteiro.
+  const colapsado = isCollapsed && !isMobileDrawer;
 
-  /**
-   * Fora do modo suporte, o Super Admin vê só o que é da plataforma (plano §4.15, S3). Não tem
-   * empresa: vendas, stock ou caixa ou lhe mostravam as de todos os clientes misturadas, ou
-   * davam erro. Para operar numa empresa entra em modo suporte — e aí `user.role` já é ADMIN
-   * (ver `useAuth`), pelo que o filtro não se aplica e vê os menus dela.
-   */
-  const visivel = (item: NavItem) =>
-    entradaVisivel(
-      item,
-      (roles) => hasRole(roles as Role[]),
-      (p) => hasPermission(...(p.split(':') as [string, string])),
-    ) &&
-    (user?.role !== 'SUPER_ADMIN' || ROTAS_DA_PLATAFORMA.has(item.path));
+  const [perfilAberto, setPerfilAberto] = useState(false);
+  const rodape = useRef<HTMLDivElement>(null);
+  const fecharPerfil = useCallback(() => setPerfilAberto(false), []);
+  useFecharAoSair(rodape, perfilAberto, fecharPerfil);
 
   /**
    * Os pedidos de adesão à espera, no selo da entrada de menu.
@@ -237,12 +56,6 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
     // esta chave — o que faz o número acertar no instante em que alguém decide.
     staleTime: 5 * 60 * 1000,
   });
-  const { toggleSidebarCollapse, closeMobileMenu } = useUIStore();
-  const { toggleOpen: toggleCopilot } = useCopilotStore();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const instalacao = useInstalacao(PWA_DO_SISTEMA.manifest);
 
   const handleLogout = async () => {
     const toastId = toast.loading(t('menu.a_terminar'));
@@ -258,162 +71,63 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 left-0 z-40 flex flex-col bg-white border-r border-slate-200 transition-all duration-300',
-        // Em drawer mobile, sempre expanded (width fixa)
-        isMobileDrawer ? 'w-72' : isCollapsed ? 'w-20' : 'w-64',
+        'fixed inset-y-0 left-0 z-40 flex flex-col border-r border-slate-200 bg-white transition-all duration-300',
+        isMobileDrawer ? 'w-72 overflow-hidden rounded-r-3xl' : colapsado ? 'w-20' : 'w-64',
       )}
     >
       {/* Logo / Marca ────────────────────────────────────────────── */}
-      <div
-        className={cn(
-          'flex items-center pt-6 pb-4',
-          isCollapsed && !isMobileDrawer ? 'justify-center px-0' : 'justify-between px-6',
+      <div className={cn('flex h-16 shrink-0 items-center', colapsado ? 'justify-center' : 'justify-between pl-5 pr-3')}>
+        {!colapsado && (
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900">
+              <span className="text-sm font-bold text-white">CB</span>
+            </div>
+            <h2 className="text-base font-bold leading-none text-slate-900">ControlBusiness</h2>
+          </div>
         )}
-      >
-        <div
-          className={cn(
-            'flex items-center gap-3',
-            isCollapsed && !isMobileDrawer ? 'hidden' : 'flex',
-          )}
-        >
-          <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-bold text-sm">CB</span>
-          </div>
-          <div>
-            <h2 className="text-slate-900 font-bold text-base leading-none">ControlBusiness</h2>
-          </div>
-        </div>
 
         {/* Desktop: botão de colapso. Mobile drawer: botão de fechar */}
-        {isMobileDrawer ? (
-          <button
-            onClick={closeMobileMenu}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-            aria-label={t('menu.fechar')}
-          >
-            <X size={20} />
-          </button>
-        ) : (
-          <button
-            onClick={toggleSidebarCollapse}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-            aria-label={isCollapsed ? t('menu.expandir') : t('menu.colapsar')}
-          >
-            {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={isMobileDrawer ? closeMobileMenu : toggleSidebarCollapse}
+          className="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+          aria-label={isMobileDrawer ? t('menu.fechar') : colapsado ? t('menu.expandir') : t('menu.colapsar')}
+        >
+          {isMobileDrawer ? <X size={20} /> : colapsado ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+        </button>
       </div>
+      <Divisoria className="shrink-0" />
 
       {/* Navegação ────────────────────────────────────────────────── */}
-      <nav className="flex-1 overflow-y-auto px-3 pb-6 custom-scrollbar">
-        {navGroups.map((group, idx) => {
-          // Um só item aceso: o mais específico (ver `caminhoActivo`).
-          const itemAberto = caminhoActivo(
-            location.pathname,
-            navGroups.flatMap((g) => g.items.filter(visivel).map((i) => i.path)),
-          );
-          const visibleItems = group.items.filter(visivel);
+      <nav className="custom-scrollbar flex-1 overflow-y-auto px-2.5 py-4">
+        <MenuDeSeccoes
+          colapsado={colapsado}
+          selos={{ '/adesoes': adesoesPendentes }}
+          aoNavegar={isMobileDrawer ? closeMobileMenu : undefined}
+        />
 
-          if (visibleItems.length === 0) return null;
-
-          // Em modo colapsado (desktop), mostramos apenas o Ícone sem label de grupo
-          const showLabel = !isCollapsed || isMobileDrawer;
-
-          return (
-            <div key={idx} className="mb-6">
-              {showLabel ? (
-                <h3 className="px-3 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  {t(`menu.grupo.${group.chave}`)}
-                </h3>
-              ) : (
-                <div className="h-4" />
-              )}
-              <ul className="space-y-1">
-                {visibleItems.map((item) => {
-                  const isActive = item.path === itemAberto;
-                  const Icon = item.icon;
-                  const collapsed = isCollapsed && !isMobileDrawer;
-
-                  return (
-                    <li key={item.path}>
-                      <NavLink
-                         to={item.path}
-                         title={collapsed ? t(`menu.item.${item.chave}`) : undefined}
-                         className={cn(
-                           'flex items-center rounded-lg text-sm font-medium transition-all duration-150 group',
-                           collapsed ? 'justify-center py-3' : 'justify-between px-3 py-2',
-                           isActive
-                             ? 'bg-slate-100 text-slate-900'
-                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
-                         )}
-                      >
-                        <div className={cn('flex items-center', collapsed ? 'gap-0' : 'gap-3')}>
-                          <Icon
-                            size={collapsed ? 20 : 18}
-                            className={cn(
-                              'flex-shrink-0 transition-colors',
-                              isActive ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600',
-                            )}
-                          />
-                          {!collapsed && <span className="truncate">{t(`menu.item.${item.chave}`)}</span>}
-                        </div>
-
-                        {/* O selo das adesões é âmbar e não verde: é trabalho à espera, não
-                            uma novidade a celebrar. Zero não mostra selo nenhum — um «0»
-                            permanente treina quem o vê a ignorar o sítio onde o número
-                            aparece. */}
-                        {!collapsed && item.path === '/adesoes' && adesoesPendentes ? (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                            {adesoesPendentes}
-                          </span>
-                        ) : !collapsed && item.badge ? (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                            {item.badge}
-                          </span>
-                        ) : null}
-                      </NavLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
-        
-        {/* Assistente IA ──────────────────────────────────────────────── */}
         {podeUsarMayra(hasRole) && (
-        <div className="mt-4 pt-4 border-t border-slate-100 mb-2">
-          <button
-            onClick={toggleCopilot}
-            className={cn(
-              'w-full flex items-center rounded-lg text-sm font-medium transition-all duration-150 group',
-              (isCollapsed && !isMobileDrawer) ? 'justify-center py-3' : 'justify-between px-3 py-2',
-              'text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 shadow-sm'
-            )}
-            title={(isCollapsed && !isMobileDrawer) ? t('menu.assistente_mayra') : undefined}
-          >
-            <div className={cn('flex items-center', (isCollapsed && !isMobileDrawer) ? 'gap-0' : 'gap-3')}>
-              <Sparkles
-                size={(isCollapsed && !isMobileDrawer) ? 20 : 18}
-                className="flex-shrink-0 text-indigo-600 group-hover:scale-110 transition-transform"
-              />
-              {(!isCollapsed || isMobileDrawer) && <span className="truncate font-semibold">{t('menu.assistente_mayra')}</span>}
-            </div>
-          </button>
-        </div>
+          <>
+            <Divisoria className="my-4" />
+            <button
+              type="button"
+              onClick={toggleCopilot}
+              className={cn(
+                'group flex items-center rounded-full border border-indigo-100 bg-indigo-50 text-sm font-semibold text-indigo-600 transition-colors hover:bg-indigo-100',
+                colapsado ? 'mx-auto h-11 w-11 justify-center' : 'min-h-10 w-full gap-3 px-3 py-2',
+              )}
+              aria-label={colapsado ? t('menu.assistente_mayra') : undefined}
+              title={colapsado ? t('menu.assistente_mayra') : undefined}
+            >
+              <Sparkles size={colapsado ? 20 : 18} className="shrink-0" />
+              {!colapsado && <span>{t('menu.assistente_mayra')}</span>}
+            </button>
+          </>
         )}
       </nav>
 
-      {/* A língua no telemóvel. O selector do cabeçalho esconde-se abaixo de `sm` por falta
-          de espaço, e sem este o POS, que se usa no telemóvel, ficava sem forma de trocar. */}
-      {isMobileDrawer && (
-        <div className="border-t border-slate-200 px-4 py-2 sm:hidden">
-          <SelectorIdioma aoMudar={definirIdiomaApi} />
-        </div>
-      )}
-
       {/* O convite para instalar. Dispensado, continua no menu do utilizador, em baixo. */}
-      {(!isCollapsed || isMobileDrawer) && (
+      {!colapsado && (
         <AjudaDeInstalacao
           manifest={PWA_DO_SISTEMA.manifest}
           chaveDispensado="sistema.instalar.dispensado"
@@ -424,60 +138,69 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
 
       {/* Utilizador (Rodapé) ──────────────────────────────────────── */}
       {user && (
-        <div className="relative p-4 border-t border-slate-200 bg-white">
+        <div ref={rodape} className="relative shrink-0 p-3">
+          <Divisoria className="absolute inset-x-0 top-0" />
 
-          {/* Menu Dropdown de Perfil */}
-          {showProfileMenu && (
-            <div className="absolute bottom-full left-4 right-4 mb-2 bg-white border border-slate-200 shadow-lg rounded-xl overflow-hidden animate-in slide-in-from-bottom-2">
+          {/* O menu do utilizador: a língua, instalar e sair. A língua está aqui, e não no
+              cabeçalho, em todos os ecrãs: muda-se uma vez e não volta a ser precisa. */}
+          {perfilAberto && (
+            <div
+              className={cn(
+                'absolute z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg',
+                colapsado ? 'bottom-3 left-full ml-2 w-60' : 'inset-x-3 bottom-full mb-2',
+              )}
+            >
+              <SelectorIdioma
+                aoMudar={definirIdiomaApi}
+                className="flex w-full gap-2 rounded-none px-4 py-3 text-slate-700 hover:bg-slate-50 [&>select]:flex-1"
+              />
               {instalacao.estado !== 'nao' && (
                 <button
+                  type="button"
                   onClick={() => {
-                    setShowProfileMenu(false);
+                    fecharPerfil();
                     if (instalacao.estado === 'pronta') void instalacao.instalar();
                     else toast(t('instalar.ios'), { duration: 10000 });
                   }}
-                  className="w-full flex items-center gap-2 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors text-left"
+                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   <Download size={16} /> {t('instalar.titulo')}
                 </button>
               )}
               <button
+                type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2 px-4 py-3 text-sm text-rose-600 hover:bg-rose-50 transition-colors text-left"
+                className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm text-rose-600 transition-colors hover:bg-rose-50"
               >
                 <LogOut size={16} /> {t('menu.terminar_sessao')}
               </button>
             </div>
           )}
 
-          <div
+          <button
+            type="button"
+            aria-expanded={perfilAberto}
+            aria-label={colapsado ? t('menu.perfil') : undefined}
+            title={colapsado ? t('menu.perfil') : undefined}
+            onClick={() => setPerfilAberto((a) => !a)}
             className={cn(
-              'flex items-center cursor-pointer p-2 rounded-lg hover:bg-slate-50 transition-colors',
-              isCollapsed && !isMobileDrawer ? 'justify-center' : 'justify-between',
+              'flex w-full items-center gap-3 rounded-full p-1.5 text-left transition-colors hover:bg-slate-50',
+              colapsado && 'justify-center',
             )}
-            onClick={() => setShowProfileMenu(!showProfileMenu)}
-            title={isCollapsed && !isMobileDrawer ? t('menu.perfil') : undefined}
           >
-            <div
-              className={cn(
-                'flex items-center gap-3',
-                isCollapsed && !isMobileDrawer && 'justify-center w-full',
-              )}
-            >
-              <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0">
-                <span className="text-slate-700 text-sm font-bold">
-                  {user.name.charAt(0).toUpperCase()}
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-sm font-bold text-slate-700">
+              {user.name.charAt(0).toUpperCase()}
+            </span>
+            {!colapsado && (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold leading-none text-slate-900">{user.name}</span>
+                  <span className="mt-1 block truncate text-xs text-slate-500">{user.code}</span>
                 </span>
-              </div>
-              {(!isCollapsed || isMobileDrawer) && (
-                <div className="flex-1 min-w-0">
-                  <p className="text-slate-900 text-sm font-semibold truncate leading-none">{user.name}</p>
-                  <p className="text-slate-500 text-xs truncate mt-1">{user.code}</p>
-                </div>
-              )}
-            </div>
-            {(!isCollapsed || isMobileDrawer) && <MoreVertical size={16} className="text-slate-400" />}
-          </div>
+                <MoreVertical size={16} className="mr-1 shrink-0 text-slate-400" />
+              </>
+            )}
+          </button>
         </div>
       )}
     </aside>
