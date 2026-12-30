@@ -1,5 +1,8 @@
 {
-  "placeholder": "Search products, suppliers, requisitions, purchase orders... Ctrl+K",
+  "titulo": "Search",
+  "fechar": "Close",
+  "ajuda": "Type at least two letters.",
+  "placeholder": "Search products, suppliers, requisitions, purchase orders...",
   "sem_resultados": "No results for \"{{termo}}\".",
   "tipo": {
     "PRODUTO": "Product",

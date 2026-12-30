@@ -1,5 +1,8 @@
 {
-  "placeholder": "搜索商品、供应商、采购申请、采购订单…… Ctrl+K",
+  "titulo": "搜索",
+  "fechar": "关闭",
+  "ajuda": "请至少输入两个字符。",
+  "placeholder": "搜索商品、供应商、采购申请、采购订单……",
   "sem_resultados": "没有找到与“{{termo}}”相关的结果。",
   "tipo": {
     "PRODUTO": "商品",

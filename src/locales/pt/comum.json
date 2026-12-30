@@ -4,6 +4,12 @@
     "erro_ao_gravar": "Não foi possível gravar a língua. Fica só neste browser.",
     "erro_ao_carregar": "Não foi possível carregar a língua. Tente outra vez."
   },
+  "versao_nova": {
+    "texto": "Há uma versão nova. Guarde o que estiver a escrever e actualize.",
+    "actualizar": "Actualizar",
+    "mais_tarde": "Mais tarde",
+    "venda_em_curso": "Termine primeiro a venda em curso: actualizar agora podia perdê-la."
+  },
   "tempo": {
     "agora": "agora",
     "ha_minutos": "há {{n}} min",

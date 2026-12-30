@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-30
-> (até à Fase 157). Uma dependência
+> (até à Fase 158). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -148,12 +148,21 @@ ao submeter.
 
 ---
 
+### 2.s Sem barra no topo e aviso de versão nova (Fase 158, 30/12/2026)
+
+- **Computador (`lg` ou mais).** Não há barra no topo: as páginas começam no cimo do ecrã. A pesquisa global e o sino estão no menu lateral. O PDV não mostra o sino.
+- **Abaixo de `lg`.** Fica o `Header`, só com o botão do menu e o sino. O sino monta-se num sítio de cada vez (`useBreakpoint('lg')`): dois ligavam o canal das notificações a dobrar.
+- **Pesquisa global.** `PesquisaGlobal` é uma janela montada no `AppLayout`; abre-se pelo menu ou com Ctrl+K (`useUIStore.pesquisaAberta`).
+- **Títulos.** Uma página não repete o nome da secção, que o menu já mostra. Os títulos de blocos e de páginas de detalhe ficam.
+- **Aviso de versão nova.** `useVersaoNova` (`shared/pwa/versaoNova.ts`) lê a `app.html` publicada, de 10 em 10 minutos e ao voltar à aplicação, e compara os ficheiros que ela pede com os desta aba. Uma publicação só de documentação não muda ficheiros e não avisa. `AvisoDeVersao` (`shared/ui`) mostra a faixa na gestão, no PDV e na aplicação do estafeta. No PDV não recarrega se a venda em curso se perdesse (`vendaSobreviveARecarga`). Só em produção.
+- **Faixas no PDV.** O carrinho é `fixed` e ocupa a direita a toda a altura: o `AppLayout` dá margem às faixas (`role="status"`) para ele não lhes tapar os botões.
+
 ### 2.t Menu com sub-secções e barra do PDV (Fase 156, 30/12/2026)
 
 - **Uma só lista.** `src/router/subseccoes.ts` diz, por página, que sub-secções existem, com o nome, o ícone e quem as vê. O menu desenha-as e a página lê a aberta com `useSubseccao('/pagina')`. Acrescentar uma sub-secção é acrescentar uma linha lá e o bloco na página: não há barras de separadores nas páginas.
 - **No endereço.** A aberta está em `?tab=<id>`, por isso abre-se por ligação e o «voltar» funciona. Um `?tab=` desconhecido, ou que o cargo não vê, abre a primeira permitida. A ficha de um cliente é `/crm?cliente=<id>`.
 - **Menu (`app/layout/MenuDeSeccoes.tsx`).** Carregar numa secção com sub-secções só a expande ou recolhe; abre uma de cada vez e a actual abre-se sozinha. Com uma só sub-secção visível, a entrada é uma ligação simples. Recolhido, as sub-secções abrem num painel ao lado. As entradas estão em `app/layout/menu.ts`.
-- **Cabeçalho da aplicação.** Só tem a pesquisa global e o sino. O nome da página é o menu que o diz, e a língua está no menu do utilizador, ao fundo do menu lateral.
+- **Cabeçalho da aplicação.** Só existe abaixo de `lg` (§2.s). O nome da página é o menu que o diz, e a língua está no menu do utilizador, ao fundo do menu lateral.
 - **PDV (`BarraDoPdv`).** O balcão esconde o cabeçalho (`useUIStore.cabecalhoOculto`) e usa uma só barra: menu, pesquisa de produtos, leitor de código e caixa. O ícone do caixa (`IconeDoCaixa`) abre e fecha o caixa: verde e com a gaveta aberta, vermelho e fechado, amarelo quando não se conseguiu saber o estado.
 - **Mayra no menu.** `podeUsarMayra` (`features/ai-copilot/utils/acesso.ts`): administrador da empresa, gestor e Super Admin. O ecrã só esconde; quem decide é o servidor, com a mesma lista (Fase 157, §5).
 

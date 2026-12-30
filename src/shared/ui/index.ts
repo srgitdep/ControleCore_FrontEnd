@@ -11,3 +11,4 @@ export * from './SelectorIdioma';
 export * from './SinoDeNotificacoes';
 export * from './AvisosPush';
 export * from './AjudaDeInstalacao';
+export * from './AvisoDeVersao';

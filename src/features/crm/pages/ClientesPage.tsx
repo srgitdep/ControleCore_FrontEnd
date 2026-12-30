@@ -102,8 +102,8 @@ export function ClientesPage() {
   return (
     <div className="h-full flex flex-col bg-slate-50">
       {/* ── Header ──────────────────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4">
-        <div className="flex items-center justify-between gap-3">
+      <div className="bg-white border-b border-slate-200 px-4 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-sm text-slate-500">
             {t('clientes.subtitulo')}
             {activeTab === 'clientes' && total > 0 && (

@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { useUIStore } from '@/shared/hooks';
+import { useBreakpoint, useUIStore } from '@/shared/hooks';
 import { ligarPwa } from '@/shared/pwa/ligarPwa';
 import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
+import { AvisoDeVersao } from '@/shared/ui';
 import { cn } from '@/shared/utils';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -12,11 +13,15 @@ import { classeMargemDaMayra } from '@/features/ai-copilot/utils/margem-layout';
 import { podeUsarMayra } from '@/features/ai-copilot/utils/acesso';
 import { useAuth, useAuthStore } from '@/features/auth';
 import { AssinaturaBloqueada, AvisoAssinatura, useMinhaAssinatura } from '@/features/assinatura';
+import { PesquisaGlobal } from '@/features/pesquisa';
 import { BarraDeSuporte, useSincronizarSuporte } from '@/features/suporte';
+import { vendaSobreviveARecarga } from '@/features/vendas/store/posStore';
 
 export function AppLayout() {
   const { isSidebarCollapsed, isMobileMenuOpen, closeMobileMenu } = useUIStore();
   const cabecalhoOculto = useUIStore((s) => s.cabecalhoOculto);
+  // No computador o menu lateral está sempre à vista e faz as vezes da barra do topo.
+  const comBarraNoTopo = !useBreakpoint('lg') && !cabecalhoOculto;
   const location = useLocation();
 
   // A Mayra é uma coluna encostada à direita, não uma janela a flutuar por cima. O
@@ -104,7 +109,7 @@ export function AppLayout() {
           margemDaMayra,
         ].join(' ')}
       >
-        {!cabecalhoOculto && <Header isCollapsed={isSidebarCollapsed} />}
+        {comBarraNoTopo && <Header />}
 
         {/* O POS ocupa ecrã completo sem padding extra — todas as outras páginas têm o padding padrão.
 
@@ -113,17 +118,20 @@ export function AppLayout() {
             `max-w-[1400px]` noutras — pelo que o conteúdo mudava de largura ao navegar
             entre secções. Nada que dê erro, mas que se lê como desalinhamento.
 
-            Sem `pt-16` quando o cabeçalho está oculto — senão ficava uma faixa vazia no
-            topo do ecrã, do tamanho do cabeçalho que já não está lá. */}
+            O `pt-16` é o tamanho da barra do topo, que é `fixed`: só quando ela existe. */}
         <main
           className={cn(
             'flex-1 overflow-y-auto',
             isPOS && 'overflow-hidden flex flex-col',
-            !cabecalhoOculto && 'pt-16',
+            comBarraNoTopo && 'pt-16',
+            // No balcão do PDV o carrinho é `fixed` e ocupa a direita a toda a altura (420px): sem
+            // isto tapava os botões das faixas de aviso (suporte, assinatura, versão nova).
+            cabecalhoOculto && 'lg:[&>[role=status]]:mr-[420px]',
           )}
         >
           <BarraDeSuporte />
           <AvisoAssinatura assinatura={assinatura} />
+          <AvisoDeVersao podeRecarregar={vendaSobreviveARecarga} />
           {isPOS ? (
             <Outlet />
           ) : (
@@ -133,6 +141,8 @@ export function AppLayout() {
           )}
         </main>
       </div>
+
+      <PesquisaGlobal />
 
       {/* ── Widget AI Global ────────────────────────────────────────────── */}
       {comMayra && <CopilotWidget />}

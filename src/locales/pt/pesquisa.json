@@ -1,5 +1,8 @@
 {
-  "placeholder": "Pesquisar produtos, fornecedores, requisições, ordens de compra... Ctrl+K",
+  "titulo": "Pesquisa",
+  "fechar": "Fechar",
+  "ajuda": "Escreva pelo menos duas letras.",
+  "placeholder": "Pesquisar produtos, fornecedores, requisições, ordens de compra...",
   "sem_resultados": "Sem resultados para \"{{termo}}\".",
   "tipo": {
     "PRODUTO": "Produto",

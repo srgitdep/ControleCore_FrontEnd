@@ -197,16 +197,15 @@ export function PermissionsPage({
   return (
     /* O layout era `flex gap-6` com a barra de perfis em `w-80` **fixo, sem `lg:`** —
      * 320px dos 375 de um telemóvel, sem colapsar. A matriz ficava com 55px. E a altura
-     * `h-[calc(100vh-120px)]` assumia um cabeçalho que em mobile tem outra medida.
+     * `h-[calc(100vh-120px)]` contava com o cabeçalho, que já não existe no computador.
      *
      * Abaixo de `lg`, a barra dá lugar a um selector e a altura passa a natural. */
-    // Dentro das Configurações, o título e a barra de separadores ocupam mais ~180px: com a
-    // mesma altura, a página passava o fundo do ecrã e as listas deixavam de caber.
+    // Dentro das Configurações há mais uma margem à volta (48px).
     <div
       className={
         dentroDasConfiguracoes
-          ? 'mx-auto flex max-w-7xl flex-col gap-4 lg:h-[calc(100vh-300px)] lg:min-h-[28rem] lg:flex-row lg:gap-6'
-          : 'mx-auto flex max-w-7xl flex-col gap-4 lg:h-[calc(100vh-120px)] lg:flex-row lg:gap-6'
+          ? 'mx-auto flex max-w-7xl flex-col gap-4 lg:h-[calc(100vh-104px)] lg:min-h-[28rem] lg:flex-row lg:gap-6'
+          : 'mx-auto flex max-w-7xl flex-col gap-4 lg:h-[calc(100vh-56px)] lg:flex-row lg:gap-6'
       }
     >
 

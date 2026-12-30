@@ -4,6 +4,12 @@
     "erro_ao_gravar": "Could not save your language. It is kept in this browser only.",
     "erro_ao_carregar": "Could not load the language. Please try again."
   },
+  "versao_nova": {
+    "texto": "A new version is available. Save anything you are typing, then update.",
+    "actualizar": "Update",
+    "mais_tarde": "Later",
+    "venda_em_curso": "Finish the current sale first: updating now could lose it."
+  },
   "tempo": {
     "agora": "just now",
     "ha_minutos": "{{n}} min ago",

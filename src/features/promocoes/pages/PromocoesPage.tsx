@@ -191,9 +191,7 @@ export function PromocoesPage() {
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold text-slate-900">{t('titulo')}</h1>
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-end gap-2">
         <MenuExportar lista="promocoes" titulo={t('titulo')} />
         {!aCriar && (
           <button
@@ -205,7 +203,6 @@ export function PromocoesPage() {
             {t('nova')}
           </button>
         )}
-        </div>
       </div>
 
       {aCriar && <FormularioNovaPromocao onFechar={() => setACriar(false)} />}

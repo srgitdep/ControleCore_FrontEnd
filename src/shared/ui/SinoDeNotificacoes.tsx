@@ -8,6 +8,12 @@ import { AvisosPush } from './AvisosPush';
 import type { FonteDeNotificacoes, Notificacao } from '@/shared/notificacoes/tipos';
 import { useNotificacoes } from '@/shared/notificacoes/useNotificacoes';
 
+const POSICAO_DO_PAINEL = {
+  direita: 'right-0 top-full mt-2',
+  esquerda: 'left-0 top-full mt-2',
+  lateral: 'bottom-0 left-full ml-7',
+} as const;
+
 interface Props {
   fonte: FonteDeNotificacoes;
   /** Para onde levar uma notificação ao tocar nela; por omissão, o destino do tipo de utilizador. */
@@ -15,8 +21,8 @@ interface Props {
   /** «Ver todas»: a página com a lista inteira (o cliente tem uma). */
   verTodasHref?: string;
   className?: string;
-  /** O painel cola-se ao lado direito (cabeçalhos) ou ao esquerdo (o sino à direita do ecrã). */
-  alinhamento?: 'direita' | 'esquerda';
+  /** Onde abre o painel: por baixo, colado à direita ou à esquerda do sino, ou ao lado (menu lateral). */
+  alinhamento?: 'direita' | 'esquerda' | 'lateral';
   /**
    * Uma segunda secção no mesmo painel (a gestão junta aqui os alertas de reposição). Soma-se ao número do sino:
    * dois sinos lado a lado, para duas listas de «coisas por ver», era o que confundia.
@@ -92,8 +98,8 @@ export function SinoDeNotificacoes({ fonte, destinoDe, verTodasHref, className, 
           role="dialog"
           aria-label={t('ui.titulo')}
           className={cn(
-            'absolute top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl',
-            alinhamento === 'direita' ? 'right-0' : 'left-0',
+            'absolute z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl',
+            POSICAO_DO_PAINEL[alinhamento],
           )}
         >
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">

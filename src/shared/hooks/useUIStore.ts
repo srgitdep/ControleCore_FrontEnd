@@ -10,8 +10,12 @@ interface UIState {
   isSidebarCollapsed: boolean;
   toggleSidebarCollapse: () => void;
 
-  // Um ecrã pode pedir para esconder o cabeçalho da aplicação. É o caso do PDV, que tem a sua
-  // barra (`BarraDoPdv`) para o espaço ficar para os produtos.
+  // A janela da pesquisa global (`PesquisaGlobal`), aberta pelo menu ou com Ctrl+K.
+  pesquisaAberta: boolean;
+  definirPesquisaAberta: (aberta: boolean) => void;
+
+  // Um ecrã pode pedir para esconder o sino e, no telemóvel, a barra do topo. É o caso do PDV, que
+  // tem a sua barra (`BarraDoPdv`) para o espaço ficar para os produtos.
   cabecalhoOculto: boolean;
   definirCabecalhoOculto: (oculto: boolean) => void;
 }
@@ -19,12 +23,15 @@ interface UIState {
 export const useUIStore = create<UIState>((set) => ({
   isMobileMenuOpen: false,
   isSidebarCollapsed: false,
+  pesquisaAberta: false,
   cabecalhoOculto: false,
 
   toggleMobileMenu: () =>
     set((state) => ({ isMobileMenuOpen: !state.isMobileMenuOpen })),
 
   closeMobileMenu: () => set({ isMobileMenuOpen: false }),
+
+  definirPesquisaAberta: (aberta) => set({ pesquisaAberta: aberta }),
 
   definirCabecalhoOculto: (oculto) => set({ cabecalhoOculto: oculto }),
 

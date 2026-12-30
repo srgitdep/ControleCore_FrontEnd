@@ -8,7 +8,7 @@ import { useOfertas } from '../hooks/useOfertas';
 import { InterruptorOnline } from './InterruptorOnline';
 import { OfertaDeEntrega } from './OfertaDeEntrega';
 import { PartilhaDePosicao } from './PartilhaDePosicao';
-import { AvisosPush, SinoDeNotificacoes } from '@/shared/ui';
+import { AvisoDeVersao, AvisosPush, SinoDeNotificacoes } from '@/shared/ui';
 import { useFonteDoEstafeta } from '../hooks/useFonteDoEstafeta';
 import { ligarPwaDoEstafeta } from '../pwa';
 import { useEstafetaStore } from '../store/useEstafetaStore';
@@ -138,6 +138,8 @@ export function EstafetaLayout() {
           {t('sem_ligacao')}
         </p>
       )}
+
+      <AvisoDeVersao />
 
       <PartilhaDePosicao estado={partilha.estado} consentir={partilha.consentir} modo={partilha.modo} />
 
