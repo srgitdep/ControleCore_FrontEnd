@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useBreakpoint, useUIStore } from '@/shared/hooks';
 import { ligarPwa } from '@/shared/pwa/ligarPwa';
 import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
+import { AvisoDeVersao } from '@/shared/ui';
 import { cn } from '@/shared/utils';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -14,6 +15,7 @@ import { useAuth, useAuthStore } from '@/features/auth';
 import { AssinaturaBloqueada, AvisoAssinatura, useMinhaAssinatura } from '@/features/assinatura';
 import { PesquisaGlobal } from '@/features/pesquisa';
 import { BarraDeSuporte, useSincronizarSuporte } from '@/features/suporte';
+import { vendaSobreviveARecarga } from '@/features/vendas/store/posStore';
 
 export function AppLayout() {
   const { isSidebarCollapsed, isMobileMenuOpen, closeMobileMenu } = useUIStore();
@@ -122,10 +124,14 @@ export function AppLayout() {
             'flex-1 overflow-y-auto',
             isPOS && 'overflow-hidden flex flex-col',
             comBarraNoTopo && 'pt-16',
+            // No balcão do PDV o carrinho é `fixed` e ocupa a direita a toda a altura (420px): sem
+            // isto tapava os botões das faixas de aviso (suporte, assinatura, versão nova).
+            cabecalhoOculto && 'lg:[&>[role=status]]:mr-[420px]',
           )}
         >
           <BarraDeSuporte />
           <AvisoAssinatura assinatura={assinatura} />
+          <AvisoDeVersao podeRecarregar={vendaSobreviveARecarga} />
           {isPOS ? (
             <Outlet />
           ) : (
