@@ -21,6 +21,7 @@ import { useSaldoPontos, useResgatarPontos } from '@/features/crm';
 import { useTranslation } from 'react-i18next';
 import { cn, formatDataHora, formatInteiro, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { formatNumero2 } from '../utils/formatNumero';
+import { estadoDaSessao } from '../utils/estadoDaSessao';
 
 // Meio cêntimo de MZN: o backend aceita esta mesma tolerância ao comparar o pago com o
 // total (`processar-venda.use-case.ts`), porque a soma por linha com IVA em vírgula
@@ -198,13 +199,18 @@ export function POSPage() {
 
   // Verifica a sessão ao montar
   useEffect(() => {
-    if (!isSessaoLoading) {
-      if (erroAVerificarSessao) {
+    const estado = estadoDaSessao({
+      sessao: minhaSessao,
+      aCarregar: isSessaoLoading,
+      erro: erroAVerificarSessao,
+    });
+    if (estado !== 'a_verificar') {
+      if (estado === 'desconhecida') {
         // Não se sabe se há sessão (rede ou servidor em baixo): não se pede para abrir caixa a
         // quem talvez já o tenha aberto. O cabeçalho mostra o erro e o botão «Tentar de novo».
         setHasSession(false);
         setShowOpenSessionModal(false);
-      } else if (!minhaSessao) {
+      } else if (estado === 'sem_sessao') {
         setHasSession(false);
         setShowOpenSessionModal(true);
         setCaixas(caixasDisponiveis || []);
