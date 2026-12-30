@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Download, LogOut, MoreVertical, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, LogOut, MoreVertical, Search, Sparkles, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -10,11 +10,12 @@ import { definirIdiomaApi } from '@/features/auth/api/auth.api';
 import { adesoes } from '@/features/adesao';
 import { useCopilotStore } from '@/features/ai-copilot';
 import { podeUsarMayra } from '@/features/ai-copilot/utils/acesso';
-import { useFecharAoSair, useUIStore } from '@/shared/hooks';
+import { useBreakpoint, useFecharAoSair, useUIStore } from '@/shared/hooks';
 import { useInstalacao } from '@/shared/pwa/instalacao';
 import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
 import { AjudaDeInstalacao, SelectorIdioma } from '@/shared/ui';
 import { Divisoria, MenuDeSeccoes } from './MenuDeSeccoes';
+import { SinoDaGestao } from './SinoDaGestao';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -25,12 +26,14 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
   const { t } = useTranslation('shell');
   const { user, hasRole, logout } = useAuth();
-  const { toggleSidebarCollapse, closeMobileMenu } = useUIStore();
+  const { toggleSidebarCollapse, closeMobileMenu, definirPesquisaAberta, cabecalhoOculto } = useUIStore();
   const { toggleOpen: toggleCopilot } = useCopilotStore();
   const navigate = useNavigate();
   const instalacao = useInstalacao(PWA_DO_SISTEMA.manifest);
   // A gaveta do telemóvel mostra sempre o menu inteiro.
   const colapsado = isCollapsed && !isMobileDrawer;
+  // No telemóvel o sino está na barra do topo. O PDV não o mostra em lado nenhum.
+  const comSino = useBreakpoint('lg') && !isMobileDrawer && !cabecalhoOculto;
 
   const [perfilAberto, setPerfilAberto] = useState(false);
   const rodape = useRef<HTMLDivElement>(null);
@@ -98,8 +101,29 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
       </div>
       <Divisoria className="shrink-0" />
 
-      {/* Navegação ────────────────────────────────────────────────── */}
-      <nav className="custom-scrollbar flex-1 overflow-y-auto px-2.5 py-4">
+      {/* A pesquisa global, fora da lista para estar sempre à vista. */}
+      <div className="shrink-0 px-2.5 pt-3">
+        <button
+          type="button"
+          onClick={() => {
+            if (isMobileDrawer) closeMobileMenu();
+            definirPesquisaAberta(true);
+          }}
+          className={cn(
+            'group flex items-center rounded-full text-left text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900',
+            colapsado ? 'mx-auto h-11 w-11 justify-center' : 'min-h-10 w-full gap-3 px-3 py-2',
+          )}
+          aria-label={colapsado ? t('menu.pesquisar') : undefined}
+          title={colapsado ? t('menu.pesquisar') : undefined}
+        >
+          <Search size={colapsado ? 20 : 18} className="shrink-0 text-slate-400 group-hover:text-slate-600" />
+          {!colapsado && <span className="flex-1">{t('menu.pesquisar')}</span>}
+          {!colapsado && !isMobileDrawer && <kbd className="font-sans text-xs font-normal text-slate-400">Ctrl K</kbd>}
+        </button>
+      </div>
+
+      {/* Navegação. Recolhido, sem barra de deslocamento: comia a largura dos ícones e desalinhava-os. */}
+      <nav className={cn('flex-1 overflow-y-auto px-2.5 pb-4 pt-4', colapsado ? 'hide-scrollbar' : 'custom-scrollbar')}>
         <MenuDeSeccoes
           colapsado={colapsado}
           selos={{ '/adesoes': adesoesPendentes }}
@@ -177,30 +201,33 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
             </div>
           )}
 
-          <button
-            type="button"
-            aria-expanded={perfilAberto}
-            aria-label={colapsado ? t('menu.perfil') : undefined}
-            title={colapsado ? t('menu.perfil') : undefined}
-            onClick={() => setPerfilAberto((a) => !a)}
-            className={cn(
-              'flex w-full items-center gap-3 rounded-full p-1.5 text-left transition-colors hover:bg-slate-50',
-              colapsado && 'justify-center',
-            )}
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-sm font-bold text-slate-700">
-              {user.name.charAt(0).toUpperCase()}
-            </span>
-            {!colapsado && (
-              <>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold leading-none text-slate-900">{user.name}</span>
-                  <span className="mt-1 block truncate text-xs text-slate-500">{user.code}</span>
-                </span>
-                <MoreVertical size={16} className="mr-1 shrink-0 text-slate-400" />
-              </>
-            )}
-          </button>
+          <div className={cn('flex items-center gap-1', colapsado && 'flex-col-reverse')}>
+            <button
+              type="button"
+              aria-expanded={perfilAberto}
+              aria-label={colapsado ? t('menu.perfil') : undefined}
+              title={colapsado ? t('menu.perfil') : undefined}
+              onClick={() => setPerfilAberto((a) => !a)}
+              className={cn(
+                'flex min-w-0 items-center gap-3 rounded-full p-1.5 text-left transition-colors hover:bg-slate-50',
+                !colapsado && 'flex-1',
+              )}
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-sm font-bold text-slate-700">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+              {!colapsado && (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold leading-none text-slate-900">{user.name}</span>
+                    <span className="mt-1 block truncate text-xs text-slate-500">{user.code}</span>
+                  </span>
+                  <MoreVertical size={16} className="mr-1 shrink-0 text-slate-400" />
+                </>
+              )}
+            </button>
+            {comSino && <SinoDaGestao alinhamento="lateral" />}
+          </div>
         </div>
       )}
     </aside>

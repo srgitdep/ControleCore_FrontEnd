@@ -36,7 +36,7 @@ import { LISTA_VAZIA } from '@/shared/utils';
  * ## Pesquisa global — DT01 7.1
  *
  * A pesquisa desta página filtra a tabela de necessidades (nome, SKU, código de barras).
- * Não é a pesquisa global do cabeçalho (`PesquisaGlobal`, em `Header`), que abre
+ * Não é a pesquisa global (`PesquisaGlobal`, no menu), que abre
  * produtos, fornecedores, requisições, RFQs e ordens de compra sem tocar em nenhum
  * filtro desta página.
  */
