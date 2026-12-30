@@ -70,7 +70,7 @@ bloquear.
 
 **A ordem das regras é o que faz isto funcionar.** A regra do SPA apanha qualquer
 caminho sem extensão, e `/api/v1/auth/login` não tem extensão — se viesse primeiro,
-os pedidos da API receberiam o `index.html` em vez de chegarem ao servidor. O
+os pedidos da API receberiam a `app.html` em vez de chegarem ao servidor. O
 Vercel avalia os rewrites por ordem, portanto a regra da API tem de vir **antes**.
 
 O `Cache-Control: no-store` em `/api/(.*)` impede que respostas da API sejam
@@ -98,18 +98,22 @@ Quando isso estiver montado, **esta regra de rewrite deve ser removida** e a
 "source": "/((?!.*\\.).*)"
 ```
 
-Qualquer caminho **sem extensão de ficheiro** serve o `index.html`, deixando o router
-do React resolver. Sem isto, recarregar `/produtos` ou `/rh/salarios` devolve 404: o
+Qualquer caminho **sem extensão de ficheiro** serve a `app.html`, deixando o router
+do React resolver. As páginas públicas (`/precos`, `/en`, `/termos`…) têm antes a sua
+própria regra, para o HTML que o build gera com o texto lá dentro; a `/` é o
+`index.html`. Uma página pública nova precisa de uma regra nova (`Docs/TRD.md`, §2.v). Sem isto, recarregar `/produtos` ou `/rh/salarios` devolve 404: o
 Vercel procura um ficheiro nesse caminho.
 
-O lookahead `(?!.*\.)` é o que impede a regra de interceptar ficheiros reais. Testado
-contra os 8 caminhos que o build produz:
+O lookahead `(?!.*\.)` é o que impede a regra de interceptar ficheiros reais:
 
 | Caminho | Resultado |
 |---------|-----------|
-| `/produtos`, `/rh/salarios`, `/armazens`, `/` | → `index.html` |
+| `/produtos`, `/rh/salarios`, `/armazens` | → `app.html` |
+| `/` | → `index.html` |
+| `/precos`, `/en`, `/termos` | → `<caminho>/index.html` |
 | `/favicon.svg`, `/icons.svg` | → ficheiro |
 | `/assets/index-*.js`, `/assets/*.png` | → ficheiro |
+| `/sistema.webmanifest`, `/sistema-sw.js`, `/sem-ligacao.html` | → ficheiro (aplicação instalável, `Docs/TRD.md` §2.u) |
 
 ### Cache
 
@@ -131,6 +135,14 @@ Invalid request: `headers[0]` should NOT have additional property `//`
 
 A convenção `"//": "explicação"`, que funciona em `package.json`, é rejeitada aqui.
 Daí este ficheiro existir — as explicações vivem fora do JSON.
+
+---
+
+## Commits com co-autor não publicam
+
+A Vercel não faz deploy de um commit com `Co-Authored-By` de alguém que não pertence à
+equipa: o merge chega à `main` e nenhum deploy aparece. Neste repositório, commits e
+merges vão sem esse trailer.
 
 ---
 
@@ -159,6 +171,7 @@ qualquer ambiente de teste que aponte ao Fly sem passar pelo Vercel).
 | **Cookies** | fazer login e recarregar | continua autenticado |
 | Encaminhamento | Rede, no inspector | pedidos vão para o domínio do Vercel, não para `fly.dev` |
 | SPA routing | ir a `/produtos` e recarregar | carrega, não dá 404 |
+| Aplicação instalável | entrar no Chrome e abrir o menu lateral | aparece «Instalar a aplicação», se ainda não estiver instalada nem dispensada |
 
 O teste em iPhone é o que não se pode dispensar, e tem de ser **num iPhone real** —
 o Chrome ou o Safari em desktop não reproduzem o problema. No iOS todos os browsers
