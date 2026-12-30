@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, ShoppingCart, Plus, Minus, Trash2, RefreshCcw, CheckCircle, X, Lock, Store, History, ScanLine, ArrowLeft, ChevronUp, UserPlus, UserCheck, MessageCircleQuestion } from 'lucide-react';
 import { useProducts, useCategories, catalogApi, urlImagemProduto } from '@/features/produtos';
 import { usePosStore, getStockDisponivel, getStockNoutrosArmazens, mensagemDeRecusa, precoUnitarioDoItem } from '@/features/vendas';
@@ -250,6 +251,20 @@ export function POSPage() {
     definirCabecalhoOculto(oculto);
     return () => definirCabecalhoOculto(false);
   }, [activeTab, carrinhoAberto, ecraGrande, definirCabecalhoOculto]);
+
+  // Um produto escolhido na pesquisa do cabeçalho (`destinoDoResultado`): procura-se na grelha,
+  // onde se vê o preço e o stock desta loja antes de o juntar à venda. O parâmetro sai logo do
+  // endereço, para escolher o mesmo produto outra vez voltar a funcionar.
+  const [parametros, setParametros] = useSearchParams();
+  const aProcurar = parametros.get('procurar');
+  useEffect(() => {
+    if (!aProcurar) return;
+    setSearchTerm(aProcurar);
+    setSelectedCategory(null);
+    setActiveTab('CATALOG');
+    setCarrinhoAberto(false);
+    setParametros({}, { replace: true });
+  }, [aProcurar, setSearchTerm, setSelectedCategory, setParametros]);
 
   const [showClienteModal, setShowClienteModal] = useState(false);
   const [showPedirProdutoModal, setShowPedirProdutoModal] = useState(false);

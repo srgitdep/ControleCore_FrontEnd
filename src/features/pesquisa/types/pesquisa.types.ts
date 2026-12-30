@@ -19,7 +19,8 @@ export interface ResultadosPesquisaGlobal {
 }
 
 /**
- * Para onde cada tipo de resultado navega ao ser seleccionado.
+ * A secção de cada tipo de resultado. Quem decide o destino é `destinoDoResultado`, que tem em
+ * conta as permissões e se a pessoa está no PDV.
  *
  * Só a rota da secção — nenhuma das páginas de destino lê um parâmetro de id na URL
  * para abrir automaticamente um item específico (confirmado em `StockListPage` e
