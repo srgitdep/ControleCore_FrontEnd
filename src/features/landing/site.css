@@ -615,6 +615,14 @@
   color: var(--tinta);
 }
 
+.cc-legal h3 {
+  margin: 22px 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--tinta);
+}
+
 /* A barra do topo é fixa: sem esta margem tapava o título para onde o índice salta. */
 .cc-legal section {
   margin-top: 40px;

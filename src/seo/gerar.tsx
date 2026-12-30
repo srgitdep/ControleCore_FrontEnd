@@ -13,9 +13,12 @@ import { MemoryRouter } from 'react-router-dom';
 
 import i18n, { mudarIdioma, type Idioma } from '@/i18n';
 import type ptSite from '@/locales/pt/site.json';
+import { ControloDeStockPage } from '@/pages/ControloDeStockPage';
 import { LandingPage } from '@/pages/LandingPage';
+import { PerguntasFrequentesPage } from '@/pages/PerguntasFrequentesPage';
 import { PrecosPage } from '@/pages/PrecosPage';
 import { PrivacidadePage } from '@/pages/PrivacidadePage';
+import { SoftwareParaLojasPage } from '@/pages/SoftwareParaLojasPage';
 import { TermosPage } from '@/pages/TermosPage';
 
 import { dadosEstruturados } from './dadosEstruturados';
@@ -28,6 +31,9 @@ import { verificarFicheiros } from './verificar';
 const COMPONENTE: Record<ChaveDePagina, () => ReactElement> = {
   INICIO: () => <LandingPage />,
   PRECOS: () => <PrecosPage />,
+  SOFTWARE_PARA_LOJAS: () => <SoftwareParaLojasPage />,
+  CONTROLO_DE_STOCK: () => <ControloDeStockPage />,
+  PERGUNTAS_FREQUENTES: () => <PerguntasFrequentesPage />,
   TERMOS: () => <TermosPage />,
   PRIVACIDADE: () => <PrivacidadePage />,
 };
