@@ -9,7 +9,7 @@ import { eFalhaDeCarregamento } from './falhaDeCarregamento';
  * tem o sistema aberto o dia todo — o caixa — recebia o ecrã «Não foi possível abrir esta
  * página» em cada página nova que abrisse, até recarregar à mão. Recarregar é a solução, e só
  * há uma coisa a perder com isso: a venda do PDV. Fica guardada na aba; se por algum motivo não
- * estiver, ou se estiver a ser cobrada, é a pessoa que decide.
+ * estiver, é a pessoa que decide.
  */
 export const INTERVALO_ENTRE_RECARGAS_MS = 60_000;
 

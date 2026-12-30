@@ -22,7 +22,14 @@
   },
   "venda": {
     "processada": "销售处理成功！",
-    "erro_processar": "处理销售时出错。"
+    "erro_processar": "处理销售时出错。",
+    "sem_resposta": "服务器没有响应。",
+    "por_confirmar": "无法确定该销售是否已登记。请再次收款：如已登记，不会重复。",
+    "ja_registada": "该销售此前已登记，没有重复登记。",
+    "outra_titulo": "该销售已登记",
+    "outra_texto": "如果作为新销售收款，客户将支付购物车中的全部商品。请先移除已收款的商品，或请经理作废该发票。",
+    "outra_cobrar": "作为新销售收款",
+    "outra_voltar": "返回购物车"
   },
   "recibo": {
     "enviado": "收据发送成功！",

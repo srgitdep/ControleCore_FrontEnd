@@ -19,6 +19,8 @@ function abaNova(limite = Infinity) {
   };
 }
 
+type Pos = ReturnType<Awaited<ReturnType<typeof recarregar>>['usePosStore']['getState']>;
+
 /** Recarregar a página: os módulos voltam a correr, a aba é a mesma. */
 async function recarregar() {
   vi.resetModules();
@@ -55,24 +57,30 @@ describe('a venda por terminar sobrevive a recarregar a página', () => {
     expect(depois.metodoPagamento).toBe('NUMERARIO');
   });
 
-  // O servidor pode já a ter registado: se voltasse, cobrava-se duas vezes.
-  it('uma venda a ser cobrada não volta', async () => {
+  // O servidor pode já a ter registado. É a chave que impede uma segunda venda.
+  it('uma venda a ser cobrada volta com a mesma chave, e por confirmar', async () => {
     const antes = (await recarregar()).usePosStore;
     antes.getState().addItem(PRODUTO);
-    antes.getState().setACobrar(true);
-
-    expect((await recarregar()).usePosStore.getState().cartItems).toEqual([]);
-  });
-
-  it('se o servidor recusar a cobrança, volta a ficar guardada', async () => {
-    const antes = (await recarregar()).usePosStore;
-    antes.getState().addItem(PRODUTO);
-    antes.getState().setACobrar(true);
-    antes.getState().setACobrar(false);
+    const chave = antes.getState().iniciarCobranca();
 
     const depois = (await recarregar()).usePosStore.getState();
     expect(depois.cartItems).toHaveLength(1);
-    expect(depois.aCobrar).toBe(false);
+    expect(depois.cobrancaPorConfirmar).toBe(true);
+    expect(depois.iniciarCobranca()).toBe(chave);
+  });
+
+  it('uma venda guardada pela versão anterior, sem chave, continua a voltar', async () => {
+    const antes = (await recarregar()).usePosStore;
+    antes.getState().addItem(PRODUTO);
+    const guardada = JSON.parse(sessionStorage.getItem('controlbusiness:venda')!);
+    delete guardada.state.chaveDaVenda;
+    delete guardada.state.cobrancaPorConfirmar;
+    sessionStorage.setItem('controlbusiness:venda', JSON.stringify(guardada));
+
+    const depois = (await recarregar()).usePosStore.getState();
+    expect(depois.cartItems).toHaveLength(1);
+    expect(depois.chaveDaVenda).toBeNull();
+    expect(depois.cobrancaPorConfirmar).toBe(false);
   });
 
   it('a pesquisa e a categoria não se guardam', async () => {
@@ -83,6 +91,49 @@ describe('a venda por terminar sobrevive a recarregar a página', () => {
     const depois = (await recarregar()).usePosStore.getState();
     expect(depois.searchTerm).toBe('');
     expect(depois.selectedCategoryId).toBeNull();
+  });
+});
+
+describe('a chave da venda', () => {
+  beforeEach(() => vi.stubGlobal('sessionStorage', abaNova()));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('é a mesma em todas as tentativas, mesmo que o carrinho mude', async () => {
+    const { usePosStore } = await recarregar();
+    usePosStore.getState().addItem(PRODUTO);
+    const chave = usePosStore.getState().iniciarCobranca();
+    usePosStore.getState().setCobrancaPorConfirmar(false);
+    usePosStore.getState().updateQuantity('p1', 4);
+
+    // O servidor é que diz que mudou; uma chave nova escondia-lhe a venda já registada.
+    expect(usePosStore.getState().iniciarCobranca()).toBe(chave);
+  });
+
+  // Com a chave da anterior, a venda do cliente seguinte dava-se por já registada.
+  it.each([
+    ['concluída', (s: Pos) => s.clearCart()],
+    ['tirado o último artigo', (s: Pos) => s.removeItem('p1')],
+    ['posta a zero a última quantidade', (s: Pos) => s.updateQuantity('p1', 0)],
+    ['cobrada como venda nova', (s: Pos) => s.esquecerCobranca()],
+  ])('%s, a seguinte tem outra', async (_caso, acabar) => {
+    const { usePosStore } = await recarregar();
+    usePosStore.getState().addItem(PRODUTO);
+    const chave = usePosStore.getState().iniciarCobranca();
+    acabar(usePosStore.getState());
+
+    expect(usePosStore.getState().cobrancaPorConfirmar).toBe(false);
+    usePosStore.getState().addItem(PRODUTO);
+    expect(usePosStore.getState().iniciarCobranca()).not.toBe(chave);
+  });
+
+  it('tirar um de vários artigos não a muda', async () => {
+    const { usePosStore } = await recarregar();
+    usePosStore.getState().addItem(PRODUTO);
+    usePosStore.getState().addItem({ ...PRODUTO, id: 'p2' });
+    const chave = usePosStore.getState().iniciarCobranca();
+    usePosStore.getState().removeItem('p2');
+
+    expect(usePosStore.getState().iniciarCobranca()).toBe(chave);
   });
 });
 
@@ -97,12 +148,12 @@ describe('vendaSobreviveARecarga', () => {
     expect(vendaSobreviveARecarga()).toBe(true);
   });
 
-  it('a ser cobrada, não', async () => {
+  it('a ser cobrada, também: volta com a chave', async () => {
     vi.stubGlobal('sessionStorage', abaNova());
     const { usePosStore, vendaSobreviveARecarga } = await recarregar();
     usePosStore.getState().addItem(PRODUTO);
-    usePosStore.getState().setACobrar(true);
-    expect(vendaSobreviveARecarga()).toBe(false);
+    usePosStore.getState().iniciarCobranca();
+    expect(vendaSobreviveARecarga()).toBe(true);
   });
 
   it('se o browser não a conseguiu guardar, não — e o PDV continua a funcionar', async () => {
