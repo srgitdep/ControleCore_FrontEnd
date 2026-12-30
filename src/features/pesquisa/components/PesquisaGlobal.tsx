@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Search, Package, Truck, ClipboardList, FileText, Loader2 } from 'lucide-react';
+import { usePermissions } from '@/features/auth';
 import { cn } from '@/shared/utils';
 import { usePesquisaGlobal } from '../hooks/usePesquisaGlobal';
-import { ROTA_POR_TIPO, type ResultadoPesquisa, type TipoResultadoPesquisa } from '../types/pesquisa.types';
+import type { ResultadoPesquisa, TipoResultadoPesquisa } from '../types/pesquisa.types';
+import { destinoDoResultado } from '../utils/destinoDoResultado';
 
 const ICONE_POR_TIPO: Record<TipoResultadoPesquisa, React.ElementType> = {
   PRODUTO: Package,
@@ -21,6 +23,8 @@ const ICONE_POR_TIPO: Record<TipoResultadoPesquisa, React.ElementType> = {
  * pesquisa não altera os filtros da tabela de necessidades" — por isso vive no
  * `Header`, fora de qualquer página com filtros próprios, e nunca escreve em nenhum
  * estado que não seja o seu.
+ *
+ * Só mostra o que a pessoa pode abrir: o destino, e se existe, vem de `destinoDoResultado`.
  */
 export function PesquisaGlobal() {
   const { t } = useTranslation('pesquisa');
@@ -28,6 +32,8 @@ export function PesquisaGlobal() {
   const [aberto, setAberto] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { hasPermission } = usePermissions();
 
   const { data: resultados, isFetching } = usePesquisaGlobal(termo);
 
@@ -41,8 +47,12 @@ export function PesquisaGlobal() {
     return () => document.removeEventListener('mousedown', aoClicarFora);
   }, []);
 
+  const destinoDe = (resultado: ResultadoPesquisa) =>
+    destinoDoResultado(resultado, pathname, (p) => hasPermission(...(p.split(':') as [string, string])));
+
   const seleccionar = (resultado: ResultadoPesquisa) => {
-    navigate(ROTA_POR_TIPO[resultado.tipo]);
+    const destino = destinoDe(resultado);
+    if (destino) navigate(destino);
     setAberto(false);
     setTermo('');
   };
@@ -56,7 +66,9 @@ export function PesquisaGlobal() {
           { tipo: 'SOURCING', itens: resultados.sourcing },
           { tipo: 'ORDEM_COMPRA', itens: resultados.ordensCompra },
         ] as const
-      ).filter((c) => c.itens.length > 0)
+      )
+        .map(({ tipo, itens }) => ({ tipo, itens: itens.filter((i) => destinoDe(i) !== null) }))
+        .filter((c) => c.itens.length > 0)
     : [];
 
   return (
@@ -80,7 +92,7 @@ export function PesquisaGlobal() {
 
       {aberto && termo.trim().length >= 2 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-96 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
-          {resultados?.total === 0 && !isFetching && (
+          {resultados && categorias.length === 0 && !isFetching && (
             <p className="px-4 py-6 text-center text-sm text-slate-400">{t('sem_resultados', { termo })}</p>
           )}
 

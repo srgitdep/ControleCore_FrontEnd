@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, ShoppingCart, Plus, Minus, Trash2, RefreshCcw, CheckCircle, X, Lock, Store, History, ScanLine, ArrowLeft, ChevronUp, UserPlus, UserCheck, MessageCircleQuestion } from 'lucide-react';
 import { useProducts, useCategories, catalogApi, urlImagemProduto } from '@/features/produtos';
 import { usePosStore, getStockDisponivel, getStockNoutrosArmazens, mensagemDeRecusa, precoUnitarioDoItem } from '@/features/vendas';
@@ -20,6 +21,7 @@ import { useSaldoPontos, useResgatarPontos } from '@/features/crm';
 import { useTranslation } from 'react-i18next';
 import { cn, formatDataHora, formatInteiro, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { formatNumero2 } from '../utils/formatNumero';
+import { estadoDaSessao } from '../utils/estadoDaSessao';
 
 // Meio cêntimo de MZN: o backend aceita esta mesma tolerância ao comparar o pago com o
 // total (`processar-venda.use-case.ts`), porque a soma por linha com IVA em vírgula
@@ -197,13 +199,18 @@ export function POSPage() {
 
   // Verifica a sessão ao montar
   useEffect(() => {
-    if (!isSessaoLoading) {
-      if (erroAVerificarSessao) {
+    const estado = estadoDaSessao({
+      sessao: minhaSessao,
+      aCarregar: isSessaoLoading,
+      erro: erroAVerificarSessao,
+    });
+    if (estado !== 'a_verificar') {
+      if (estado === 'desconhecida') {
         // Não se sabe se há sessão (rede ou servidor em baixo): não se pede para abrir caixa a
         // quem talvez já o tenha aberto. O cabeçalho mostra o erro e o botão «Tentar de novo».
         setHasSession(false);
         setShowOpenSessionModal(false);
-      } else if (!minhaSessao) {
+      } else if (estado === 'sem_sessao') {
         setHasSession(false);
         setShowOpenSessionModal(true);
         setCaixas(caixasDisponiveis || []);
@@ -250,6 +257,20 @@ export function POSPage() {
     definirCabecalhoOculto(oculto);
     return () => definirCabecalhoOculto(false);
   }, [activeTab, carrinhoAberto, ecraGrande, definirCabecalhoOculto]);
+
+  // Um produto escolhido na pesquisa do cabeçalho (`destinoDoResultado`): procura-se na grelha,
+  // onde se vê o preço e o stock desta loja antes de o juntar à venda. O parâmetro sai logo do
+  // endereço, para escolher o mesmo produto outra vez voltar a funcionar.
+  const [parametros, setParametros] = useSearchParams();
+  const aProcurar = parametros.get('procurar');
+  useEffect(() => {
+    if (!aProcurar) return;
+    setSearchTerm(aProcurar);
+    setSelectedCategory(null);
+    setActiveTab('CATALOG');
+    setCarrinhoAberto(false);
+    setParametros({}, { replace: true });
+  }, [aProcurar, setSearchTerm, setSelectedCategory, setParametros]);
 
   const [showClienteModal, setShowClienteModal] = useState(false);
   const [showPedirProdutoModal, setShowPedirProdutoModal] = useState(false);
