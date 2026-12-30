@@ -3332,11 +3332,25 @@ esse merge trouxe.
   - feat(mayra): só o administrador da empresa, o gestor e o Super Admin a vêem.
   - fix(tabelas): uma tabela sem dados (a carregar ou com erro) podia congelar a página quando o ecrã se redesenhava. Onze sítios passaram a usar `LISTA_VAZIA`.
 
-  > **Cuidado.** A restrição da Mayra é só do ecrã. No servidor, `/copilot` e a voz aceitam qualquer utilizador com sessão. No PDV não há sino: os avisos vêem-se nos outros ecrãs.
+  > **Cuidado.** A restrição da Mayra é só do ecrã. No servidor, `/copilot` e a voz aceitam qualquer utilizador com sessão. *(Resolvido na Fase 157.)* No PDV não há sino: os avisos vêem-se nos outros ecrãs.
   >
   > **Verificação.** 71 ficheiros (858 testes), lint, tipos e compilação. No Chrome, com a API simulada: as 54 sub-secções abertas pelo menu, o menu recolhido, a gaveta do telemóvel, abrir e fechar o caixa, a pesquisa, a ficha do cliente e a Mayra por cargo. **Não testei** com o servidor verdadeiro nem num telemóvel ou leitor de código físico.
   >
   > **Notas de deploy.** Só frontend, sem migração.
+
+---
+
+### Fase 157 — A Mayra por cargo, também no servidor (30 Dez 2026)
+
+- **2026-12-30 · [BE] · Antonio Mambo** — `fix/mayra-cargo-no-servidor` (pedido do utilizador, na sequência da Fase 156)
+  - fix(mayra): as seis rotas `/copilot` e a voz só aceitam ADMIN, MANAGER e SUPER_ADMIN. Aos outros cargos, as rotas respondem 403 e a voz desliga com uma mensagem, sem gastar um pedido de IA. A voz lê o cargo da base de dados, e não o do token.
+  - fix(crm): `GET /crm/mayra/atencao`, que só serve a sub-secção «Mayra» do CRM, segue a mesma regra.
+
+  > **O que ficou de fora, de propósito.** As sugestões de IA dentro de outros ecrãs continuam só pela permissão: as oportunidades e as mensagens em Campanhas, e a análise nas Necessidades. Outros cargos usam esses ecrãs no seu trabalho.
+  >
+  > **Verificação.** 451 suites (5620 testes) e tipos. Os testes novos fazem pedidos HTTP a cada rota com os sete cargos e ligam a voz com cada um. **Não testei** com o servidor de produção.
+  >
+  > **Notas de deploy.** Só backend, sem migração. O frontend da Fase 156 já esconde a Mayra a estes cargos.
 
 ---
 
