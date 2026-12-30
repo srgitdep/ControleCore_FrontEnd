@@ -3226,6 +3226,16 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. Depois de publicar, submeter o `sitemap.xml` no Search Console.
 
+### Fase 149 — SEO e GEO, etapa S3: três páginas de conteúdo (30 Dez 2026)
+
+- **2026-12-30 · [FE] · Antonio Mambo** — `feat/seo-conteudo` (plano em §4.19)
+  - feat(site): páginas `/software-para-supermercados-e-lojas`, `/controlo-de-stock` e `/perguntas-frequentes`, só em português, com a resposta nas primeiras frases, tabelas, exemplo em meticais, data de revisão e quem assina. Dizem também o que o sistema não faz. Ligadas entre si e no rodapé.
+  - refactor(legal): `PaginaDeTexto` serve os documentos legais e estas páginas.
+
+  > **Verificação.** 60 ficheiros (762 testes), lint e compilação. No Chrome, com a API bloqueada: as três páginas em 360 e 1300px, índice, ligações, rodapé, sem JavaScript e com a interface em inglês. **Não testei** na Vercel nem num telemóvel.
+  >
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. **Publicar só depois de o utilizador rever os textos.**
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3792,7 +3802,7 @@ Plano completo em **§4.19**.
 - [ ] **S0 — Preparação** (utilizador): perguntas do §7, Search Console, Bing, dados do rodapé.
 - [x] **S1 — Base técnica**: HTML gerado na compilação, metadados, mapa, `robots.txt`, dados estruturados, `noindex` por omissão, endereço antigo a redireccionar. *(Fase 141, 2026-12-29; em produção e verificada no mesmo dia.)*
 - [x] **S2 — Línguas**: um endereço por língua. *(Fase 148, 2026-12-30.)*
-- [ ] **S3 — Conteúdo**: páginas que respondem ao que as pessoas perguntam.
+- [ ] **S3 — Conteúdo**: páginas que respondem ao que as pessoas perguntam. *(Três feitas na Fase 149, 2026-12-30. Falta a `/sobre`, à espera dos dados da empresa, e os guias.)*
 - [ ] **S4 — Lojas e produtos do Compra Fácil**, a pedido de cada empresa.
 - [ ] **S5 — Medir** todos os meses.
 
@@ -3826,7 +3836,7 @@ Plano completo em **§4.19**.
 | 4.16 | Precificação (DT-07): políticas, decisão de preço e fila de excepções | **Primeiro âmbito concluído** — D7-0 a D7-4 fundidas em `main` (19–21 Nov, Fases 77 a 79); o que fica é «Mais tarde» | Secção 3 → «Precificação (DT-07)» |
 | 4.17 | CRM comercial (P0): procura, oportunidades, agenda, propostas e ligação à venda | **Em curso** — F0, F1 e F2 concluídas (Fases 128 e 129); próxima: F3 | Secção 3 → «CRM comercial (P0)» |
 | 4.18 | Rentabilidade das lojas: custos, resultado e stock investido por loja | **Implementado** (Fase 130, 2026-12-20) — em produção desde 2026-12-20 | Secção 3 → «Rentabilidade das lojas» |
-| 4.19 | SEO e GEO: ser encontrado no Google e citado pelos assistentes de IA | **Em curso** — S1 e S2 feitas (Fases 141 e 148); segue-se a S3 | Secção 3 → «SEO e GEO» |
+| 4.19 | SEO e GEO: ser encontrado no Google e citado pelos assistentes de IA | **Em curso** — S1 e S2 feitas (Fases 141 e 148); S3 em curso (Fase 149) | Secção 3 → «SEO e GEO» |
 
 ### 4.1 Entrega ao domicílio (Compra Fácil)
 
