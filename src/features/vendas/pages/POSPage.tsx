@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useIsMutating } from '@tanstack/react-query';
 import { Search, ShoppingCart, Plus, Minus, Trash2, RefreshCcw, CheckCircle, X, Lock, Store, History, ScanLine, ArrowLeft, ChevronUp, UserPlus, UserCheck, MessageCircleQuestion } from 'lucide-react';
 import { useProducts, useCategories, catalogApi, urlImagemProduto } from '@/features/produtos';
 import { usePosStore, getStockDisponivel, getStockNoutrosArmazens, mensagemDeRecusa, precoUnitarioDoItem } from '@/features/vendas';
@@ -22,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { cn, formatDataHora, formatInteiro, formatMoeda, nomeDeExibicao } from '@/shared/utils';
 import { formatNumero2 } from '../utils/formatNumero';
 import { estadoDaSessao } from '../utils/estadoDaSessao';
+import { CHAVE_PROCESSAR_VENDA } from '../hooks/useVendas';
 
 // Meio cêntimo de MZN: o backend aceita esta mesma tolerância ao comparar o pago com o
 // total (`processar-venda.use-case.ts`), porque a soma por linha com IVA em vírgula
@@ -69,6 +71,7 @@ export function POSPage() {
     clienteIdentificado, associarCliente,
     pontosAResgatar, setPontosAResgatar, valorPontosAResgatar, setValorPontosAResgatar,
     setCobraIva,
+    metodoPagamento, setMetodoPagamento,
   } = usePosStore();
 
   // A fiscalidade da empresa (Configurações da Empresa → «Cobrar IVA»). Sem isto, o
@@ -141,7 +144,6 @@ export function POSPage() {
   // Estado de Checkout — um único pagamento por venda, no mesmo método (sem secção para
   // dividir em várias parcelas): o valor acompanha o total até alguém o editar à mão
   // (para registar troco).
-  const [currentPaymentMethod, setCurrentPaymentMethod] = useState<typeof PAYMENT_METHODS[number]['id']>('NUMERARIO');
   const [currentAmountPaid, setCurrentAmountPaid] = useState<number>(0);
   
   // Abas do painel principal (Catálogo vs Histórico)
@@ -196,6 +198,9 @@ export function POSPage() {
   const sangriaMutation = useRegistrarSangria();
   const reforcoMutation = useRegistrarReforco();
   const processarVendaMutation = useProcessarVenda();
+  // E não `processarVendaMutation.isPending`: esse recomeça a `false` se o ecrã se montar de novo
+  // com a cobrança a meio, e o botão deixava cobrar a mesma venda outra vez.
+  const aProcessarVenda = useIsMutating({ mutationKey: CHAVE_PROCESSAR_VENDA }) > 0;
 
   // Verifica a sessão ao montar
   useEffect(() => {
@@ -518,7 +523,7 @@ export function POSPage() {
         quantidade: item.cartQuantity,
         desconto: item.desconto,
       })),
-      pagamentos: [{ metodo: currentPaymentMethod, valorEntregue: currentAmountPaid }],
+      pagamentos: [{ metodo: metodoPagamento, valorEntregue: currentAmountPaid }],
       // O valor dos pontos entra aqui como desconto: é o que faz o cliente
       // pagar menos por causa deles. O resgate em si — o que desconta o saldo
       // de pontos e fica no histórico — só acontece depois da venda existir,
@@ -550,7 +555,6 @@ export function POSPage() {
   const handleNewSale = () => {
     clearCart();
     setCurrentAmountPaid(0);
-    setCurrentPaymentMethod('NUMERARIO');
   };
 
   const handleCloseReceipt = () => {
@@ -1008,9 +1012,9 @@ export function POSPage() {
             {PAYMENT_METHODS.map(pm => (
               <button
                 key={pm.id}
-                onClick={() => setCurrentPaymentMethod(pm.id)}
+                onClick={() => setMetodoPagamento(pm.id)}
                 className={`flex-1 rounded-lg py-2 text-xs font-bold transition-colors ${
-                  currentPaymentMethod === pm.id
+                  metodoPagamento === pm.id
                     ? 'bg-white text-blue-700 shadow-sm'
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
@@ -1040,11 +1044,11 @@ export function POSPage() {
           </div>
 
           <button
-            disabled={cartItems.length === 0 || currentAmountPaid + TOLERANCIA_DE_PAGAMENTO < total || processarVendaMutation.isPending}
+            disabled={cartItems.length === 0 || currentAmountPaid + TOLERANCIA_DE_PAGAMENTO < total || aProcessarVenda}
             onClick={handleCheckout}
             className="w-full bg-blue-600 text-white font-black text-lg py-4 rounded-2xl hover:bg-blue-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-blue-600/20 active:scale-[0.98] flex justify-center items-center gap-2"
           >
-            {processarVendaMutation.isPending ? (
+            {aProcessarVenda ? (
               <RefreshCcw className="w-5 h-5 animate-spin" />
             ) : (
               <>{t('pdv.finalizar')}</>

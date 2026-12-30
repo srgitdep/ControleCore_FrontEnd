@@ -4,13 +4,24 @@ import type { ProcessarVendaDto } from '../api/vendas.api';
 import toast from 'react-hot-toast';
 import i18n from '@/i18n';
 import { mensagemDeErro } from '@/shared/utils';
+import { usePosStore } from '../store/posStore';
+
+export const CHAVE_PROCESSAR_VENDA = ['processar-venda'];
 
 export function useProcessarVenda() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: ProcessarVendaDto) => processarVenda(data),
+    mutationKey: CHAVE_PROCESSAR_VENDA,
+    mutationFn: (data: ProcessarVendaDto) => {
+      // Aqui, e não em `onMutate`: sem rede, o pedido fica à espera e ainda não saiu.
+      usePosStore.getState().setACobrar(true);
+      return processarVenda(data);
+    },
     onSuccess: () => {
+      // Já, e não ao fechar o recibo: recarregar com o recibo aberto, ou mudar de página antes
+      // da resposta, trazia de volta uma venda já cobrada.
+      usePosStore.getState().clearCart();
       toast.success(i18n.t('pos:venda.processada'));
       queryClient.invalidateQueries({ queryKey: ['minha-sessao'] });
       queryClient.invalidateQueries({ queryKey: ['produtos'] });
@@ -23,6 +34,7 @@ export function useProcessarVenda() {
       queryClient.invalidateQueries({ queryKey: ['all-stock-movements'] });
     },
     onError: (error: any) => {
+      usePosStore.getState().setACobrar(false);
       toast.error(mensagemDeErro(error, i18n.t('pos:venda.erro_processar')));
     }
   });

@@ -95,6 +95,7 @@
     "carregar_titulo": "This page could not be opened",
     "carregar_texto": "The internet connection failed, or a new version of the system was released. Reload to continue.",
     "aviso_venda": "Do you have an unfinished sale? Go back and complete it first: reloading clears the POS cart.",
+    "venda_guardada": "Your unfinished sale is saved: it will be back in the POS after reloading.",
     "erro_titulo": "Something went wrong on this page",
     "erro_texto": "This is a system error, not yours. Reload the page; if it happens again, contact support.",
     "recarregar": "Reload",

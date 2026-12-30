@@ -4,19 +4,19 @@ import { INTERVALO_ENTRE_RECARGAS_MS, deveRecarregarSozinho } from './recarregar
 const AGORA = 1_800_000_000_000;
 const caso = {
   porDescarregar: true,
-  vendaPorTerminar: false,
+  vendaSegura: true,
   comLigacao: true,
   ultimaRecarga: null,
   agora: AGORA,
 };
 
 describe('deveRecarregarSozinho', () => {
-  it('saiu uma versão nova e não há venda a meio: recarrega', () => {
+  it('saiu uma versão nova e nenhuma venda se perde: recarrega', () => {
     expect(deveRecarregarSozinho(caso)).toBe(true);
   });
 
-  it('com uma venda por terminar, não: o carrinho vive só em memória', () => {
-    expect(deveRecarregarSozinho({ ...caso, vendaPorTerminar: true })).toBe(false);
+  it('com uma venda que se perdia, não: decide a pessoa', () => {
+    expect(deveRecarregarSozinho({ ...caso, vendaSegura: false })).toBe(false);
   });
 
   it('um erro da própria página não se resolve a recarregar sem fim', () => {
