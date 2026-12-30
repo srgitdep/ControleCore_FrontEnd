@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLANOS } from '@/features/landing/precos.dados';
 import { dadosEstruturados } from './dadosEstruturados';
 import { cabecaDaPagina, paginaCompleta, paginaDaAplicacao, robotsTxt, sitemapXml } from './html';
-import { PAGINAS_PUBLICAS, SITIO, ficheiroDaPagina, paginaPublica } from './paginas';
+import { PAGINAS_PUBLICAS, SITIO, caminhoNaLingua, ficheiroDaPagina, paginaPublica } from './paginas';
 import { textoVisivel, verificarFicheiros } from './verificar';
 
 const MODELO = `<!doctype html><html lang="pt"><head><meta charset="UTF-8" />
@@ -16,11 +16,11 @@ function emCondicoes() {
   };
   for (const p of PAGINAS_PUBLICAS) {
     const cabeca = cabecaDaPagina(p, {
-      titulo: `Página de teste ${p.chave} do sítio`,
-      descricao: `Descrição da página ${p.chave}, com o tamanho que o resumo do Google pede para se ler inteira.`,
+      titulo: `Página de teste ${p.chave} do sítio (${p.lingua})`,
+      descricao: `Descrição da página ${p.chave} em ${p.lingua}, com o tamanho que o resumo do Google pede para se ler inteira.`,
       marca: 'ControlBusiness', altDaImagem: 'Painel', dados: {},
     });
-    ficheiros[ficheiroDaPagina(p.caminho)] = paginaCompleta(MODELO, cabeca, `<h1>Título</h1>${'<p>palavra</p>'.repeat(320)}`);
+    ficheiros[ficheiroDaPagina(p.caminho)] = paginaCompleta(MODELO, p, cabeca, `<h1>Título</h1>${(p.lingua === 'zh' ? '<p>库存</p>' : '<p>palavra</p>').repeat(320)}`);
   }
   return ficheiros;
 }
@@ -33,6 +33,20 @@ describe('páginas públicas', () => {
     }
     expect(paginaPublica('/')?.chave).toBe('INICIO');
     expect(paginaPublica('/precos/')?.chave).toBe('PRECOS');
+  });
+
+  it('a página inicial e os preços têm um endereço por língua; os documentos legais só o português', () => {
+    const em = (l: string) => PAGINAS_PUBLICAS.filter((p) => p.lingua === l).map((p) => p.caminho);
+    expect(em('en')).toEqual(['/en', '/en/pricing']);
+    expect(em('zh')).toEqual(['/zh', '/zh/pricing']);
+    expect(em('pt')).toEqual(['/', '/precos', '/termos', '/privacidade']);
+  });
+
+  it('uma ligação passa para a língua pedida, com a secção; o que não tem versão fica como está', () => {
+    expect(caminhoNaLingua('/#modulos', 'en')).toBe('/en#modulos');
+    expect(caminhoNaLingua('/en/pricing', 'zh')).toBe('/zh/pricing');
+    expect(caminhoNaLingua('/zh?ref=a#mayra', 'pt')).toBe('/?ref=a#mayra');
+    for (const c of ['/termos', '/login', '/loja', '#comecar']) expect(caminhoNaLingua(c, 'en'), c).toBe(c);
   });
 });
 
@@ -60,6 +74,22 @@ describe('o que impede a publicação', () => {
     expect(tudo).toContain('bloco invisível');
   });
 
+  it('🔴 uma versão que não aponta para as outras, ou com a língua errada', () => {
+    const f = emCondicoes();
+    f['en/index.html'] = f['en/index.html'].replace(/<link rel="alternate" hreflang="zh-Hans"[^>]*>/, '');
+    f['zh/index.html'] = f['zh/index.html'].replace('lang="zh-CN"', 'lang="pt"');
+    expect(erros(f)).toEqual([
+      '/en: as versões noutras línguas não estão ligadas entre si',
+      '/zh: `lang` errado',
+    ]);
+  });
+
+  it('uma página chinesa que saiu noutra língua', () => {
+    const f = emCondicoes();
+    f['zh/index.html'] = f['zh/index.html'].replaceAll('库存', 'stock');
+    expect(erros(f).join()).toContain('/zh: só tem 0 caracteres chineses');
+  });
+
   it('uma página por gerar, um título repetido e um mapa desactualizado', () => {
     const f = emCondicoes();
     delete f['precos/index.html'];
@@ -74,6 +104,23 @@ describe('o que impede a publicação', () => {
 });
 
 describe('o HTML', () => {
+  it('as três versões apontam umas para as outras, e o português é o que sobra para os outros', () => {
+    const f = emCondicoes();
+    const ligacoes = (n: string) => [...f[n].matchAll(/hreflang="([^"]*)" href="([^"]*)"/g)].map((m) => [m[1], m[2]]);
+    const esperado = [['pt', `${SITIO}/`], ['en', `${SITIO}/en`], ['zh-Hans', `${SITIO}/zh`], ['x-default', `${SITIO}/`]];
+    for (const n of ['index.html', 'en/index.html', 'zh/index.html']) expect(ligacoes(n), n).toEqual(esperado);
+    expect(ligacoes('termos/index.html')).toEqual([]);
+  });
+
+  it('🔴 um endereço traduzido nunca se esvazia por causa da língua guardada', () => {
+    const f = emCondicoes();
+    expect(f['precos/index.html']).toContain("localStorage.getItem('idioma')");
+    for (const n of ['en/index.html', 'zh/index.html', 'en/pricing/index.html']) {
+      expect(f[n], n).not.toContain('localStorage');
+    }
+    expect(f['en/index.html']).toContain('authUser');
+  });
+
   it('escapa os textos e não deixa um `</script>` fechar os dados', () => {
     const c = cabecaDaPagina(PAGINAS_PUBLICAS[0], {
       titulo: 'A & "B" <c>', descricao: 'x', marca: 'm', altDaImagem: 'a', dados: { t: '</script><b>' },
@@ -83,7 +130,7 @@ describe('o HTML', () => {
   });
 
   it('um `$` no texto sai tal e qual', () => {
-    expect(paginaCompleta(MODELO, "<title>$& $1</title>", "<p>$' 5</p>")).toContain("<p>$' 5</p>");
+    expect(paginaCompleta(MODELO, PAGINAS_PUBLICAS[0], "<title>$& $1</title>", "<p>$' 5</p>")).toContain("<p>$' 5</p>");
   });
 
   it('falha se o index.html perder as marcas, em vez de publicar sem cabeça', () => {
@@ -101,7 +148,7 @@ describe('o HTML', () => {
 });
 
 describe('a ficha do produto', () => {
-  const ficha = JSON.stringify(dadosEstruturados(PAGINAS_PUBLICAS[1], {
+  const ficha = JSON.stringify(dadosEstruturados(paginaPublica('/precos')!, {
     marca: 'ControlBusiness', nomeDaPagina: 'Preços', nomeDoInicio: 'Início',
     descricao: 'd', nomeDoPlano: (c) => c,
   }));

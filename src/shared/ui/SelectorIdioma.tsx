@@ -1,7 +1,8 @@
 import { Languages } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { IDIOMAS, NOME_DA_LINGUA, idiomaActivo, mudarIdioma, type Idioma } from '@/i18n';
+import { IDIOMAS, NOME_DA_LINGUA, idiomaActivo, type Idioma } from '@/i18n';
+import { useMudarIdioma } from '@/shared/hooks/useMudarIdioma';
 import { cn } from '@/shared/utils';
 
 interface SelectorIdiomaProps {
@@ -24,10 +25,13 @@ interface SelectorIdiomaProps {
  * A língua muda logo, antes de o servidor responder: quem a escolheu quer ver a interface
  * nela. Se a gravação falhar, avisa-se e a escolha fica neste browser — que é o que
  * acontece de qualquer forma a quem não tem sessão.
+ *
+ * Nas páginas públicas com um endereço por língua, muda também de endereço (`useMudarIdioma`).
  */
 export function SelectorIdioma({ aoMudar, className, compacto }: SelectorIdiomaProps) {
   const { t } = useTranslation();
   const actual = idiomaActivo();
+  const mudarIdioma = useMudarIdioma();
 
   const mudar = async (novo: Idioma) => {
     if (novo === actual) return;

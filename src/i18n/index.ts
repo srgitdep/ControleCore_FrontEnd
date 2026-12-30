@@ -3,7 +3,7 @@ import type { Resource } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
-import { paginaPublica } from '@/seo/paginas';
+import { paginaPublica, versoesDaPagina } from '@/seo/paginas';
 
 /**
  * Tradução da interface.
@@ -16,9 +16,11 @@ import { paginaPublica } from '@/seo/paginas';
  * browser, a do browser, português. Espelha `resolverIdioma` do backend
  * (`src/shared/idiomas.ts`).
  *
- * **As páginas públicas saltam a do browser** (`linguaSemEscolha`): sem escolha guardada, abrem
- * em português. O robô do Google apresenta-se com o browser em inglês, e lia a tradução no
- * endereço que se quer em português. Quem tem outra língua recebe um convite (`AvisoDeLingua`).
+ * **Nas páginas públicas manda o endereço** (`linguaDaPagina`): `/en` é em inglês para toda a
+ * gente, e `/` em português para quem nunca escolheu. O robô do Google apresenta-se com o browser
+ * em inglês, e lia a tradução no endereço que se quer em português. Quem tem outra língua no
+ * browser recebe um convite (`AvisoDeLingua`), e quem já escolheu uma segue para o endereço dela
+ * (`router/NaLinguaEscolhida`).
  *
  * ## Namespaces
  *
@@ -115,13 +117,18 @@ export async function mudarIdioma(lingua: Idioma): Promise<void> {
   }
 }
 
-/** Se alguém escolheu uma língua neste browser (no selector, ou pela conta com que entrou). */
-export function temIdiomaEscolhido(): boolean {
+/** A língua que alguém escolheu neste browser (no selector, ou pela conta com que entrou). */
+export function idiomaEscolhido(): Idioma | undefined {
   try {
-    return eIdioma(localStorage.getItem(CHAVE_IDIOMA));
+    const guardado = localStorage.getItem(CHAVE_IDIOMA);
+    return eIdioma(guardado) ? guardado : undefined;
   } catch {
-    return false;
+    return undefined;
   }
+}
+
+export function temIdiomaEscolhido(): boolean {
+  return idiomaEscolhido() !== undefined;
 }
 
 /** A primeira língua do browser que existe aqui (`en-GB` conta como `en`); senão, português. */
@@ -130,18 +137,34 @@ export function linguaDoBrowser(): Idioma {
   return doBrowser.map((l) => l.split('-')[0]).find(eIdioma) ?? IDIOMA_PADRAO;
 }
 
-/** A língua de uma página para quem nunca escolheu: português nas públicas, a do browser no resto. */
+/** A língua de uma página para quem nunca escolheu: a do endereço nas públicas, a do browser no resto. */
 export function linguaSemEscolha(caminho: string): Idioma {
-  return paginaPublica(caminho) ? IDIOMA_PADRAO : linguaDoBrowser();
+  return paginaPublica(caminho)?.lingua ?? linguaDoBrowser();
+}
+
+/**
+ * A língua em que uma página abre. Um endereço traduzido (`/en`) manda até numa escolha guardada:
+ * quem recebeu a ligação em inglês lê inglês. No resto manda a escolha, se houver.
+ */
+export function linguaDaPagina(caminho: string): Idioma {
+  const doEndereco = paginaPublica(caminho)?.lingua;
+  if (doEndereco && doEndereco !== IDIOMA_PADRAO) return doEndereco;
+  return idiomaEscolhido() ?? linguaSemEscolha(caminho);
 }
 
 /**
  * Ao navegar entre as páginas públicas e as outras, sem recarregar, aplica a regra acima. Não
  * guarda nada: não é uma escolha.
+ *
+ * Quem vem de `/en` sem ter escolhido continua em inglês nas páginas que não têm uma versão por
+ * língua (o login, os termos): voltar ao português a meio do caminho era perder a língua.
  */
 export async function aplicarLinguaDaPagina(caminho: string): Promise<void> {
-  if (temIdiomaEscolhido()) return;
-  const lingua = linguaSemEscolha(caminho);
+  const pagina = paginaPublica(caminho);
+  const temVersoes = pagina !== undefined && versoesDaPagina(pagina.chave).length > 1;
+  if (!temVersoes && !temIdiomaEscolhido() && idiomaActivo() !== IDIOMA_PADRAO) return;
+
+  const lingua = linguaDaPagina(caminho);
   if (lingua === idiomaActivo()) return;
   // Sem rede para descarregar o catálogo fica a língua actual.
   await carregarIdioma(lingua).then(() => i18n.changeLanguage(lingua), () => undefined);
@@ -150,7 +173,7 @@ export async function aplicarLinguaDaPagina(caminho: string): Promise<void> {
 const detector = new LanguageDetector();
 detector.addDetector({
   name: 'pagina',
-  lookup: () => linguaSemEscolha(typeof window === 'undefined' ? '/' : window.location.pathname),
+  lookup: () => linguaDaPagina(typeof window === 'undefined' ? '/' : window.location.pathname),
 });
 
 i18n
@@ -167,8 +190,7 @@ i18n
     defaultNS: 'comum',
     interpolation: { escapeValue: false }, // o React já escapa
     detection: {
-      order: ['localStorage', 'pagina'],
-      lookupLocalStorage: CHAVE_IDIOMA,
+      order: ['pagina'], // já conta com a escolha guardada
       caches: [], // quem guarda é o `mudarIdioma`
     },
     // `added`: se o catálogo de uma língua chegar depois de o componente desenhar (um
@@ -216,7 +238,9 @@ export function localeIntl(): string {
  * descarregar, fica na língua actual (a pessoa pode voltar a escolher no selector).
  */
 export function aplicarIdiomaGuardado(idioma: string | null | undefined) {
-  if (eIdioma(idioma) && idioma !== idiomaActivo()) {
+  // Também quando a língua já é essa mas não está guardada: quem entrou vindo de `/en` voltava à do
+  // browser ao recarregar.
+  if (eIdioma(idioma) && (idioma !== idiomaActivo() || !temIdiomaEscolhido())) {
     void mudarIdioma(idioma).catch(() => {});
   }
 }
@@ -246,7 +270,7 @@ export function adoptarIdiomaSeNuncaEscolhido(
 // browser lêem-no. O `index.html` dizia `lang="en"` com a interface em português.
 // `zh-CN` e não `zh`: é o que faz o browser escolher os glifos simplificados (os mesmos
 // caracteres Han desenham-se diferente no chinês, no japonês e no tradicional).
-const LANG_DA_PAGINA: Record<Idioma, string> = { pt: 'pt', en: 'en', zh: 'zh-CN' };
+export const LANG_DA_PAGINA: Record<Idioma, string> = { pt: 'pt', en: 'en', zh: 'zh-CN' };
 const actualizarLangDaPagina = () => {
   // Sem `document` nos testes (Vitest corre em Node).
   if (typeof document !== 'undefined') document.documentElement.lang = LANG_DA_PAGINA[idiomaActivo()];

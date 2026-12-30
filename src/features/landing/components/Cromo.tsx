@@ -4,6 +4,8 @@ import { Menu, X } from 'lucide-react';
 
 import { EMPRESA } from '@/shared/config/empresa';
 import { useCopy } from '@/shared/hooks/useCopy';
+import { idiomaActivo } from '@/i18n';
+import { caminhoNaLingua } from '@/seo/paginas';
 import { SelectorIdioma } from '@/shared/ui';
 import { AvisoDeLingua } from './AvisoDeLingua';
 
@@ -20,15 +22,18 @@ export function BarraDoSitio() {
   const COPY = useCopy();
   const [aberto, setAberto] = useState(false);
   const [deslocou, setDeslocou] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const lingua = idiomaActivo();
   const navegacao = useNavigationType();
 
   // Uma ligação do rodapé deixava a página nova aberta a meio, na altura em que se estava. Ao
   // voltar atrás (`POP`) não se mexe: aí o browser repõe o sítio onde se ia. `instant` porque o
-  // `index.css` torna suave o deslocamento, e via-se a página a correr para cima.
+  // `index.css` torna suave o deslocamento, e via-se a página a correr para cima. Quem só mudou de
+  // língua está na mesma página, e fica onde estava.
+  const soMudouDeLingua = Boolean((state as { mudouDeLingua?: boolean } | null)?.mudouDeLingua);
   useEffect(() => {
-    if (navegacao !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, navegacao]);
+    if (navegacao !== 'POP' && !soMudouDeLingua) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, navegacao, soMudouDeLingua]);
 
   // Fundo translúcido e desfoque só a partir dos 40 px. No topo a barra é
   // invisível sobre o herói, que é como deve ser: ali não há nada a separar.
@@ -55,7 +60,7 @@ export function BarraDoSitio() {
       }}
     >
       <div className="cc-caixa cc-barra" style={{ display: 'flex', alignItems: 'center', height: 68 }}>
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+        <Link to={caminhoNaLingua('/', lingua)} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <Marca />
           <NomeDaMarca />
         </Link>
@@ -69,11 +74,11 @@ export function BarraDoSitio() {
             const estilo: React.CSSProperties = { fontSize: 14, fontWeight: 500, color: 'var(--tinta-suave)', textDecoration: 'none', whiteSpace: 'nowrap' };
             // Uma âncora `/#modulos` faz deslocar a página; só as rotas reais vão pelo `Link`.
             return l.para.startsWith('/#') ? (
-              <a key={l.para} href={l.para} style={estilo}>
+              <a key={l.para} href={caminhoNaLingua(l.para, lingua)} style={estilo}>
                 {l.texto}
               </a>
             ) : (
-              <Link key={l.para} to={l.para} style={estilo}>
+              <Link key={l.para} to={caminhoNaLingua(l.para, lingua)} style={estilo}>
                 {l.texto}
               </Link>
             );
@@ -139,11 +144,11 @@ export function BarraDoSitio() {
               borderBottom: '1px solid var(--linha)',
             };
             return l.para.startsWith('/#') ? (
-              <a key={l.para} href={l.para} onClick={() => setAberto(false)} style={estilo}>
+              <a key={l.para} href={caminhoNaLingua(l.para, lingua)} onClick={() => setAberto(false)} style={estilo}>
                 {l.texto}
               </a>
             ) : (
-              <Link key={l.para} to={l.para} onClick={() => setAberto(false)} style={estilo}>
+              <Link key={l.para} to={caminhoNaLingua(l.para, lingua)} onClick={() => setAberto(false)} style={estilo}>
                 {l.texto}
               </Link>
             );
@@ -241,6 +246,7 @@ export function Marca({ tamanho = 32 }: { tamanho?: number }) {
 export function RodapeDoSitio() {
   const COPY = useCopy();
   const copy = COPY.SITIO.RODAPE;
+  const lingua = idiomaActivo();
 
   return (
     <footer style={{ borderTop: '1px solid var(--linha)', background: 'var(--fundo-alt)' }}>
@@ -284,11 +290,11 @@ export function RodapeDoSitio() {
                       navegação e não desloca a página. Só as rotas reais vão pelo
                       `Link`. */}
                   {i.para.startsWith('/#') ? (
-                    <a href={i.para} style={ligacaoRodape}>
+                    <a href={caminhoNaLingua(i.para, lingua)} style={ligacaoRodape}>
                       {i.texto}
                     </a>
                   ) : (
-                    <Link to={i.para} style={ligacaoRodape}>
+                    <Link to={caminhoNaLingua(i.para, lingua)} style={ligacaoRodape}>
                       {i.texto}
                     </Link>
                   )}

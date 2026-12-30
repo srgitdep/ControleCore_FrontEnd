@@ -15,6 +15,8 @@ import { usePortal } from '@/features/portal-fornecedor/store/usePortalStore';
 import { useEstafetaStore } from '@/features/estafeta-app/store/useEstafetaStore';
 import { cn } from '@/shared/utils';
 import { useBreakpoint } from '@/shared/hooks';
+import { idiomaActivo } from '@/i18n';
+import { caminhoNaLingua } from '@/seo/paginas';
 import { SelectorIdioma } from '@/shared/ui';
 import { EMPRESA } from '@/shared/config/empresa';
 import { useCopy } from '@/shared/hooks/useCopy';
@@ -154,7 +156,7 @@ export function LoginPage() {
             {/* A marca repete-se aqui, e só aparece quando o painel escuro
                 desaparece — em telemóvel, sem isto, o ecrã não diz onde se está. */}
             <Link
-              to="/"
+              to={caminhoNaLingua('/', idiomaActivo())}
               className="cc-entrada-marca-movel"
               style={{ display: 'none', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 32 }}
             >
@@ -279,7 +281,7 @@ export function LoginPage() {
             )}
 
             <Link
-              to="/"
+              to={caminhoNaLingua('/', idiomaActivo())}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -395,7 +397,7 @@ function PainelDaMarca() {
       />
 
       <Link
-        to="/"
+        to={caminhoNaLingua('/', idiomaActivo())}
         style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 11, textDecoration: 'none' }}
       >
         <Marca tamanho={34} />

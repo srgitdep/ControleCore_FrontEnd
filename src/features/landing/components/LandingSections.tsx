@@ -10,6 +10,8 @@ import {
 
 import { useTranslation } from 'react-i18next';
 
+import { idiomaActivo } from '@/i18n';
+import { caminhoNaLingua } from '@/seo/paginas';
 import { EMPRESA } from '@/shared/config/empresa';
 import { useCopy } from '@/shared/hooks/useCopy';
 import { formatInteiro } from '@/shared/utils';
@@ -579,7 +581,7 @@ export function Precos() {
         </div>
 
         <div style={{ marginTop: 28 }}>
-          <Link to="/precos" className="cc-botao cc-botao--cheio">
+          <Link to={caminhoNaLingua('/precos', idiomaActivo())} className="cc-botao cc-botao--cheio">
             {preco.VER_PLANOS} <ArrowRight size={16} />
           </Link>
         </div>

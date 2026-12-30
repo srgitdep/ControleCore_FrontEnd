@@ -7,7 +7,7 @@
  */
 import { PLANOS, type Plano } from '@/features/landing/precos.dados';
 import { EMPRESA } from '@/shared/config/empresa';
-import { SITIO, enderecoCompleto, type PaginaPublica } from './paginas';
+import { SITIO, caminhoNaLingua, enderecoCompleto, type PaginaPublica } from './paginas';
 
 export interface TextosDaFicha {
   marca: string;
@@ -22,6 +22,10 @@ const ID_DO_SITIO = `${SITIO}/#sitio`;
 const ID_DO_PRODUTO = `${SITIO}/#produto`;
 
 export function dadosEstruturados(pagina: PaginaPublica, textos: TextosDaFicha) {
+  // A empresa e o sítio são os mesmos em todas as línguas; o que se lê sobre o produto, não.
+  const inicio = enderecoCompleto(caminhoNaLingua('/', pagina.lingua));
+  const precos = enderecoCompleto(caminhoNaLingua('/precos', pagina.lingua));
+
   const empresa = {
     '@type': 'Organization',
     '@id': ID_DA_EMPRESA,
@@ -41,7 +45,7 @@ export function dadosEstruturados(pagina: PaginaPublica, textos: TextosDaFicha) 
     '@id': ID_DO_SITIO,
     name: textos.marca,
     url: enderecoCompleto('/'),
-    inLanguage: 'pt-MZ',
+    inLanguage: ['pt-MZ', 'en', 'zh-Hans'],
     publisher: { '@id': ID_DA_EMPRESA },
   };
 
@@ -50,14 +54,14 @@ export function dadosEstruturados(pagina: PaginaPublica, textos: TextosDaFicha) 
     '@id': ID_DO_PRODUTO,
     name: textos.marca,
     description: textos.descricao,
-    url: enderecoCompleto('/'),
+    url: inicio,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     publisher: { '@id': ID_DA_EMPRESA },
     offers: PLANOS.map((plano) => ({
       '@type': 'Offer',
       name: textos.nomeDoPlano(plano.codigo),
-      url: enderecoCompleto('/precos'),
+      url: precos,
       price: plano.mensal,
       priceCurrency: 'MZN',
       priceSpecification: {
@@ -74,13 +78,13 @@ export function dadosEstruturados(pagina: PaginaPublica, textos: TextosDaFicha) 
   const caminho = {
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: textos.nomeDoInicio, item: enderecoCompleto('/') },
+      { '@type': 'ListItem', position: 1, name: textos.nomeDoInicio, item: inicio },
       { '@type': 'ListItem', position: 2, name: textos.nomeDaPagina, item: enderecoCompleto(pagina.caminho) },
     ],
   };
 
   return {
     '@context': 'https://schema.org',
-    '@graph': [empresa, sitio, produto, ...(pagina.caminho === '/' ? [] : [caminho])],
+    '@graph': [empresa, sitio, produto, ...(pagina.chave === 'INICIO' ? [] : [caminho])],
   };
 }

@@ -1,9 +1,10 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RaizDoRouter } from './RaizDoRouter';
 import { PaginaAEspera } from './PaginaAEspera';
 import { ErroDaPagina } from './ErroDaPagina';
+import { NaLinguaEscolhida } from './NaLinguaEscolhida';
 import { pagina } from './pagina';
 // A página pública e as de entrada vêm logo: são as primeiras que alguém vê.
 import { LandingPage } from '@/pages/LandingPage';
@@ -21,7 +22,7 @@ import type { PaginaComPermissao } from './permissaoDaPagina';
 function RootRedirectOrLanding() {
   const { user } = useAuth();
   const { hasPermission } = usePermissions();
-  if (!user) return <LandingPage />;
+  if (!user) return <NaLinguaEscolhida><LandingPage /></NaLinguaEscolhida>;
 
   // A regra vive em `permissaoDaPagina.ts` — tem testes, e é o destino que o login, o
   // primeiro acesso e uma rota recusada também usam ao mandar para `/`. Tem de dar uma
@@ -49,7 +50,14 @@ const rotas: RouteObject[] = [
   // ──────────────── Rotas Públicas (não requerem autenticação) ───────────────────────────
   { path: '/',                 element: <RootRedirectOrLanding /> },
   { path: '/landing',          element: <LandingPage /> },
-  { path: '/precos',           ...pagina('PrecosPage', () => import('@/pages/PrecosPage')) },
+  { path: '/en',               element: <RootRedirectOrLanding /> },
+  { path: '/zh',               element: <RootRedirectOrLanding /> },
+  {
+    element: <NaLinguaEscolhida><Outlet /></NaLinguaEscolhida>,
+    children: ['/precos', '/en/pricing', '/zh/pricing'].map((path) => (
+      { path, ...pagina('PrecosPage', () => import('@/pages/PrecosPage')) }
+    )),
+  },
   { path: '/termos',           ...pagina('TermosPage', () => import('@/pages/TermosPage')) },
   { path: '/privacidade',      ...pagina('PrivacidadePage', () => import('@/pages/PrivacidadePage')) },
   { path: '/login',            element: <LoginPage /> },

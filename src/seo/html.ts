@@ -3,7 +3,8 @@
  * `robots.txt`. Só texto, sem React nem ficheiros — quem os lê e escreve é
  * `scripts/gerar-paginas.mjs`.
  */
-import { SITIO, enderecoCompleto, type PaginaPublica } from './paginas';
+import { LANG_DA_PAGINA, type Idioma } from '@/i18n';
+import { SITIO, enderecoCompleto, versoesDaPagina, type PaginaPublica } from './paginas';
 
 export interface Cabeca {
   titulo: string;
@@ -15,6 +16,25 @@ export interface Cabeca {
 }
 
 const IMAGEM_DE_PARTILHA = { caminho: '/partilha/controlbusiness.png', largura: 1200, altura: 630 };
+
+/** `zh-Hans` e não `zh-CN`: quem lê chinês em Moçambique não está na China. */
+export const HREFLANG: Record<Idioma, string> = { pt: 'pt', en: 'en', zh: 'zh-Hans' };
+const OG_LOCALE: Record<Idioma, string> = { pt: 'pt_MZ', en: 'en_GB', zh: 'zh_CN' };
+
+/**
+ * As versões da página, em cada uma delas: o Google só aceita a ligação se for nos dois sentidos.
+ * `x-default` é a que se mostra a quem não lê nenhuma das três.
+ */
+function ligacoesEntreLinguas(pagina: PaginaPublica): string[] {
+  const versoes = versoesDaPagina(pagina.chave);
+  if (versoes.length < 2) return [];
+  const ligacao = (lingua: string, caminho: string) =>
+    `<link rel="alternate" hreflang="${lingua}" href="${enderecoCompleto(caminho)}" />`;
+  return [
+    ...versoes.map((v) => ligacao(HREFLANG[v.lingua], v.caminho)),
+    ...versoes.filter((v) => v.lingua === 'pt').map((v) => ligacao('x-default', v.caminho)),
+  ];
+}
 
 const escapar = (texto: string) =>
   texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -33,10 +53,11 @@ export function cabecaDaPagina(pagina: PaginaPublica, cabeca: Cabeca): string {
     `<meta name="description" content="${descricao}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large" />`,
     `<link rel="canonical" href="${endereco}" />`,
+    ...ligacoesEntreLinguas(pagina),
     // Open Graph: é daqui que o WhatsApp, o Facebook e o LinkedIn tiram a imagem e o resumo.
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${escapar(cabeca.marca)}" />`,
-    `<meta property="og:locale" content="pt_MZ" />`,
+    `<meta property="og:locale" content="${OG_LOCALE[pagina.lingua]}" />`,
     `<meta property="og:url" content="${endereco}" />`,
     `<meta property="og:title" content="${titulo}" />`,
     `<meta property="og:description" content="${descricao}" />`,
@@ -54,12 +75,19 @@ const RAIZ_VAZIA = '<div id="root"></div>';
 
 /**
  * Esvazia a página gerada antes de se ver, quando não é ela que vai aparecer: quem tem sessão
- * em `/` segue para o painel, e quem escolheu inglês ou mandarim não vê um relâmpago de
- * português. Corre logo a seguir ao texto, antes da primeira pintura. Um robô não tem nada
- * guardado, por isso lê sempre a página.
+ * na página inicial segue para o painel, e quem escolheu inglês ou mandarim não vê um relâmpago de
+ * português. Um endereço traduzido mostra-se sempre: ali a língua é a do endereço. Corre logo a
+ * seguir ao texto, antes da primeira pintura. Um robô não tem nada guardado, por isso lê sempre a
+ * página.
  */
-const ESVAZIAR_SE_NAO_FOR_PARA_MOSTRAR =
-  `<script>try{if((location.pathname==='/'&&sessionStorage.getItem('authUser'))||/^(en|zh)/.test(localStorage.getItem('idioma')||''))document.getElementById('root').replaceChildren()}catch(e){}</script>`;
+function esvaziarSeNaoForParaMostrar(pagina: PaginaPublica): string {
+  const razoes = [
+    ...(pagina.chave === 'INICIO' ? [`sessionStorage.getItem('authUser')`] : []),
+    ...(pagina.lingua === 'pt' ? [`/^(en|zh)/.test(localStorage.getItem('idioma')||'')`] : []),
+  ];
+  if (razoes.length === 0) return '';
+  return `\n    <script>try{if(${razoes.join('||')})document.getElementById('root').replaceChildren()}catch(e){}</script>`;
+}
 
 function trocar(modelo: string, procura: string | RegExp, por: string): string {
   const encontrou = typeof procura === 'string' ? modelo.includes(procura) : procura.test(modelo);
@@ -68,9 +96,10 @@ function trocar(modelo: string, procura: string | RegExp, por: string): string {
   return modelo.replace(procura, () => por);
 }
 
-export function paginaCompleta(modelo: string, cabeca: string, corpo: string): string {
-  const comCabeca = trocar(modelo, MARCA_DA_CABECA, cabeca);
-  return trocar(comCabeca, RAIZ_VAZIA, `<div id="root">${corpo}</div>\n    ${ESVAZIAR_SE_NAO_FOR_PARA_MOSTRAR}`);
+export function paginaCompleta(modelo: string, pagina: PaginaPublica, cabeca: string, corpo: string): string {
+  const naLingua = trocar(modelo, '<html lang="pt">', `<html lang="${LANG_DA_PAGINA[pagina.lingua]}">`);
+  const comCabeca = trocar(naLingua, MARCA_DA_CABECA, cabeca);
+  return trocar(comCabeca, RAIZ_VAZIA, `<div id="root">${corpo}</div>${esvaziarSeNaoForParaMostrar(pagina)}`);
 }
 
 /** A casca vazia que serve todas as páginas da aplicação — e qualquer endereço que não exista. */
