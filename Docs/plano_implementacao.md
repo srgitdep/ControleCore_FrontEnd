@@ -3306,6 +3306,21 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Sem migração. Backend primeiro: com o servidor antigo, o talão sai sem o cabeçalho da empresa.
 
+### Fase 155 — O ControlBusiness instala-se como aplicação (30 Dez 2026)
+
+- **2026-12-30 · [FE] · Antonio Mambo** — `feat/pwa-sistema` (pedido do utilizador)
+  - feat(pwa): a gestão e o PDV instalam-se no telemóvel e no computador, com ícone próprio e em ecrã inteiro. O manifest, os ícones e o *worker* ligam-se só depois de entrar: o site público e a página de entrada não os trazem.
+  - feat(pwa): convite para instalar no menu lateral, nas três línguas. Quem o fecha encontra a opção no menu do utilizador. O cartão é o do estafeta, que passou a componente partilhado.
+  - feat(pwa): sem internet, aparece uma página do ControlBusiness que volta a abrir quando o servidor responde. Pergunta de 5 em 5 segundos, porque o evento `online` do browser nem sempre dispara.
+
+  > **Continua a precisar de internet.** O *worker* de âmbito `/` só guarda a página «sem ligação»: nem páginas nem dados. Mantém-se assim a razão da D6 (§4.5), que é não mostrar versões, stock ou preços velhos. Vender sem rede é outro projecto.
+  >
+  > **Cuidado.** O *worker* da gestão é também o que recebe os avisos *push* dela; dois com o âmbito `/` substituíam-se um ao outro. Ao mudar `sem-ligacao.html`, subir a versão em `sistema-sw.js`. A sessão vive em `sessionStorage`: ao abrir a aplicação instalada, pede-se a entrada. A loja e o portal do fornecedor não se instalam (§4.8, pergunta 2).
+  >
+  > **Verificação.** 70 ficheiros (834 testes), lint, tipos e compilação. No Chrome, com a API simulada: cumpre os critérios de instalação, sem rede mostra o aviso, em português e em chinês, e volta sozinha. **Não testei** a instalação num telemóvel verdadeiro, Android ou iPhone, nem um aviso *push* recebido na aplicação instalada.
+  >
+  > **Notas de deploy.** Só frontend, sem migração.
+
 ---
 
 ## 3. Backlog — Por Fazer
@@ -3588,7 +3603,7 @@ no caixa nesse momento — fica como conta a receber do estafeta até ao acerto.
       a localização com o telemóvel bloqueado **não** se resolve com *push* (ver §4.8, secção 1).
   - [x] **P1 — Servidor.** Feita em 2026-12-03 (Fase 104). Chaves VAPID, tabela de subscrições (migração), `web-push`, envio a partir das notificações já existentes, limpeza das subscrições mortas.
   - [x] **P2 — O aparelho.** Feita em 2026-12-03 (Fase 105); falta o teste em telemóvel. *Handler* de *push* no *service worker*, pedido de permissão e activação por aparelho (estafeta, cliente e gestão), «abrir» a partir do aviso.
-  - [ ] **P3 — O iPhone.** *(As instruções de instalação estão feitas desde a Fase 105, onde a aplicação se instala — hoje só a do estafeta; falta a decisão sobre a loja instalável, pergunta 2 da §4.8.)* Instruções de instalação no ecrã inicial (o iOS só entrega *push* a PWA instalada) e, se aprovado, a loja instalável.
+  - [ ] **P3 — O iPhone.** *(As instruções de instalação estão feitas desde a Fase 105, onde a aplicação se instala — a do estafeta e, desde a Fase 155, a gestão; falta a decisão sobre a loja instalável, pergunta 2 da §4.8.)* Instruções de instalação no ecrã inicial (o iOS só entrega *push* a PWA instalada) e, se aprovado, a loja instalável.
   - [ ] **P4 — Fecho.** Testes, documentação, teste real com o telemóvel **bloqueado** (Android e iPhone).
 - [ ] **Estafetas da plataforma: onboarding com documentos e atribuição por proximidade.** Pedido do utilizador em 2026-10-12: o estafeta deixa de ser de uma loja ou empresa e passa a ser **da plataforma**. Regista-se sozinho e entrega, obrigatoriamente, **BI, carta de condução, veículo e documentos do veículo (frente e verso) e fotografia do rosto**, mais os contactos; os dados são **lidos das fotografias por IA** e gravados na base de dados, e as fotografias vão para o armazenamento de imagens, ligadas ao estafeta. Quando uma compra pede entrega, o servidor oferece-a ao estafeta **online mais perto da loja** (só a loja conta), com aceitar/recusar e tempo limite; recusa ou silêncio passa ao seguinte. O numerário é acertado **por empresa**, e a **frota própria** de cada empresa continua a existir (a empresa escolhe). Decidido pelo utilizador: **auto-registo público**, **activação ao submeter sem aprovação**, **cliente a pagar o estafeta pela taxa**, **dados guardados para sempre** e **procura forçada com raio crescente de 7 em 7 s** (divergências e compensações em §4.9, secção 3). Plano detalhado em **§4.9** (**aprovado em 2026-10-12**; Fase 50 em curso, sem o B13). **Depende do §4.8 (*push*) e de um pagamento online no checkout (§4.10, rascunho: o sistema ainda só cobra à entrega).**
   - [x] **O1 — Dados e leitura.** Migração (`empresaId` do estafeta opcional, documentos, imagens, ofertas, `frotaEntrega`), `ExtrairDocumentoEstafetaService` e validação pura com testes.
@@ -6296,7 +6311,7 @@ Um **centro de notificações** dentro do ControlBusiness, igual para os três t
 | **Enviar a localização** (GPS) | **Não.** O navegador pára o JavaScript e a geolocalização. Nenhum *push* muda isto | **Não.** Só uma aplicação nativa o resolve — decisão separada, depois do teste real (5D) |
 | **Manter o WebSocket** | Não é fiável (o sistema suspende-o) | Não é preciso: o *push* é o canal que fica |
 
-**O que existe hoje.** O *service worker* é gerado pelo `vite-plugin-pwa` (`generateSW`, `vite.config.ts`), com âmbito `/estafeta/`, **sem precache e sem *handler* de *push***; só a aplicação do estafeta é PWA (`public/estafeta.webmanifest`). `web-push` **não** está instalado. As notificações já existem (Fase 47: `NotificacaoService.criar`), com o tipo e os parâmetros — não a frase. O ControlCore, a loja e o portal **não** têm `manifest` nem *service worker* (decisão da §4.5, D6: um *worker* de âmbito `/` serviria páginas guardadas ao ERP).
+**O que existe hoje.** O *service worker* é gerado pelo `vite-plugin-pwa` (`generateSW`, `vite.config.ts`), com âmbito `/estafeta/`, **sem precache e sem *handler* de *push***; só a aplicação do estafeta é PWA (`public/estafeta.webmanifest`). `web-push` **não** está instalado. As notificações já existem (Fase 47: `NotificacaoService.criar`), com o tipo e os parâmetros — não a frase. O ControlCore, a loja e o portal **não** têm `manifest` nem *service worker* (decisão da §4.5, D6: um *worker* de âmbito `/` serviria páginas guardadas ao ERP). *(Desde a Fase 155 a gestão tem manifest e worker próprios, que não guardam páginas.)*
 
 #### 2. Interpretação
 
@@ -6342,7 +6357,7 @@ Quando se grava uma notificação **urgente**, o servidor envia também um *Web 
 
 ##### P3 — O iPhone **[obrigatório para quem usa iPhone]**
 
-- [x] *(Feito na Fase 105, 2026-12-03: `consultarPush` devolve `instalar` num iPhone sem a aplicação instalada, e o cartão ensina a instalá-la; só onde há manifest — hoje o estafeta.)* O iOS (a partir do 16.4) só entrega *push* a uma PWA **instalada no ecrã inicial**. O ecrã diz-o, com o passo a passo («Partilhar» → «Adicionar ao ecrã inicial»), e só oferece o botão quando a aplicação está instalada. O estafeta já é instalável.
+- [x] *(Feito na Fase 105, 2026-12-03: `consultarPush` devolve `instalar` num iPhone sem a aplicação instalada, e o cartão ensina a instalá-la; só onde há manifest — o estafeta e, desde a Fase 155, a gestão.)* O iOS (a partir do 16.4) só entrega *push* a uma PWA **instalada no ecrã inicial**. O ecrã diz-o, com o passo a passo («Partilhar» → «Adicionar ao ecrã inicial»), e só oferece o botão quando a aplicação está instalada. O estafeta já é instalável.
 - [ ] **[opcional, decisão sua — pergunta 2]** Tornar a **loja** instalável (`manifest` de âmbito `/loja/`) para o cliente em iPhone receber avisos. Sem isto, o cliente em iPhone só os recebe com a loja aberta.
 
 ##### P4 — Fecho **[obrigatório]**
