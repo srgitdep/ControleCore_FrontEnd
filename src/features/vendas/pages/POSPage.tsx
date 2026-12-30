@@ -4,7 +4,7 @@ import { useIsMutating } from '@tanstack/react-query';
 import { Search, ShoppingCart, Plus, Minus, Trash2, RefreshCcw, CheckCircle, X, Lock, Store, History, ScanLine, ArrowLeft, ChevronUp, UserPlus, UserCheck, MessageCircleQuestion } from 'lucide-react';
 import { useProducts, useCategories, catalogApi, urlImagemProduto } from '@/features/produtos';
 import { usePosStore, getStockDisponivel, getStockNoutrosArmazens, mensagemDeRecusa, precoUnitarioDoItem } from '@/features/vendas';
-import type { CartResult } from '@/features/vendas';
+import type { CartResult, VendaProcessada } from '@/features/vendas';
 import { useSocket, useBreakpoint, useUIStore } from '@/shared/hooks';
 import { useCopilotStore } from '@/features/ai-copilot/store/copilotStore';
 import { classeMargemDaMayra } from '@/features/ai-copilot/utils/margem-layout';
@@ -162,7 +162,7 @@ export function POSPage() {
     return () => definirCarrinhoLateral(false);
   }, [activeTab, definirCarrinhoLateral]);
 
-  const [receiptData, setReceiptData] = useState<any>(null);
+  const [receiptData, setReceiptData] = useState<VendaProcessada | null>(null);
 
   // Estado da Sessão de Caixa
   const [hasSession, setHasSession] = useState<boolean>(true);

@@ -1,4 +1,5 @@
 import { api } from '@/shared/config';
+import type { VendaDaSessao } from './vendas.api';
 
 /** Quem tem um caixa aberto: vem em cada caixa da lista do PDV e da gestão. */
 export interface OcupacaoDoCaixa {
@@ -52,7 +53,7 @@ export const obterHistoricoSessoes = async (pagina = 1, limite = 20): Promise<Pa
   return data;
 };
 
-export const obterVendasDaSessao = async (sessaoId: string) => {
+export const obterVendasDaSessao = async (sessaoId: string): Promise<VendaDaSessao[]> => {
   const { data } = await api.get(`/caixas/sessoes/${sessaoId}/vendas`);
   return data;
 };

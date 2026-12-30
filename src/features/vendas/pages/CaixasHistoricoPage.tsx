@@ -7,7 +7,8 @@ import { FecharSessaoPeloGestorModal, type SessaoAFechar } from '../components/F
 import { useAuthStore, usePermissions } from '@/features/auth';
 import toast from 'react-hot-toast';
 
-import jsPDF from 'jspdf';
+import { lerTalao, type VendaDoTalao } from '../utils/talao';
+import { nomeDoPdf, talaoEmPdf } from '../utils/talaoPdf';
 import { ReceiptModal } from '../components/ReceiptModal';
 import { TableScroll } from '@/shared/ui';
 import { MenuExportar } from '@/shared/exportacao';
@@ -30,7 +31,7 @@ export function CaixasHistoricoPage() {
   const [sessaoAFechar, setSessaoAFechar] = useState<SessaoAFechar | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const { data: vendasDaSessaoAberta, isLoading: aCarregarVendas } = useVendasDaSessao(expandedId);
-  const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
+  const [selectedReceipt, setSelectedReceipt] = useState<VendaDoTalao | null>(null);
   const [vendaParaAnular, setVendaParaAnular] = useState<any>(null);
   const [motivoAnulacao, setMotivoAnulacao] = useState('');
   const [isAnulando, setIsAnulando] = useState(false);
@@ -68,31 +69,6 @@ export function CaixasHistoricoPage() {
 
   const toggleExpand = (id: string) => {
     setExpandedId(expandedId === id ? null : id);
-  };
-
-  const handleDownloadReceipt = (venda: any) => {
-    const doc = new jsPDF();
-    const invoiceNum = venda.numeroFatura || 'N/A';
-    
-    doc.setFontSize(22);
-    doc.text(t('historico.pdf_titulo'), 14, 20);
-    doc.setFontSize(12);
-    doc.text(t('recibo.pdf_fatura', { numero: invoiceNum }), 14, 30);
-    doc.text(t('recibo.pdf_data', { data: formatDataHora(venda.createdAt) }), 14, 36);
-    
-    // Na API de histórico, as vendas não trazem os itens por defeito no plano atual, 
-    // mas trazem os totais e pagamentos. Vamos mostrar os totais gerais.
-    doc.setFontSize(11);
-    doc.text(t('historico.pdf_total', { valor: formatMoeda(venda.totalFinal) }), 14, 50);
-    
-    if (venda.pagamentos && venda.pagamentos.length > 0) {
-      const pag = venda.pagamentos[0];
-      doc.text(t('historico.pdf_metodo', { metodo: pag.metodo }), 14, 60);
-      doc.text(t('historico.pdf_valor_pago', { valor: formatMoeda(pag.valorPago) }), 14, 66);
-      doc.text(t('recibo.pdf_troco', { valor: formatMoeda(pag.troco) }), 14, 72);
-    }
-
-    doc.save(`Recibo_${invoiceNum}.pdf`);
   };
 
   return (
@@ -240,7 +216,7 @@ export function CaixasHistoricoPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
-                            {vendasDaSessaoAberta.map((venda: any) => {
+                            {vendasDaSessaoAberta.map((venda) => {
                               const anulada = venda.estado === 'CANCELADA';
                               // A anulação devolve stock e retira numerário da gaveta, por
                               // isso exige a sessão aberta: uma sessão fechada já teve a
@@ -273,7 +249,7 @@ export function CaixasHistoricoPage() {
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      handleDownloadReceipt(venda);
+                                      talaoEmPdf(lerTalao({ ...venda, caixeiro: sessao.operador })).save(nomeDoPdf(venda.numeroFatura));
                                     }}
                                     className="text-slate-500 hover:text-blue-600 p-1 rounded transition-colors"
                                     title={t('historico.descarregar_recibo')}
