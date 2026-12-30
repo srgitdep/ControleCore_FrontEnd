@@ -3290,6 +3290,22 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Backend primeiro, com `pg_dump` antes: a migração `20261230100000_venda_chave_idempotencia` acrescenta uma coluna vazia e um índice único. Só depois o frontend, que promete ao caixa que a venda não se repete. Um PDV com a versão antiga continua a vender, sem esta protecção, até recarregar.
 
+### Fase 154 — O talão diz quem vendeu (30 Dez 2026)
+
+- **2026-12-30 · [BE] · Antonio Mambo** — `fix/talao-dados-da-empresa` (pedido do utilizador, na sequência do levantamento sobre a certificação da AT)
+  - fix(vendas): a resposta da venda (nova e repetida) e as vendas de uma sessão de caixa trazem `emitente` (empresa, NUIT, sede, telefone e loja) e `cliente` (nome e NUIT). Saem de um só sítio, `vendas/domain/talao.ts`. O cliente só aparece se for da mesma empresa.
+  - fix(vendas): no recibo por e-mail o NUIT nunca saía, porque se lia um campo que não existe. A hora era a do servidor, duas horas atrás, e o nome era o de quem enviava. Passa também a mostrar o cliente, a taxa de IVA por linha e a taxa de entrega.
+- **2026-12-30 · [FE] · Antonio Mambo** — `fix/talao-dados-da-empresa`
+  - fix(pos): o talão mostrava a todas as empresas um nome e um NIF escritos à mão, e a data em que era aberto em vez da data da venda. Mostra agora a empresa, a loja e o cliente verdadeiros, a hora de Maputo e a taxa de IVA de cada linha.
+  - fix(pos): o PDF partilhado e o descarregado do histórico são o mesmo. O do histórico não trazia artigos nem empresa.
+  - fix(pos): ao imprimir, uma compra grande perdia o total, porque só saía a primeira folha, e o aviso «Venda processada» saía por cima do talão.
+
+  > **Cuidado.** O talão lê o nome, o NUIT e a morada que a empresa tem **hoje**, e o nome actual dos artigos: se mudarem, um talão antigo reimpresso muda também. Guardar esses dados em cada venda faz parte do que falta para a certificação da AT, tal como as notas de crédito. O recibo de uma venda anulada ainda não diz que está anulada.
+  >
+  > **Verificação.** Backend: 450 suites (5562 testes), compilação, e um PostgreSQL local descartável com uma venda real, a repetição, o histórico e o e-mail. Frontend: 69 ficheiros (823 testes), tipos e compilação; no Chrome, com a API simulada, a venda, o histórico, o PDF e a impressão nas três línguas, e um talão de 60 artigos. **Não testei** numa impressora de talões nem enviei um e-mail verdadeiro.
+  >
+  > **Notas de deploy.** Sem migração. Backend primeiro: com o servidor antigo, o talão sai sem o cabeçalho da empresa.
+
 ---
 
 ## 3. Backlog — Por Fazer
