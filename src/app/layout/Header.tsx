@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Menu } from 'lucide-react';
 import { useUIStore } from '@/shared/hooks';
 import { cn } from '@/shared/utils';
+import { usePermissions } from '@/features/auth';
 import { useCopilotStore } from '@/features/ai-copilot/store/copilotStore';
 import { classeMargemDaMayra } from '@/features/ai-copilot/utils/margem-layout';
 import { PesquisaGlobal } from '@/features/pesquisa';
@@ -62,6 +63,10 @@ export function Header({ isCollapsed = false }: HeaderProps) {
   // DT01 §15.4: "na página principal mostrar apenas contador e Ver todos". O sino é
   // essa síntese em qualquer página, não só no painel de necessidades.
   const { data: alertas } = useAlertas();
+  // A mesma permissão do `useAlertas` e da página que o «Ver todos» abre. Sem ela, a secção
+  // vinha sempre vazia e o botão levava a uma página recusada: o caixa perdia o ecrã do PDV.
+  const { hasPermission } = usePermissions();
+  const veAlertas = hasPermission('read', 'necessidades');
   // As notificações de pedidos e entregas (plano §4.7). Os alertas de reposição entram no mesmo sino, numa segunda
   // secção do painel: dois sinos lado a lado confundiam (qual é qual?).
   const fonteDeNotificacoes = useFonteDaGestao();
@@ -119,7 +124,7 @@ export function Header({ isCollapsed = false }: HeaderProps) {
       <div className="relative flex items-center gap-1">
         <SinoDeNotificacoes
           fonte={fonteDeNotificacoes}
-          secaoExtra={{
+          secaoExtra={veAlertas ? {
             contagem: alertas?.total ?? 0,
             render: (fechar) => (
               <div>
@@ -156,7 +161,7 @@ export function Header({ isCollapsed = false }: HeaderProps) {
                 </button>
               </div>
             ),
-          }}
+          } : undefined}
         />
         {/* Escondido no telemóvel: o cabeçalho do POS não tem espaço para ele. */}
         <SelectorIdioma aoMudar={definirIdiomaApi} className="hidden sm:inline-flex" />

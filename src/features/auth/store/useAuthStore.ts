@@ -7,6 +7,7 @@ import { largarPush } from '@/shared/notificacoes/push';
 import { pushDaGestao } from '@/shared/notificacoes/pushDaGestao';
 import { EVENTO_MUDAR_SENHA } from '@/shared/config/axios';
 import { useCopilotStore } from '../../ai-copilot/store/copilotStore';
+import { usePosStore } from '../../vendas/store/posStore';
 import { papelEfectivo } from '../utils/papelEfectivo';
 
 export { papelEfectivo };
@@ -59,6 +60,14 @@ function gravarMudarSenha(valor: boolean) {
   useAuthStore.setState({ user: actualizado });
 }
 
+/**
+ * A venda por terminar fica guardada na aba, e volta a quem a começou — mesmo que a sessão tenha
+ * expirado e tenha de entrar outra vez. Se entrar outra pessoa, não é dela.
+ */
+function largarVendaDeOutraPessoa(anterior: AuthUser | null, novo: AuthUser) {
+  if (anterior?.id !== novo.id) usePosStore.getState().clearCart();
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   permissions: [],
@@ -70,6 +79,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const userPermissions = (data.user as any).permissions ?? [];
     aplicarIdiomaGuardado(data.user.idioma);
     adoptarIdiomaSeNuncaEscolhido(data.user.idioma, definirIdiomaApi);
+    largarVendaDeOutraPessoa(get().user, data.user);
 
     sessionStorage.setItem('authUser', JSON.stringify(data.user));
 
@@ -84,6 +94,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const userPermissions = (user as any).permissions ?? [];
     aplicarIdiomaGuardado(user.idioma);
     adoptarIdiomaSeNuncaEscolhido(user.idioma, definirIdiomaApi);
+    largarVendaDeOutraPessoa(get().user, user);
     sessionStorage.setItem('authUser', JSON.stringify(user));
     set({ user, permissions: userPermissions, isAuthenticated: true });
   },
@@ -98,6 +109,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       sessionStorage.removeItem('authUser');
       queryClient.clear();
       useCopilotStore.getState().clearMessages();
+      usePosStore.getState().clearCart();
       set({ user: null, permissions: [], isAuthenticated: false, suporte: null });
     }
   },

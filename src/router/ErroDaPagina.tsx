@@ -1,7 +1,7 @@
 import { useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
-import { usePosStore } from '@/features/vendas/store/posStore';
+import { usePosStore, vendaSobreviveARecarga } from '@/features/vendas/store/posStore';
 import { eFalhaDeCarregamento } from './falhaDeCarregamento';
 import { PaginaAEspera } from './PaginaAEspera';
 import { useRecarregarSozinho } from './recarregarSozinho';
@@ -13,8 +13,8 @@ import { useRecarregarSozinho } from './recarregarSozinho';
  * ## Quando recarrega sozinho
  *
  * Depois de uma publicação, recarregar é a solução, e `useRecarregarSozinho` fá-lo sem
- * perguntar. Menos com uma venda a meio: o carrinho do POS vive só em memória, e um caixa que
- * abrisse outra página perdia-o sem aviso. Com «Voltar», a venda ainda lá está.
+ * perguntar. A venda a meio volta depois, porque fica guardada na aba. Se não estiver guardada,
+ * avisa-se: com «Voltar», ainda lá está.
  */
 export function ErroDaPagina() {
   const { t } = useTranslation('shell');
@@ -38,7 +38,10 @@ export function ErroDaPagina() {
         <p className="mt-2 text-sm text-slate-600">
           {porDescarregar ? t('falha.carregar_texto') : t('falha.erro_texto')}
         </p>
-        {vendaPorTerminar && haAnterior && (
+        {vendaPorTerminar && vendaSobreviveARecarga() && (
+          <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{t('falha.venda_guardada')}</p>
+        )}
+        {vendaPorTerminar && !vendaSobreviveARecarga() && haAnterior && (
           <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t('falha.aviso_venda')}</p>
         )}
         <div className="mt-5 flex flex-wrap justify-center gap-2">

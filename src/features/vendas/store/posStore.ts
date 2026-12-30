@@ -1,9 +1,11 @@
 ﻿import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import i18n from '@/i18n';
 import type { Product } from '@/features/produtos';
 // Directo, e não do barrel: uma store não deve puxar páginas e modais do módulo de produtos.
 import { urlImagemProduto } from '@/features/produtos/utils/imagem';
 import type { Cliente } from '@/features/crm';
+import type { MetodoPagamento } from '../api/vendas.api';
 import { precoDaLinha } from '@/shared/utils/precoAtacado';
 
 // ──â”€ Types ────────────────────────────────────────────────────────────────â”€
@@ -120,7 +122,18 @@ interface POSState {
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => CartResult;
   updateLineDiscount: (productId: string, discount: number) => void;
+  /** Esvazia a venda: concluída, abandonada, ou de quem saiu da conta. */
   clearCart: () => void;
+
+  // ── Pagamento ─────────────────────────────────────────────────────────────
+  // Está aqui, e não no ecrã, para voltar com a venda depois de recarregar: um carrinho
+  // recuperado com o método em «Dinheiro» gravava uma venda em cartão como numerário, e o
+  // fecho do caixa dava quebra.
+  metodoPagamento: MetodoPagamento;
+  setMetodoPagamento: (metodo: MetodoPagamento) => void;
+  /** O pedido de cobrança está no servidor, sem resposta ainda (`useProcessarVenda`). */
+  aCobrar: boolean;
+  setACobrar: (aCobrar: boolean) => void;
 
   // ── Cliente Identificado (CRM) ────────────────────────────────────────â”€
   clienteIdentificado: Cliente | null;
@@ -165,7 +178,75 @@ interface POSState {
   getTotal: () => number;
 }
 
-export const usePosStore = create<POSState>((set, get) => ({
+const CHAVE_DA_VENDA = 'controlbusiness:venda';
+
+/**
+ * O `sessionStorage`, sem deixar passar os seus erros: cheio ou desligado, a venda deixa de
+ * ficar guardada, mas o PDV continua a vender.
+ */
+const armazemDaAba: StateStorage = {
+  getItem: (chave) => {
+    try {
+      return sessionStorage.getItem(chave);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (chave, valor) => {
+    try {
+      sessionStorage.setItem(chave, valor);
+    } catch {
+      // Uma cópia antiga seria pior do que nenhuma: voltava uma venda que já não é esta.
+      armazemDaAba.removeItem(chave);
+    }
+  },
+  removeItem: (chave) => {
+    try {
+      sessionStorage.removeItem(chave);
+    } catch {
+      // Sem `sessionStorage` não há cópia para apagar.
+    }
+  },
+};
+
+/** O que se guarda: a venda, e não os filtros da grelha. */
+function vendaAGuardar(s: POSState): Partial<POSState> {
+  // A ser cobrada, o servidor pode já a ter registado. Se voltasse ao recarregar, o caixa
+  // cobrava-a outra vez.
+  if (s.aCobrar) return {};
+  return {
+    cartItems: s.cartItems,
+    clienteIdentificado: s.clienteIdentificado,
+    descontoGlobal: s.descontoGlobal,
+    pontosAResgatar: s.pontosAResgatar,
+    valorPontosAResgatar: s.valorPontosAResgatar,
+    metodoPagamento: s.metodoPagamento,
+  };
+}
+
+/**
+ * Se recarregar a página não perde a venda: não há nenhuma, ou a cópia guardada é igual.
+ *
+ * Compara em vez de confiar que gravou, porque é o que autoriza a página a recarregar sozinha
+ * (`router/recarregarSozinho.ts`).
+ */
+export function vendaSobreviveARecarga(): boolean {
+  const { aCobrar, cartItems } = usePosStore.getState();
+  if (aCobrar) return false;
+  if (cartItems.length === 0) return true;
+  try {
+    const guardada = JSON.parse(armazemDaAba.getItem(CHAVE_DA_VENDA) as string);
+    return JSON.stringify(guardada?.state?.cartItems) === JSON.stringify(cartItems);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A venda em curso. Guarda-se na aba (`sessionStorage`) até ser concluída ou a pessoa sair da
+ * conta (`useAuthStore`): vivia só em memória, e recarregar a página apagava-a.
+ */
+export const usePosStore = create<POSState>()(persist((set, get) => ({
   // ── Carrinho ──────────────────────────────────────────────────────────────
 
   cartItems: [],
@@ -262,7 +343,16 @@ export const usePosStore = create<POSState>((set, get) => ({
       descontoGlobal: 0,
       pontosAResgatar: 0,
       valorPontosAResgatar: 0,
+      metodoPagamento: 'NUMERARIO',
+      aCobrar: false,
     }),
+
+  // ── Pagamento ─────────────────────────────────────────────────────────────
+
+  metodoPagamento: 'NUMERARIO',
+  setMetodoPagamento: (metodo) => set({ metodoPagamento: metodo }),
+  aCobrar: false,
+  setACobrar: (aCobrar) => set({ aCobrar }),
 
   // ── Cliente Identificado ────────────────────────────────────────────────â”€
 
@@ -331,4 +421,12 @@ export const usePosStore = create<POSState>((set, get) => ({
     const iva = get().getTotalIva();
     return subtotal - desconto + iva;
   },
+}), {
+  name: CHAVE_DA_VENDA,
+  // Subir quando mudar a forma de `CartItem` ou do que se guarda: a página recarrega sozinha
+  // depois de uma publicação, e o código novo lia uma venda escrita pelo antigo. Com outra
+  // versão, a cópia é ignorada.
+  version: 1,
+  storage: createJSONStorage(() => armazemDaAba),
+  partialize: vendaAGuardar,
 }));

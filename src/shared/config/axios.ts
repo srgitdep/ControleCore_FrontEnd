@@ -106,6 +106,12 @@ export const EVENTO_ASSINATURA_BLOQUEADA = 'controlbusiness:assinatura-bloqueada
  */
 export const EVENTO_MUDAR_SENHA = 'controlbusiness:mudar-senha';
 
+/** Se a renovação falhou porque o servidor recusou a sessão, e não por não ter respondido. */
+function sessaoRecusada(erro: unknown): boolean {
+  const status = axios.isAxiosError(erro) ? erro.response?.status : undefined;
+  return status === 401 || status === 403;
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -162,8 +168,10 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
-        // Refresh falhou (token expirado/revogado) — forçar novo login
-        if (window.location.pathname !== '/login') {
+        // Só quando o servidor recusa a sessão (expirada ou revogada). Sem rede, ou com a API
+        // em baixo, a sessão continua válida: o pedido falha e o seguinte volta a tentar. Isto
+        // corre a cada 15 minutos, e uma quebra nesse instante tirava o caixa do PDV.
+        if (sessaoRecusada(refreshError) && window.location.pathname !== '/login') {
           window.location.href = '/login';
         }
         return Promise.reject(refreshError);

@@ -3257,6 +3257,22 @@ esse merge trouxe.
   >
   > **Notas de deploy.** Só backend. Sem migração e sem mudança no frontend: o formato da resposta é o mesmo. Quem tem um perfil criado pela empresa pode deixar de ver alguns resultados; se fizerem falta, dá-se a permissão correspondente ao perfil.
 
+### Fase 152 — PDV: não perder a venda a meio (30 Dez 2026)
+
+- **2026-12-30 · [FE] · Antonio Mambo** — `fix/pdv-nao-perder-a-venda` (pedido do utilizador, na sequência da Fase 150)
+  - fix(sessao): a sessão renova-se a cada 15 minutos, e qualquer falha nesse pedido levava ao login. Agora só leva se o servidor recusar a sessão (401 ou 403); sem rede ou com a API em baixo, a pessoa fica onde está e o pedido seguinte volta a tentar.
+  - fix(cabecalho): os alertas de reposição do sino só aparecem a quem tem `read:necessidades`. O caixa via «Ver todos», a página recusava-o e o PDV montava-se de novo.
+  - feat(pos): a venda por terminar fica guardada na aba (`sessionStorage`) com o cliente, os descontos e o método de pagamento, até ser concluída ou a pessoa sair da conta. Se entrar outra pessoa na mesma aba, não a herda. Com isto, a página recarrega sozinha depois de uma publicação mesmo com uma venda a meio.
+  - fix(pos): a venda sai do carrinho assim que o servidor a regista, e não ao fechar o recibo. Uma venda a ser cobrada não volta ao recarregar. Sair do PDV e voltar a meio da cobrança já não deixa cobrar a mesma venda outra vez.
+
+  > **Cuidado.** Ao mudar a forma de `CartItem` ou do que se guarda, subir a `version` em `posStore.ts`: o código novo lê vendas escritas pelo antigo.
+  >
+  > **Verificação.** 66 ficheiros (803 testes), tipos, lint e compilação. No Chrome, com a API simulada, dez cenários na versão publicada e nesta. **Não testei** num telemóvel nem com um caixa real.
+  >
+  > **Por resolver.** O servidor não reconhece uma venda repetida: se a registar e a resposta se perder na rede, o caixa vê um erro e, se repetir, fica registada duas vezes.
+  >
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API.
+
 ---
 
 ## 3. Backlog — Por Fazer
