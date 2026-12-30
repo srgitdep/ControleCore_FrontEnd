@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Menu } from 'lucide-react';
 import { useUIStore } from '@/shared/hooks';
 import { cn } from '@/shared/utils';
@@ -8,56 +8,23 @@ import { classeMargemDaMayra } from '@/features/ai-copilot/utils/margem-layout';
 import { PesquisaGlobal } from '@/features/pesquisa';
 import { useAlertas } from '@/features/necessidades';
 import { useTranslation } from 'react-i18next';
-import { definirIdiomaApi } from '@/features/auth/api/auth.api';
-import { SelectorIdioma, SinoDeNotificacoes } from '@/shared/ui';
+import { SinoDeNotificacoes } from '@/shared/ui';
 import { useFonteDaGestao } from '@/shared/notificacoes/useFonteDaGestao';
-
-/**
- * Título por rota. A resolução tenta o caminho exacto e depois o primeiro segmento,
- * pelo que `/stock/:id` herda o de `/stock`.
- *
- * `/configuracoes` e `/fornecedores` saíram — a primeira era um placeholder, a segunda
- * passou a separador das Compras. `/armazens`, `/lojas`, `/financeiro` e `/permissoes`
- * estavam a faltar e mostravam «ControlBusiness».
- */
-const PAGE_TITLES = {
-  '/dashboard':     'dashboard',
-  '/produtos':      'stock',
-  '/stock':         'stock',
-  '/armazens':      'armazens',
-  '/compras':       'compras',
-  '/requisicoes':   'requisicoes',
-  '/conferencia':   'conferencia',
-  '/vendas':        'vendas',
-  '/lojas':         'lojas',
-  '/clientes':      'crm',
-  '/crm':           'crm',
-  '/financeiro':    'financeiro',
-  '/rh':            'rh',
-  '/e-commerce':    'ecommerce',
-  '/empresas':      'empresas',
-  '/utilizadores':  'utilizadores',
-  '/permissoes':    'permissoes',
-  '/configuracoes-empresa': 'configuracoesEmpresa',
-  '/historico':     'historico',
-} as const;
-
-/** O texto vem do catálogo (`cabecalho.titulo.<chave>`), pelo que o mapa guarda só a chave. */
-function chaveDoTitulo(rota: string): (typeof PAGE_TITLES)[keyof typeof PAGE_TITLES] | undefined {
-  return (PAGE_TITLES as Record<string, (typeof PAGE_TITLES)[keyof typeof PAGE_TITLES]>)[rota];
-}
 
 interface HeaderProps {
   isCollapsed?: boolean;
 }
 
+/**
+ * O cabeçalho da gestão: a pesquisa global e o sino.
+ *
+ * Sem o nome da página nem a língua (30/12/2026): o menu já mostra onde se está, e a língua
+ * vive no menu do utilizador (`Sidebar`). O PDV não o usa: tem a sua barra (`BarraDoPdv`).
+ */
 export function Header({ isCollapsed = false }: HeaderProps) {
   const { t } = useTranslation('shell');
-  const location = useLocation();
   const navigate = useNavigate();
   const { toggleMobileMenu } = useUIStore();
-  // O POS põe o carrinho em coluna de altura total à direita (420 px, ver `POSPage`): o cabeçalho acaba onde ele começa.
-  const carrinhoLateral = useUIStore((s) => s.carrinhoLateralActivo);
   const cabecalhoOculto = useUIStore((s) => s.cabecalhoOculto);
 
   // DT01 §15.4: "na página principal mostrar apenas contador e Ver todos". O sino é
@@ -76,17 +43,12 @@ export function Header({ isCollapsed = false }: HeaderProps) {
   // inalcançável.
   const margemDaMayra = classeMargemDaMayra(useCopilotStore());
 
-  // Resolve o título: verifica o pathname exacto ou usa o segmento raiz
-  const chaveTitulo =
-    chaveDoTitulo(location.pathname) ?? chaveDoTitulo(`/${location.pathname.split('/')[1]}`);
-  const pageTitle = chaveTitulo ? t(`cabecalho.titulo.${chaveTitulo}`) : 'ControlBusiness';
-
   if (cabecalhoOculto) return null;
 
   return (
     <header
       className={cn(
-        'fixed top-0 right-0 z-30 h-16 flex items-center justify-between px-4 sm:px-6',
+        'fixed top-0 right-0 z-30 flex h-16 items-center justify-between gap-3 px-4 sm:px-6',
         'bg-white/95 backdrop-blur-sm border-b border-slate-200 transition-all duration-300',
         // Desktop: desloca à direita do sidebar
         isCollapsed ? 'lg:left-20' : 'lg:left-64',
@@ -96,31 +58,23 @@ export function Header({ isCollapsed = false }: HeaderProps) {
         // herda a margem do contentor de conteúdo — sem isto passava por baixo do
         // painel, e o sino de notificações ficava inalcançável.
         margemDaMayra,
-        carrinhoLateral && 'lg:right-[420px]',
       )}
     >
-      {/* ── Lado esquerdo: hamburger (mobile) + título ──────────────────── */}
-      <div className="flex items-center gap-3">
-        {/* Botão hamburger: só visível em telas < lg */}
-        <button
-          onClick={toggleMobileMenu}
-          className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors lg:hidden"
-          aria-label={t('cabecalho.abrir_menu')}
-        >
-          <Menu size={22} />
-        </button>
+      {/* Botão hamburger: só visível em telas < lg */}
+      <button
+        onClick={toggleMobileMenu}
+        className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors lg:hidden"
+        aria-label={t('cabecalho.abrir_menu')}
+      >
+        <Menu size={22} />
+      </button>
 
-        <h1 className="hidden text-base font-semibold text-slate-800 truncate sm:block sm:text-lg">
-          {pageTitle}
-        </h1>
-      </div>
-
-      {/* ── Centro: pesquisa global (DT01 §7.1) ──────────────────────────── */}
-      <div className="mx-4 hidden flex-1 justify-center md:flex">
+      {/* ── Pesquisa global (DT01 §7.1) ──────────────────────────── */}
+      <div className="hidden min-w-0 flex-1 md:block">
         <PesquisaGlobal />
       </div>
 
-      {/* ── Lado direito: o sino (notificações + alertas de reposição, DT01 §15.4) e a língua ───────── */}
+      {/* ── Lado direito: o sino (notificações + alertas de reposição, DT01 §15.4) ───────── */}
       <div className="relative flex items-center gap-1">
         <SinoDeNotificacoes
           fonte={fonteDeNotificacoes}
@@ -163,8 +117,6 @@ export function Header({ isCollapsed = false }: HeaderProps) {
             ),
           } : undefined}
         />
-        {/* Escondido no telemóvel: o cabeçalho do POS não tem espaço para ele. */}
-        <SelectorIdioma aoMudar={definirIdiomaApi} className="hidden sm:inline-flex" />
       </div>
     </header>
   );

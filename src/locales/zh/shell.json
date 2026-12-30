@@ -48,25 +48,6 @@
     "erro_terminar": "退出登录时出错。"
   },
   "cabecalho": {
-    "titulo": {
-      "dashboard": "仪表盘",
-      "stock": "商品与库存",
-      "armazens": "仓库",
-      "compras": "采购",
-      "requisicoes": "采购申请",
-      "conferencia": "核对",
-      "vendas": "销售点",
-      "lojas": "门店与收银台",
-      "crm": "CRM",
-      "financeiro": "财务",
-      "rh": "人力资源",
-      "ecommerce": "电子商务",
-      "empresas": "公司",
-      "utilizadores": "用户",
-      "permissoes": "权限",
-      "configuracoesEmpresa": "公司设置",
-      "historico": "系统历史"
-    },
     "abrir_menu": "打开导航菜单",
     "alertas": "提醒",
     "sem_alertas": "没有有效的提醒。",
@@ -81,7 +62,6 @@
   },
   "ecommerce": {
     "abas": {
-      "etiqueta": "电子商务栏目",
       "pedidos": "Compra Fácil 订单",
       "entregas": "配送",
       "estafetas": "配送员",

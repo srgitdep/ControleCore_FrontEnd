@@ -48,25 +48,6 @@
     "erro_terminar": "Could not sign out."
   },
   "cabecalho": {
-    "titulo": {
-      "dashboard": "Dashboard",
-      "stock": "Products & Stock",
-      "armazens": "Warehouses",
-      "compras": "Purchases",
-      "requisicoes": "Purchase Requisitions",
-      "conferencia": "Reconciliation",
-      "vendas": "Point of Sale",
-      "lojas": "Stores & Tills",
-      "crm": "CRM",
-      "financeiro": "Finance",
-      "rh": "Human Resources",
-      "ecommerce": "E-Commerce",
-      "empresas": "Companies",
-      "utilizadores": "Users",
-      "permissoes": "Permissions",
-      "configuracoesEmpresa": "Company Settings",
-      "historico": "System History"
-    },
     "abrir_menu": "Open navigation menu",
     "alertas": "Alerts",
     "sem_alertas": "No active alerts.",
@@ -82,7 +63,6 @@
   },
   "ecommerce": {
     "abas": {
-      "etiqueta": "E-Commerce sections",
       "pedidos": "Compra Fácil Orders",
       "entregas": "Deliveries",
       "estafetas": "Couriers",

@@ -26,7 +26,7 @@ export function HistoryPage() {
           <History size={24} />
         </div>
         {/* Aqui o título dizia mais do que o nome da página: distinguia o histórico
-            global do pessoal, e o cabeçalho da aplicação diz só «Histórico no
+            global do pessoal, e o menu lateral diz só «Histórico no
             Sistema». A distinção fica — é ela que muda o que se está a ver. */}
         <p className="text-sm text-slate-500">
           {isManagerial

@@ -167,7 +167,7 @@ export function ArmazensPage() {
 
   return (
     <div className="space-y-6">
-      {/* O nome da secção vive no cabeçalho da aplicação. Aqui fica só a contagem,
+      {/* O nome da secção vive no menu lateral. Aqui fica só a contagem,
           que é dado e não rótulo. */}
       <BarraDaPagina
         resumo={t('resumo.total', {
