@@ -27,8 +27,24 @@ export interface ProcessarVendaDto {
 
 // ──â”€ API Functions ────────────────────────────────────────────────────────────
 
-export const processarVenda = async (payload: ProcessarVendaDto) => {
-  const { data } = await api.post('/vendas/processar', payload);
+/** O que o servidor devolve de uma venda registada. O resto dos campos é o recibo que os lê. */
+export interface VendaProcessada {
+  vendaCriada: { id: string; numeroFatura: string };
+  /** A venda já estava registada, de uma cobrança anterior com a mesma chave. */
+  repetida?: boolean;
+}
+
+/**
+ * Regista a venda. `chave` identifica a cobrança: repetir o pedido com a mesma devolve a venda já
+ * registada, em vez de criar outra.
+ */
+export const processarVenda = async (
+  payload: ProcessarVendaDto,
+  chave: string,
+): Promise<VendaProcessada> => {
+  const { data } = await api.post('/vendas/processar', payload, {
+    headers: { 'Idempotency-Key': chave },
+  });
   return data;
 };
 

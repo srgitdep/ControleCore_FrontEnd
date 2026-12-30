@@ -20,7 +20,9 @@ import { IdentificarClienteModal } from '../components/IdentificarClienteModal';
 import { PedirProdutoModal } from '../components/PedirProdutoModal';
 import { useSaldoPontos, useResgatarPontos } from '@/features/crm';
 import { useTranslation } from 'react-i18next';
-import { cn, formatDataHora, formatInteiro, formatMoeda, nomeDeExibicao } from '@/shared/utils';
+import { cn, formatDataHora, formatInteiro, formatMoeda, mensagemDeErro, nomeDeExibicao } from '@/shared/utils';
+import { ConfirmDialog } from '@/shared/ui';
+import { jaRegistadaDiferente } from '../utils/cobranca';
 import { formatNumero2 } from '../utils/formatNumero';
 import { estadoDaSessao } from '../utils/estadoDaSessao';
 import { CHAVE_PROCESSAR_VENDA } from '../hooks/useVendas';
@@ -66,12 +68,13 @@ export function POSPage() {
   const {
     searchTerm, setSearchTerm,
     selectedCategoryId, setSelectedCategory,
-    cartItems, addItem, removeItem, updateQuantity, clearCart,
+    cartItems, addItem, removeItem, updateQuantity,
     descontoGlobal, getTotal,
     clienteIdentificado, associarCliente,
     pontosAResgatar, setPontosAResgatar, valorPontosAResgatar, setValorPontosAResgatar,
     setCobraIva,
     metodoPagamento, setMetodoPagamento,
+    cobrancaPorConfirmar, iniciarCobranca, esquecerCobranca,
   } = usePosStore();
 
   // A fiscalidade da empresa (Configurações da Empresa → «Cobrar IVA»). Sem isto, o
@@ -201,6 +204,8 @@ export function POSPage() {
   // E não `processarVendaMutation.isPending`: esse recomeça a `false` se o ecrã se montar de novo
   // com a cobrança a meio, e o botão deixava cobrar a mesma venda outra vez.
   const aProcessarVenda = useIsMutating({ mutationKey: CHAVE_PROCESSAR_VENDA }) > 0;
+  // O que o servidor disse da venda que já tem registada, quando não é a que está no carrinho.
+  const [outraJaRegistada, setOutraJaRegistada] = useState<string | null>(null);
 
   // Verifica a sessão ao montar
   useEffect(() => {
@@ -537,7 +542,10 @@ export function POSPage() {
     const pontosParaResgatar = pontosAResgatar;
     const clienteParaResgate = clienteIdentificado?.id;
 
-    processarVendaMutation.mutate(payload, {
+    processarVendaMutation.mutate({ venda: payload, chave: iniciarCobranca() }, {
+      onError: (erro) => {
+        if (jaRegistadaDiferente(erro)) setOutraJaRegistada(mensagemDeErro(erro, ''));
+      },
       onSuccess: (venda) => {
         setReceiptData(venda);
 
@@ -545,21 +553,17 @@ export function POSPage() {
           resgatarPontosMutation.mutate({
             clienteId: clienteParaResgate,
             pontos: pontosParaResgatar,
-            vendaId: venda.id,
+            vendaId: venda.vendaCriada.id,
           });
         }
       }
     });
   };
 
-  const handleNewSale = () => {
-    clearCart();
-    setCurrentAmountPaid(0);
-  };
-
+  // O carrinho já ficou vazio quando o servidor respondeu (`useProcessarVenda`).
   const handleCloseReceipt = () => {
     setReceiptData(null);
-    handleNewSale();
+    setCurrentAmountPaid(0);
   };
 
   return (
@@ -1043,6 +1047,12 @@ export function POSPage() {
             </div>
           </div>
 
+          {cobrancaPorConfirmar && !aProcessarVenda && (
+            <p role="status" className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              {t('venda.por_confirmar')}
+            </p>
+          )}
+
           <button
             disabled={cartItems.length === 0 || currentAmountPaid + TOLERANCIA_DE_PAGAMENTO < total || aProcessarVenda}
             onClick={handleCheckout}
@@ -1091,6 +1101,20 @@ export function POSPage() {
       {receiptData && (
         <ReceiptModal receiptData={receiptData} onClose={handleCloseReceipt} />
       )}
+
+      <ConfirmDialog
+        isOpen={outraJaRegistada !== null}
+        title={t('venda.outra_titulo')}
+        message={`${outraJaRegistada} ${t('venda.outra_texto')}`}
+        confirmText={t('venda.outra_cobrar')}
+        cancelText={t('venda.outra_voltar')}
+        onCancel={() => setOutraJaRegistada(null)}
+        onConfirm={() => {
+          setOutraJaRegistada(null);
+          esquecerCobranca();
+          handleCheckout();
+        }}
+      />
 
       {/* ─── Leitor de código de barras pela câmara ─── */}
       {leitorAberto && (

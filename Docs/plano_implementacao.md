@@ -3269,9 +3269,26 @@ esse merge trouxe.
   >
   > **Verificação.** 66 ficheiros (803 testes), tipos, lint e compilação. No Chrome, com a API simulada, dez cenários na versão publicada e nesta. **Não testei** num telemóvel nem com um caixa real.
   >
-  > **Por resolver.** O servidor não reconhece uma venda repetida: se a registar e a resposta se perder na rede, o caixa vê um erro e, se repetir, fica registada duas vezes.
+  > **Por resolver.** O servidor não reconhece uma venda repetida: se a registar e a resposta se perder na rede, o caixa vê um erro e, se repetir, fica registada duas vezes. *(Resolvido na Fase 153.)*
   >
   > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API.
+
+### Fase 153 — Vendas: a mesma cobrança não fica registada duas vezes (30 Dez 2026)
+
+- **2026-12-30 · [BE] · Antonio Mambo** — `fix/venda-repetida` (pedido do utilizador, na sequência da Fase 152)
+  - fix(vendas): se a resposta de `POST /vendas/processar` se perdesse na rede, o caixa via um erro, repetia, e ficavam duas vendas com o stock e a gaveta mexidos duas vezes. O pedido leva agora uma chave no cabeçalho `Idempotency-Key`, guardada em `Venda.chaveIdempotencia` e única por empresa. Repetido, devolve a venda já registada com `repetida: true`, mesmo com o caixa já fechado ou o stock esgotado. Dois pedidos ao mesmo tempo dão uma só venda.
+  - Se os artigos, o cliente, o desconto ou a forma de pagamento mudaram, responde 409 `venda.ja_registada_diferente` com a factura e o total. Devolver a venda antiga deixava sair sem cobrar o que se acrescentou.
+  - Anular uma venda liberta a chave, para o mesmo carrinho se poder cobrar de novo.
+  - fix(commerce): o levantamento e o despacho usam a chave `pedido:<id>`. Dois funcionários a fechar o mesmo pedido já não criam duas vendas, e repetir um despacho que falhou a meio reaproveita a venda que ficou gravada.
+- **2026-12-30 · [FE] · Antonio Mambo** — `fix/venda-repetida`
+  - fix(pos): cada carrinho tem uma chave, a mesma em todas as tentativas e depois de recarregar. Muda quando a venda acaba ou o carrinho se esvazia.
+  - feat(pos): sem resposta do servidor, o PDV avisa que não se sabe se a venda ficou registada e que se pode cobrar outra vez. Recarregar a meio da cobrança traz a venda de volta com esse aviso; antes desaparecia. Se o servidor disser que já a tem com outro conteúdo, pergunta se se cobra como venda nova.
+  - fix(pos): sem rede, a cobrança falha logo. Ficava à espera e saía sozinha quando a rede voltasse.
+  - fix(pos): os pontos usados na venda ficam ligados a ela. O PDV lia o número da venda no campo errado e gravava-os sem venda.
+
+  > **Verificação.** Backend: 448 suites (5545 testes), compilação, e um PostgreSQL local descartável com a migração aplicada: oito cobranças simultâneas das últimas unidades dão uma venda, um movimento de stock e nenhum salto na numeração. Frontend: 68 ficheiros (814 testes), tipos, lint e compilação; no Chrome, com a API simulada, doze cenários na versão publicada e nesta. **Não testei** com um caixa real nem num telemóvel verdadeiro.
+  >
+  > **Notas de deploy.** Backend primeiro, com `pg_dump` antes: a migração `20261230100000_venda_chave_idempotencia` acrescenta uma coluna vazia e um índice único. Só depois o frontend, que promete ao caixa que a venda não se repete. Um PDV com a versão antiga continua a vender, sem esta protecção, até recarregar.
 
 ---
 

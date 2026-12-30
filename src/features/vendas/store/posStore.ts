@@ -7,6 +7,7 @@ import { urlImagemProduto } from '@/features/produtos/utils/imagem';
 import type { Cliente } from '@/features/crm';
 import type { MetodoPagamento } from '../api/vendas.api';
 import { precoDaLinha } from '@/shared/utils/precoAtacado';
+import { novoUuid } from '@/shared/utils/novoUuid';
 
 // ──â”€ Types ────────────────────────────────────────────────────────────────â”€
 
@@ -131,9 +132,19 @@ interface POSState {
   // fecho do caixa dava quebra.
   metodoPagamento: MetodoPagamento;
   setMetodoPagamento: (metodo: MetodoPagamento) => void;
-  /** O pedido de cobrança está no servidor, sem resposta ainda (`useProcessarVenda`). */
-  aCobrar: boolean;
-  setACobrar: (aCobrar: boolean) => void;
+  /**
+   * Identifica esta venda no servidor desde a primeira cobrança: com a mesma chave, cobrar outra
+   * vez devolve a venda já registada. Dura o que durar o carrinho — a venda seguinte com a chave
+   * desta não se registava.
+   */
+  chaveDaVenda: string | null;
+  /** O pedido de cobrança saiu, e não se sabe se a venda ficou registada. */
+  cobrancaPorConfirmar: boolean;
+  setCobrancaPorConfirmar: (porConfirmar: boolean) => void;
+  /** Antes de cobrar: devolve a chave desta venda, a mesma em todas as tentativas. */
+  iniciarCobranca: () => string;
+  /** O que está no carrinho passa a ser outra venda, sem relação com a que já se cobrou. */
+  esquecerCobranca: () => void;
 
   // ── Cliente Identificado (CRM) ────────────────────────────────────────â”€
   clienteIdentificado: Cliente | null;
@@ -209,11 +220,10 @@ const armazemDaAba: StateStorage = {
   },
 };
 
+const SEM_COBRANCA = { chaveDaVenda: null, cobrancaPorConfirmar: false };
+
 /** O que se guarda: a venda, e não os filtros da grelha. */
 function vendaAGuardar(s: POSState): Partial<POSState> {
-  // A ser cobrada, o servidor pode já a ter registado. Se voltasse ao recarregar, o caixa
-  // cobrava-a outra vez.
-  if (s.aCobrar) return {};
   return {
     cartItems: s.cartItems,
     clienteIdentificado: s.clienteIdentificado,
@@ -221,6 +231,9 @@ function vendaAGuardar(s: POSState): Partial<POSState> {
     pontosAResgatar: s.pontosAResgatar,
     valorPontosAResgatar: s.valorPontosAResgatar,
     metodoPagamento: s.metodoPagamento,
+    // Com a venda, sempre: se voltasse sem a chave, cobrá-la outra vez registava-a de novo.
+    chaveDaVenda: s.chaveDaVenda,
+    cobrancaPorConfirmar: s.cobrancaPorConfirmar,
   };
 }
 
@@ -231,12 +244,14 @@ function vendaAGuardar(s: POSState): Partial<POSState> {
  * (`router/recarregarSozinho.ts`).
  */
 export function vendaSobreviveARecarga(): boolean {
-  const { aCobrar, cartItems } = usePosStore.getState();
-  if (aCobrar) return false;
+  const { cartItems, chaveDaVenda } = usePosStore.getState();
   if (cartItems.length === 0) return true;
   try {
-    const guardada = JSON.parse(armazemDaAba.getItem(CHAVE_DA_VENDA) as string);
-    return JSON.stringify(guardada?.state?.cartItems) === JSON.stringify(cartItems);
+    const guardada = JSON.parse(armazemDaAba.getItem(CHAVE_DA_VENDA) as string)?.state;
+    return (
+      JSON.stringify(guardada?.cartItems) === JSON.stringify(cartItems) &&
+      guardada?.chaveDaVenda === chaveDaVenda
+    );
   } catch {
     return false;
   }
@@ -301,9 +316,11 @@ export const usePosStore = create<POSState>()(persist((set, get) => ({
   },
 
   removeItem: (productId) => {
-    set((state) => ({
-      cartItems: state.cartItems.filter(item => item.id !== productId),
-    }));
+    set((state) => {
+      const cartItems = state.cartItems.filter(item => item.id !== productId);
+      // Vazio, o que vier a seguir é outra venda.
+      return cartItems.length > 0 ? { cartItems } : { cartItems, ...SEM_COBRANCA };
+    });
   },
 
   updateQuantity: (productId, quantity) => {
@@ -344,15 +361,21 @@ export const usePosStore = create<POSState>()(persist((set, get) => ({
       pontosAResgatar: 0,
       valorPontosAResgatar: 0,
       metodoPagamento: 'NUMERARIO',
-      aCobrar: false,
+      ...SEM_COBRANCA,
     }),
 
   // ── Pagamento ─────────────────────────────────────────────────────────────
 
   metodoPagamento: 'NUMERARIO',
   setMetodoPagamento: (metodo) => set({ metodoPagamento: metodo }),
-  aCobrar: false,
-  setACobrar: (aCobrar) => set({ aCobrar }),
+  ...SEM_COBRANCA,
+  setCobrancaPorConfirmar: (porConfirmar) => set({ cobrancaPorConfirmar: porConfirmar }),
+  iniciarCobranca: () => {
+    const chaveDaVenda = get().chaveDaVenda ?? novoUuid();
+    set({ chaveDaVenda, cobrancaPorConfirmar: true });
+    return chaveDaVenda;
+  },
+  esquecerCobranca: () => set(SEM_COBRANCA),
 
   // ── Cliente Identificado ────────────────────────────────────────────────â”€
 
@@ -425,7 +448,8 @@ export const usePosStore = create<POSState>()(persist((set, get) => ({
   name: CHAVE_DA_VENDA,
   // Subir quando mudar a forma de `CartItem` ou do que se guarda: a página recarrega sozinha
   // depois de uma publicação, e o código novo lia uma venda escrita pelo antigo. Com outra
-  // versão, a cópia é ignorada.
+  // versão, a cópia é ignorada. Um campo novo com valor por omissão não precisa: numa cópia
+  // antiga, fica com esse valor.
   version: 1,
   storage: createJSONStorage(() => armazemDaAba),
   partialize: vendaAGuardar,

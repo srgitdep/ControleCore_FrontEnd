@@ -22,7 +22,14 @@
   },
   "venda": {
     "processada": "Venda processada com sucesso!",
-    "erro_processar": "Erro ao processar venda."
+    "erro_processar": "Erro ao processar venda.",
+    "sem_resposta": "O servidor não respondeu.",
+    "por_confirmar": "Não se sabe se esta venda ficou registada. Cobre outra vez: se já estiver, não fica repetida.",
+    "ja_registada": "Esta venda já estava registada. Não ficou repetida.",
+    "outra_titulo": "Esta venda já está registada",
+    "outra_texto": "Se cobrar como venda nova, o cliente paga tudo o que está no carrinho. Tire antes o que já foi cobrado, ou peça a um gestor que anule a factura.",
+    "outra_cobrar": "Cobrar como venda nova",
+    "outra_voltar": "Voltar ao carrinho"
   },
   "recibo": {
     "enviado": "Recibo enviado com sucesso!",

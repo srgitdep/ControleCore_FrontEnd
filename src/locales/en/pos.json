@@ -22,7 +22,14 @@
   },
   "venda": {
     "processada": "Sale processed successfully!",
-    "erro_processar": "Error processing sale."
+    "erro_processar": "Error processing sale.",
+    "sem_resposta": "The server did not respond.",
+    "por_confirmar": "This sale may or may not have been recorded. Charge again: if it was, it will not be duplicated.",
+    "ja_registada": "This sale was already recorded. It was not duplicated.",
+    "outra_titulo": "This sale is already recorded",
+    "outra_texto": "If you charge it as a new sale, the customer pays for everything in the cart. First remove what was already charged, or ask a manager to cancel the invoice.",
+    "outra_cobrar": "Charge as a new sale",
+    "outra_voltar": "Back to the cart"
   },
   "recibo": {
     "enviado": "Receipt sent successfully!",
