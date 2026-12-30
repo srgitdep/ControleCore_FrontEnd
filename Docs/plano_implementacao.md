@@ -3234,7 +3234,7 @@ esse merge trouxe.
 
   > **Verificação.** 60 ficheiros (762 testes), lint e compilação. No Chrome, com a API bloqueada: as três páginas em 360 e 1300px, índice, ligações, rodapé, sem JavaScript e com a interface em inglês. **Não testei** na Vercel nem num telemóvel.
   >
-  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. **Publicar só depois de o utilizador rever os textos.**
+  > **Notas de deploy.** Só frontend. Sem migração e sem mudança na API. Textos revistos e confirmados pelo utilizador em 2026-12-30, incluindo a ajuda a carregar os produtos, a formação na primeira loja, a demonstração de meia hora e a instalação local por proposta.
 
 ---
 
