@@ -3323,6 +3323,23 @@ esse merge trouxe.
 
 ---
 
+### Fase 156 — Menu com sub-secções e PDV mais limpo (30 Dez 2026)
+
+- **2026-12-30 · [FE] · Antonio Mambo** — `feat/menu-seccoes-pdv` (pedido do utilizador)
+  - feat(menu): as secções com separadores passam a expandir-se no menu lateral, com as sub-secções por baixo. As barras de separadores saíram de 11 páginas. O menu recolhido mostra-as num painel ao lado.
+  - feat(cabecalho): saíram o título da página, em todos os ecrãs, e a língua, que passou para o menu do utilizador.
+  - feat(pos): uma só barra no topo do PDV, com uma só pesquisa, o leitor de código em ícone e o caixa em ícone, que o abre e fecha. Saíram o título, os separadores, o sino, a língua e a segunda pesquisa. O histórico de sessões está no menu.
+  - feat(mayra): só o administrador da empresa, o gestor e o Super Admin a vêem.
+  - fix(tabelas): uma tabela sem dados (a carregar ou com erro) podia congelar a página quando o ecrã se redesenhava. Onze sítios passaram a usar `LISTA_VAZIA`.
+
+  > **Cuidado.** A restrição da Mayra é só do ecrã. No servidor, `/copilot` e a voz aceitam qualquer utilizador com sessão. No PDV não há sino: os avisos vêem-se nos outros ecrãs.
+  >
+  > **Verificação.** 71 ficheiros (858 testes), lint, tipos e compilação. No Chrome, com a API simulada: as 54 sub-secções abertas pelo menu, o menu recolhido, a gaveta do telemóvel, abrir e fechar o caixa, a pesquisa, a ficha do cliente e a Mayra por cargo. **Não testei** com o servidor verdadeiro nem num telemóvel ou leitor de código físico.
+  >
+  > **Notas de deploy.** Só frontend, sem migração.
+
+---
+
 ## 3. Backlog — Por Fazer
 
 ### Bibliotecas e Node — depois da Fase 145 (2026-12-29)
