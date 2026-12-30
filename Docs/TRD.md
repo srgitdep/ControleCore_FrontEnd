@@ -9,7 +9,7 @@
 >
 > Levantado a partir de `package.json`, `.env.example`, `fly.toml`, `vercel.json`
 > e `prisma/schema.prisma` dos dois repositórios em 2026-09-21; revisto a 2026-12-30
-> (até à Fase 156). Uma dependência
+> (até à Fase 157). Uma dependência
 > nova — sobretudo um serviço de terceiros novo, pago ou não — actualiza este
 > documento no mesmo commit que a introduz.
 
@@ -155,7 +155,7 @@ ao submeter.
 - **Menu (`app/layout/MenuDeSeccoes.tsx`).** Carregar numa secção com sub-secções só a expande ou recolhe; abre uma de cada vez e a actual abre-se sozinha. Com uma só sub-secção visível, a entrada é uma ligação simples. Recolhido, as sub-secções abrem num painel ao lado. As entradas estão em `app/layout/menu.ts`.
 - **Cabeçalho da aplicação.** Só tem a pesquisa global e o sino. O nome da página é o menu que o diz, e a língua está no menu do utilizador, ao fundo do menu lateral.
 - **PDV (`BarraDoPdv`).** O balcão esconde o cabeçalho (`useUIStore.cabecalhoOculto`) e usa uma só barra: menu, pesquisa de produtos, leitor de código e caixa. O ícone do caixa (`IconeDoCaixa`) abre e fecha o caixa: verde e com a gaveta aberta, vermelho e fechado, amarelo quando não se conseguiu saber o estado.
-- **Mayra no menu.** `podeUsarMayra` (`features/ai-copilot/utils/acesso.ts`): administrador da empresa, gestor e Super Admin. É uma regra do ecrã: os endpoints `/copilot` ainda não verificam o cargo.
+- **Mayra no menu.** `podeUsarMayra` (`features/ai-copilot/utils/acesso.ts`): administrador da empresa, gestor e Super Admin. O ecrã só esconde; quem decide é o servidor, com a mesma lista (Fase 157, §5).
 
 ### 2.u Gestão e PDV instaláveis (Fase 155, 30/12/2026)
 
@@ -740,6 +740,13 @@ aplicação — por isso lê sempre a preferência gravada na base de dados, nun
   servidor executava sem verificar a origem. `CREATE_USER` só cria `MANAGER`, `CASHIER`,
   `STOCK_KEEPER` ou `USER` (`PERFIS_QUE_A_MAYRA_PODE_CRIAR`), e `TRANSFER_STOCK` confirma que o
   armazém de destino é da empresa.
+- **Quem usa a Mayra (Fase 157).** ADMIN, MANAGER e SUPER_ADMIN (`domain/cargos-da-mayra.ts`, a mesma
+  lista de `features/ai-copilot/utils/acesso.ts` no frontend: mudam juntas). O `AiCopilotController`
+  tem `RolesGuard` e `@Roles` na classe; o gateway de voz verifica o cargo da base de dados, porque
+  não passa pelos guardas das rotas; `GET /crm/mayra/atencao` segue a mesma regra. Decide só o cargo:
+  um perfil próprio não a dá a outro. **Ficam só pela permissão** as funções de IA dentro de outros
+  ecrãs: `/crm/mayra/oportunidades` e `/crm/mayra/sugerir-mensagem` (Campanhas) e
+  `/necessidades/mayra/analise`. A análise de excepções de inventário já exigia estes três cargos.
 - **Ferramentas pelas mesmas permissões do ERP (LLM06).** Cada ferramenta exige uma permissão
   do catálogo (`domain/permissao-das-ferramentas.ts`, `PERMISSAO_DA_FERRAMENTA`), além dos
   `allowedRoles`; uma ferramenta que falte no mapa **não** é oferecida. O
