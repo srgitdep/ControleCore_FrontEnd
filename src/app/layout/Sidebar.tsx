@@ -39,6 +39,7 @@ import { useUIStore } from '@/shared/hooks';
 import { useInstalacao } from '@/shared/pwa/instalacao';
 import { PWA_DO_SISTEMA } from '@/shared/pwa/pwaDoSistema';
 import { useCopilotStore } from '@/features/ai-copilot';
+import { podeUsarMayra } from '@/features/ai-copilot/utils/acesso';
 import type { Role } from '@/features/auth';
 import { definirIdiomaApi } from '@/features/auth/api/auth.api';
 import { AjudaDeInstalacao, SelectorIdioma } from '@/shared/ui';
@@ -380,6 +381,7 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
         })}
         
         {/* Assistente IA ──────────────────────────────────────────────── */}
+        {podeUsarMayra(hasRole) && (
         <div className="mt-4 pt-4 border-t border-slate-100 mb-2">
           <button
             onClick={toggleCopilot}
@@ -399,6 +401,7 @@ export function Sidebar({ isCollapsed, isMobileDrawer = false }: SidebarProps) {
             </div>
           </button>
         </div>
+        )}
       </nav>
 
       {/* A língua no telemóvel. O selector do cabeçalho esconde-se abaixo de `sm` por falta

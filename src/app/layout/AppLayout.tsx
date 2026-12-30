@@ -9,6 +9,7 @@ import { Header } from './Header';
 import { CopilotWidget } from '@/features/ai-copilot';
 import { useCopilotStore } from '@/features/ai-copilot/store/copilotStore';
 import { classeMargemDaMayra } from '@/features/ai-copilot/utils/margem-layout';
+import { podeUsarMayra } from '@/features/ai-copilot/utils/acesso';
 import { useAuth, useAuthStore } from '@/features/auth';
 import { AssinaturaBloqueada, AvisoAssinatura, useMinhaAssinatura } from '@/features/assinatura';
 import { BarraDeSuporte, useSincronizarSuporte } from '@/features/suporte';
@@ -37,11 +38,20 @@ export function AppLayout() {
   const isPOS = location.pathname === '/vendas';
 
   // A assinatura da empresa (plano §4.15, S2b). O Super Admin não tem empresa: nem pergunta.
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   // Em modo suporte (Super Admin dentro de uma empresa) o servidor trata a sessão como a do ADMIN.
   useSincronizarSuporte();
   const emSuporte = useAuthStore((s) => !!s.suporte);
   const { data: assinatura } = useMinhaAssinatura(!!user && user.role !== 'SUPER_ADMIN');
+
+  // Fecha a Mayra a quem não a pode usar: aberta por um gestor, ficava aberta para o operador de
+  // caixa que entrasse a seguir no mesmo separador do browser.
+  const comMayra = podeUsarMayra(hasRole);
+  const mayraAberta = useCopilotStore((s) => s.isOpen);
+  const definirMayraAberta = useCopilotStore((s) => s.setOpen);
+  useEffect(() => {
+    if (!comMayra && mayraAberta) definirMayraAberta(false);
+  }, [comMayra, mayraAberta, definirMayraAberta]);
 
   // Bloqueada: o ecrã de bloqueio em vez da aplicação — todo o resto responderia 403, e
   // menus que só dão erro dizem menos do que uma frase clara. Menos em modo suporte: o servidor
@@ -124,7 +134,7 @@ export function AppLayout() {
       </div>
 
       {/* ── Widget AI Global ────────────────────────────────────────────── */}
-      <CopilotWidget />
+      {comMayra && <CopilotWidget />}
     </div>
   );
 }
