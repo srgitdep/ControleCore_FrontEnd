@@ -1,18 +1,20 @@
 import { useLocation, useNavigate, useRouteError } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
-import { useAuthStore } from '@/features/auth/store/useAuthStore';
+import { usePosStore } from '@/features/vendas/store/posStore';
 import { eFalhaDeCarregamento } from './falhaDeCarregamento';
+import { PaginaAEspera } from './PaginaAEspera';
+import { useRecarregarSozinho } from './recarregarSozinho';
 
 /**
  * O ecrã de uma página que não abriu — por não se ter descarregado, ou por um erro seu. Sem
  * ele, o router mostrava «Unexpected Application Error!» em inglês.
  *
- * ## Porque não recarrega sozinho
+ * ## Quando recarrega sozinho
  *
- * Depois de uma publicação, recarregar é a solução, e fazê-lo sem perguntar pouparia um
- * clique. Mas o carrinho do POS vive só em memória: um caixa com uma venda a meio, que
- * abrisse outra página, perdia-a sem aviso. Com «Voltar», a venda ainda lá está.
+ * Depois de uma publicação, recarregar é a solução, e `useRecarregarSozinho` fá-lo sem
+ * perguntar. Menos com uma venda a meio: o carrinho do POS vive só em memória, e um caixa que
+ * abrisse outra página perdia-o sem aviso. Com «Voltar», a venda ainda lá está.
  */
 export function ErroDaPagina() {
   const { t } = useTranslation('shell');
@@ -20,9 +22,12 @@ export function ErroDaPagina() {
   const navigate = useNavigate();
   // `default` é a primeira entrada desta visita: não há página anterior para onde voltar.
   const haAnterior = useLocation().key !== 'default';
-  const eFuncionario = useAuthStore((s) => !!s.user);
+  const vendaPorTerminar = usePosStore((s) => s.cartItems.length > 0);
 
   const porDescarregar = eFalhaDeCarregamento(erro);
+  const aRecarregar = useRecarregarSozinho(erro);
+
+  if (aRecarregar) return <PaginaAEspera />;
 
   return (
     <div role="alert" className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
@@ -33,7 +38,7 @@ export function ErroDaPagina() {
         <p className="mt-2 text-sm text-slate-600">
           {porDescarregar ? t('falha.carregar_texto') : t('falha.erro_texto')}
         </p>
-        {eFuncionario && haAnterior && (
+        {vendaPorTerminar && haAnterior && (
           <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t('falha.aviso_venda')}</p>
         )}
         <div className="mt-5 flex flex-wrap justify-center gap-2">
