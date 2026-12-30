@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Settings } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useMinhaEmpresa, useUpdateEmpresa } from '@/features/empresas';
 import { RelatorioDiarioPreferencias } from '@/features/lojas';
 import { useSubseccao } from '@/router/useSubseccao';
 import { PermissionsPage } from './PermissionsPage';
+
 /**
  * As configurações da própria empresa — distinto de `/empresas`, que é a plataforma a gerir
  * os seus clientes. Duas sub-secções, no menu:
@@ -17,16 +18,10 @@ import { PermissionsPage } from './PermissionsPage';
  * Cada uma aparece a quem a podia ver antes (`router/subseccoes.ts`).
  */
 export function ConfiguracoesEmpresaPage() {
-  const { t } = useTranslation('configuracoesEmpresa');
   const aberto = useSubseccao('/configuracoes-empresa');
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <div className="flex items-center gap-2">
-        <Settings size={20} className="text-slate-500" />
-        <h1 className="text-lg font-bold text-slate-900">{t('titulo')}</h1>
-      </div>
-
       {/* Montagem condicional: cada uma busca os seus dados ao montar. */}
       {aberto === 'geral' && <ConfiguracoesGerais />}
       {aberto === 'permissoes' && <PermissionsPage dentroDasConfiguracoes />}

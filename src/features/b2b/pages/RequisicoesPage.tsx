@@ -150,14 +150,8 @@ export function RequisicoesPage() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-            <ClipboardList size={18} className="text-blue-600" />
-            {t('req.titulo')}
-          </h1>
-          <p className="mt-0.5 text-xs text-slate-500">{t('req.subtitulo')}</p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">{t('req.subtitulo')}</p>
 
         <div className="flex shrink-0 gap-2">
           <MenuExportar

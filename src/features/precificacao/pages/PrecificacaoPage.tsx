@@ -750,14 +750,11 @@ function SeparadorHistorico() {
 }
 
 export function PrecificacaoPage() {
-  const { t } = useTranslation('precificacao');
   // A notificação de um preço pendente leva a ?tab=excecoes.
   const separador = useSubseccao('/precificacao');
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <h1 className="text-lg font-bold text-slate-900">{t('titulo')}</h1>
-
       {separador === 'politicas' && <SeparadorPoliticas />}
       {separador === 'simulacao' && <SeparadorSimulacao />}
       {separador === 'excecoes' && <SeparadorExcecoes />}
