@@ -3243,9 +3243,19 @@ esse merge trouxe.
   - fix(pos): uma verificação da sessão que falhasse por rede mostrava o caixa como fechado, embora continuasse aberto no servidor.
   - fix(router): depois de uma publicação, uma página nova recarrega sozinha em vez de mostrar «Não foi possível abrir esta página». Com uma venda a meio, o ecrã e o aviso continuam, para não se perder o carrinho.
 
-  > **Verificação.** 63 ficheiros (784 testes), tipos, lint e compilação. No Chrome, com a API simulada, os mesmos seis cenários na versão publicada (que falhava) e nesta. **Não testei** na Vercel depois de publicar, num telemóvel, nem com um caixa real.
+  > **Verificação.** 63 ficheiros (784 testes), tipos, lint e compilação. No Chrome, com a API simulada, os mesmos seis cenários na versão publicada (que falhava) e nesta. Depois de publicar, repetidos no site com a API simulada. **Não testei** num telemóvel nem com um caixa real.
   >
   > **Notas de deploy.** Só frontend. Quem tiver o sistema aberto quando isto for publicado ainda tem a versão antiga: precisa de recarregar uma última vez à mão.
+
+### Fase 151 — A pesquisa do cabeçalho só devolve o que o perfil pode ler (30 Dez 2026)
+
+- **2026-12-30 · [BE] · Antonio Mambo** — `fix/pesquisa-global-permissoes` (pedido do utilizador, na sequência da Fase 150)
+  - fix(seguranca): `GET /pesquisa` não verificava permissões. Qualquer utilizador com sessão, mesmo sem perfil, recebia da sua empresa os nomes e NUIT dos fornecedores, as requisições, os RFQ e as ordens de compra. Cada categoria pede agora a permissão da sua própria listagem: `VER_PRODUTO`, `VER_FORNECEDOR`, `VER_REQUISICOES`, `VER_SOURCING` e, nas ordens, `GERIR_COMPRAS` ou `VER_ORDENS_COMPRA`. Sem ela, a categoria nem se consulta e vem vazia. Um caixa recebe só produtos; o administrador continua a ver tudo.
+  - Uma categoria nova na pesquisa tem de entrar em `PERMISSAO_DA_CATEGORIA` (`pesquisar-global.use-case.ts`); sem isso não compila.
+
+  > **Verificação.** 446 suites (5520 testes) e compilação. Pedidos HTTP ao módulo, com base de dados simulada, como caixa, gestor e administrador. Depois de publicar: a API responde e recusa a pesquisa sem sessão. **Não testei** em produção com a conta de um caixa.
+  >
+  > **Notas de deploy.** Só backend. Sem migração e sem mudança no frontend: o formato da resposta é o mesmo. Quem tem um perfil criado pela empresa pode deixar de ver alguns resultados; se fizerem falta, dá-se a permissão correspondente ao perfil.
 
 ---
 
