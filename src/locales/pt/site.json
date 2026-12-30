@@ -54,6 +54,18 @@
               "para": "/precos"
             },
             {
+              "texto": "Software para lojas",
+              "para": "/software-para-supermercados-e-lojas"
+            },
+            {
+              "texto": "Controlo de stock",
+              "para": "/controlo-de-stock"
+            },
+            {
+              "texto": "Perguntas frequentes",
+              "para": "/perguntas-frequentes"
+            },
+            {
               "texto": "A Mayra",
               "para": "/#mayra"
             },
@@ -411,10 +423,28 @@
         "NOME": "Privacidade",
         "TITULO": "Política de Privacidade | ControlBusiness",
         "DESCRICAO": "Que dados pessoais o ControlBusiness guarda, para que servem, com quem se partilham, quanto tempo ficam e como pedir para os ver, corrigir ou apagar."
+      },
+      "SOFTWARE_PARA_LOJAS": {
+        "NOME": "Software para lojas",
+        "TITULO": "Software para supermercados e lojas em Moçambique | ControlBusiness",
+        "DESCRICAO": "O que um programa de gestão de loja tem de resolver, que plano serve para cada negócio, o que não faz e como escolher. Preços desde {{desde}} por mês."
+      },
+      "CONTROLO_DE_STOCK": {
+        "NOME": "Controlo de stock",
+        "TITULO": "Controlo de stock em várias lojas e armazéns | ControlBusiness",
+        "DESCRICAO": "Como controlar o stock de várias lojas: disponível, reservado e em trânsito, transferências, custo médio com exemplo em meticais, validades e inventário."
+      },
+      "PERGUNTAS_FREQUENTES": {
+        "NOME": "Perguntas frequentes",
+        "TITULO": "Perguntas frequentes sobre o ControlBusiness",
+        "DESCRICAO": "Respostas curtas sobre preço, internet, telemóvel, equipamento, instalação, formação e dados, para quem procura um programa de gestão de loja."
       }
     }
   },
   "LEGAL": {
     "SO_EM_PORTUGUES": "Este documento só existe em português, que é a versão com valor legal."
+  },
+  "CONTEUDO": {
+    "SO_EM_PORTUGUES": "Esta página só existe em português."
   }
 }

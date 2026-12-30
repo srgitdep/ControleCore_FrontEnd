@@ -58,6 +58,9 @@ const rotas: RouteObject[] = [
       { path, ...pagina('PrecosPage', () => import('@/pages/PrecosPage')) }
     )),
   },
+  { path: '/software-para-supermercados-e-lojas', ...pagina('SoftwareParaLojasPage', () => import('@/pages/SoftwareParaLojasPage')) },
+  { path: '/controlo-de-stock', ...pagina('ControloDeStockPage', () => import('@/pages/ControloDeStockPage')) },
+  { path: '/perguntas-frequentes', ...pagina('PerguntasFrequentesPage', () => import('@/pages/PerguntasFrequentesPage')) },
   { path: '/termos',           ...pagina('TermosPage', () => import('@/pages/TermosPage')) },
   { path: '/privacidade',      ...pagina('PrivacidadePage', () => import('@/pages/PrivacidadePage')) },
   { path: '/login',            element: <LoginPage /> },

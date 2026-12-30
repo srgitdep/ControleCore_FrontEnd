@@ -26,6 +26,9 @@
             { "texto": "Modules", "para": "/#modulos" },
             { "texto": "Operations", "para": "/#operacao" },
             { "texto": "Pricing", "para": "/precos" },
+            { "texto": "Software for shops", "para": "/software-para-supermercados-e-lojas" },
+            { "texto": "Stock control", "para": "/controlo-de-stock" },
+            { "texto": "Common questions", "para": "/perguntas-frequentes" },
             { "texto": "Mayra", "para": "/#mayra" },
             { "texto": "Getting started", "para": "/#comecar" },
             { "texto": "Shop online", "para": "/loja" }
@@ -285,6 +288,9 @@
       "NO_TOTAL_DE": ", totalling "
     }
   },
+  "CONTEUDO": {
+    "SO_EM_PORTUGUES": "This page is only available in Portuguese."
+  },
   "METADADOS": {
     "ALT_PARTILHA": "The ControlBusiness sales screen, with products, prices in meticais and search.",
     "PAGINAS": {
@@ -297,6 +303,21 @@
         "NOME": "Pricing",
         "TITULO": "Retail management and POS software pricing | ControlBusiness",
         "DESCRICAO": "Three plans for one shop, a chain or a large company, from {{desde}} a month, excluding VAT. What each one includes, extra users and common questions."
+      },
+      "SOFTWARE_PARA_LOJAS": {
+        "NOME": "Software for shops",
+        "TITULO": "Software for supermarkets and shops in Mozambique | ControlBusiness",
+        "DESCRICAO": "What shop management software has to solve, which plan suits each business, what it does not do and how to choose. Prices from {{desde}} a month."
+      },
+      "CONTROLO_DE_STOCK": {
+        "NOME": "Stock control",
+        "TITULO": "Stock control across shops and warehouses | ControlBusiness",
+        "DESCRICAO": "How to control stock across several shops: available, reserved and in transit, transfers, average cost with an example, expiry dates and counts."
+      },
+      "PERGUNTAS_FREQUENTES": {
+        "NOME": "Common questions",
+        "TITULO": "Common questions about ControlBusiness",
+        "DESCRICAO": "Short answers about price, internet, phones, equipment, setup, training and data, for anyone looking for shop management software."
       },
       "TERMOS": {
         "NOME": "Terms",

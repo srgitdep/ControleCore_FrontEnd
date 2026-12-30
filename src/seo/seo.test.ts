@@ -35,11 +35,13 @@ describe('páginas públicas', () => {
     expect(paginaPublica('/precos/')?.chave).toBe('PRECOS');
   });
 
-  it('a página inicial e os preços têm um endereço por língua; os documentos legais só o português', () => {
+  it('a página inicial e os preços têm um endereço por língua; as outras só o português', () => {
     const em = (l: string) => PAGINAS_PUBLICAS.filter((p) => p.lingua === l).map((p) => p.caminho);
     expect(em('en')).toEqual(['/en', '/en/pricing']);
     expect(em('zh')).toEqual(['/zh', '/zh/pricing']);
-    expect(em('pt')).toEqual(['/', '/precos', '/termos', '/privacidade']);
+    expect(em('pt')).toEqual([
+      '/', '/precos', '/software-para-supermercados-e-lojas', '/controlo-de-stock', '/perguntas-frequentes', '/termos', '/privacidade',
+    ]);
   });
 
   it('uma ligação passa para a língua pedida, com a secção; o que não tem versão fica como está', () => {

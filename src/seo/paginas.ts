@@ -40,6 +40,10 @@ const PAGINAS: readonly (Pick<PaginaPublica, 'chave' | 'revistaEm'> & {
 })[] = [
   { chave: 'INICIO', caminhos: { pt: '/', en: '/en', zh: '/zh' }, revistaEm: '2026-12-29' },
   { chave: 'PRECOS', caminhos: { pt: '/precos', en: '/en/pricing', zh: '/zh/pricing' }, revistaEm: '2026-12-29' },
+  // As páginas de conteúdo (`features/conteudo`) começam em português; uma tradução pede só o caminho.
+  { chave: 'SOFTWARE_PARA_LOJAS', caminhos: { pt: '/software-para-supermercados-e-lojas' }, revistaEm: '2026-12-30' },
+  { chave: 'CONTROLO_DE_STOCK', caminhos: { pt: '/controlo-de-stock' }, revistaEm: '2026-12-30' },
+  { chave: 'PERGUNTAS_FREQUENTES', caminhos: { pt: '/perguntas-frequentes' }, revistaEm: '2026-12-30' },
   // Só em português, que é a versão que vale. A data também aparece na página, como «Revisto em».
   { chave: 'TERMOS', caminhos: { pt: '/termos' }, revistaEm: '2026-12-29' },
   { chave: 'PRIVACIDADE', caminhos: { pt: '/privacidade' }, revistaEm: '2026-12-29' },

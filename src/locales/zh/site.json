@@ -54,6 +54,18 @@
               "para": "/precos"
             },
             {
+              "texto": "门店管理软件",
+              "para": "/software-para-supermercados-e-lojas"
+            },
+            {
+              "texto": "库存管理",
+              "para": "/controlo-de-stock"
+            },
+            {
+              "texto": "常见问题",
+              "para": "/perguntas-frequentes"
+            },
+            {
               "texto": "Mayra",
               "para": "/#mayra"
             },
@@ -411,10 +423,28 @@
         "NOME": "隐私",
         "TITULO": "隐私政策 | ControlBusiness 门店管理系统",
         "DESCRICAO": "ControlBusiness 保存哪些个人数据、用于什么目的、与谁共享、保存多长时间，以及如何要求查看、更正或删除这些数据。本政策适用于企业用户、买家、供应商和配送员，如有疑问，请通过页面底部的联系方式与我们联系。"
+      },
+      "SOFTWARE_PARA_LOJAS": {
+        "NOME": "门店管理软件",
+        "TITULO": "莫桑比克超市与门店管理软件 | ControlBusiness",
+        "DESCRICAO": "门店管理软件需要解决哪些问题、各类生意适合哪种方案、系统不能做什么以及如何选择。每月 {{desde}} 起。"
+      },
+      "CONTROLO_DE_STOCK": {
+        "NOME": "库存管理",
+        "TITULO": "多门店与多仓库库存管理 | ControlBusiness",
+        "DESCRICAO": "如何管理多家门店的库存：可用、预留与在途数量，调拨，加权平均成本示例，保质期与盘点。"
+      },
+      "PERGUNTAS_FREQUENTES": {
+        "NOME": "常见问题",
+        "TITULO": "ControlBusiness 常见问题解答",
+        "DESCRICAO": "关于价格、网络、手机、设备、安装、培训和数据的简短解答，供正在寻找门店管理软件的商家参考。"
       }
     }
   },
   "LEGAL": {
     "SO_EM_PORTUGUES": "本文件仅提供葡萄牙语版本，该版本具有法律效力。"
+  },
+  "CONTEUDO": {
+    "SO_EM_PORTUGUES": "本页仅提供葡萄牙语版本。"
   }
 }

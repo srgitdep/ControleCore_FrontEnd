@@ -1,5 +1,5 @@
 /**
- * A forma de um documento legal.
+ * A forma de um documento legal, e das páginas de conteúdo (`features/conteudo`).
  *
  * O texto é escrito à mão em português e não passa pelos catálogos de tradução: é a versão
  * portuguesa que vale, e uma tradução que ninguém reviu juridicamente dizia outra coisa.
@@ -10,6 +10,7 @@
 export type Bloco =
   | string
   | { lista: string[] }
+  | { pergunta: string; resposta: string }
   | { tabela: { cabecalho: string[]; linhas: string[][] } };
 
 export interface Seccao {
